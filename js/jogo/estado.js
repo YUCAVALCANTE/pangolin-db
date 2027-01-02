@@ -65,6 +65,10 @@ export function progresso() {
   return { v: VERSAO, missoes, licoes, dias, meta, revisao, revisoes, antesVisto, diagnostico, xp, rascunho: rascunho || null, zero: zero || 0 };
 }
 
+// Entre duas resoluções da mesma etapa fica a melhor: sem o raciocínio pronto, com menos dicas, com menos erros de resposta.
+const custo = e => (e.demo ? 1000 : 0) + (e.pista || 0) * 50 + Math.min(e.erro || 0, 49);
+const melhor = (a, b) => (!a || (b && custo(b) < custo(a)) ? b : a) || null;
+
 // Junta o progresso da conta com o deste aparelho sem perder nada dos dois lados. Só um "apagar" pedido na própria conta,
 // mais novo que o outro lado, vale por cima. Grava no aparelho sem pedir outro envio.
 export function juntarProgresso(nuvem, dono) {
@@ -109,8 +113,10 @@ function juntar(n) {
     if (!l) { E.missoes[id] = m; continue; }
     const tm = m.passoEm || 0, tl = l.passoEm || 0;
     l.passo = tm === tl ? Math.max(l.passo || 0, m.passo || 0) : (tm > tl ? m.passo : l.passo) || 0; l.passoEm = Math.max(tm, tl);
-    l.etapas = { ...m.etapas, ...l.etapas };
-    l.transf = l.transf || m.transf || null;
+    const etapas = { ...m.etapas };
+    for (const [i, e] of Object.entries(l.etapas || {})) etapas[i] = melhor(e, etapas[i]);
+    l.etapas = etapas;
+    l.transf = melhor(l.transf, m.transf);
     l.concluida = l.concluida || m.concluida || false;
     l.concluidaEm = Math.min(l.concluidaEm || Infinity, m.concluidaEm || Infinity);
     if (!isFinite(l.concluidaEm)) delete l.concluidaEm;
@@ -150,11 +156,10 @@ export function registrarAtividade() {
 }
 
 // Registra uma etapa resolvida. A primeira resolução vale; jogar de novo só melhora (tira a marca de exemplo).
-export function registrarEtapa(id, indice, { pista = 0, demo = false, transf = false } = {}) {
+export function registrarEtapa(id, indice, { pista = 0, demo = false, transf = false, erro = 0 } = {}) {
   const m = missao(id);
-  const novoReg = { pista, demo, em: Date.now() };
-  if (transf) m.transf = !m.transf || (m.transf.demo && !demo) ? novoReg : m.transf;
-  else { const a = m.etapas[indice]; m.etapas[indice] = !a || (a.demo && !demo) ? novoReg : a; }
+  const novoReg = { pista, demo, em: Date.now(), ...(erro ? { erro } : {}) };
+  if (transf) m.transf = melhor(m.transf, novoReg); else m.etapas[indice] = melhor(m.etapas[indice], novoReg);
   registrarAtividade();
   salvar();
 }

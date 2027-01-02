@@ -182,6 +182,7 @@ export function codigo(ex) {
   return {
     el: h('div', { class: 'cd' }, h('div', { class: 'quadro q-editor' }, h('p', { class: 'q-tit' }, h('code', {}, tx(ex.arquivo)), h('small', {}, L('você escreve aqui', 'you write here'))), K.ed.el, h('div', { class: 'cd-pe' }, K.bRodar, K.estado)), K.painel),
     focar: () => K.ed.area, valores: () => K.ed.valor,
+    escrever(v) { if (K.ed.area.readOnly) return; K.ed.valor = v; K.limpar(); },
     recomecar: h('button', { type: 'button', class: 'btn vazado', onclick: () => { if (!K.ed.area.readOnly) { K.ed.valor = la(ex.inicial); K.limpar(); } } }, L('Recomeçar', 'Start over')),
     conferir() {
       const r = K.ult() && !K.ult().falta ? K.ult() : K.executa(); if (r.falta) return { vazio: r.falta };
