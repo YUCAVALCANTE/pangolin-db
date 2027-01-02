@@ -1,5 +1,6 @@
 // Pangolin.db: uma missão inteira em tela focada.
 // Abertura (o caso e a ideia) → etapas → situação nova (transferência) → decisão para o caderno → resultado e próxima missão.
+import { quadroCodigo } from './quadros.js';
 import { t, tx, L, nomeMundo } from './i18n.js';
 import { h, rico, ricoBlocos, fala, anunciar, limpar, cena } from './ui.js';
 import * as E from './estado.js';
@@ -39,9 +40,12 @@ const FALAS_OK = [
   () => L('Vale para outras praças, não só para esta.', 'It holds for other plazas, not just this one.'),
 ];
 
+// Nas perguntas de resposta pronta, chutar até acertar não dá a marca máxima. Onde se monta, roda ou escreve, tentar faz parte e não conta.
+const RESPOSTA = ['escolha', 'multipla', 'classificar', 'ordenar', 'numero'];
+
 export function telaMissao(C, raiz, id) {
   const mi = C.missoes[id];
-  if (!mi || !liberada(C, id)) { location.hash = '#/'; return; }
+  if (!mi || !liberada(C, id)) { location.replace('#/'); return; }
   const mundo = C.mundos[mi.mundo - 1], nn = String(mundo.numero).padStart(2, '0');
   const reg = E.missao(id);
   const passos = ['abertura', ...mi.etapas.map((_, i) => i), 'transf', 'regra'], total = passos.length;
@@ -81,7 +85,7 @@ export function telaMissao(C, raiz, id) {
   function exercicio(ex, transf, indice) {
     const x = montarExercicio(ex), lab = ['bancada', 'codigo'].includes(ex.tipo);
     const retorno = h('div', { class: 'retorno', hidden: true });
-    let pista = 0, demo = false, resolvido = false, certeza = null;
+    let chutes = 0, pista = 0, demo = false, resolvido = false, certeza = null;
     const n = ex.pistas.length;
     const certezaEl = lab ? null : h('fieldset', { class: 'certeza', hidden: true }, h('legend', {}, t('certeza')),
       [1, 2, 3].map(k => { const i = `cz-${k}`; return h('label', { for: i, class: 'cz' }, h('input', { type: 'radio', name: 'certeza', id: i, value: String(k), class: 'visualmente-oculto', onchange: () => { certeza = k; } }), h('span', {}, t(`certeza${k}`))); }));
@@ -95,12 +99,15 @@ export function telaMissao(C, raiz, id) {
       codigo: L('Rode quantas vezes quiser. Olhe a resposta e quantas pedras ela virou.', 'Run it as many times as you like. Look at the answer and at how many stones it turned over.'), bancada: L('Preveja, rode e compare. A praça aguenta.', 'Predict, run and compare. The plaza can take it.'),
       esteira: L('Uma etapa por vez. Quantas pedras entram e quantas saem?', 'One step at a time. How many stones go in and how many come out?'), montar: L('Quem vai procurar isto, e como?', 'Who is going to look for this, and how?'), tracar: L('Siga as linhas com o dedo.', 'Follow the lines with your finger.'), marcar: L('Olhe tudo antes de tocar.', 'Look at all of it before you touch.'), numero: L('Pode fazer a conta no papel. Eu espero.', 'Feel free to do the sum on paper. I\'ll wait.') })[ex.tipo] || L('Sem pressa. Dá para tentar de novo.', 'No rush. You can try again.'));
 
+    // o raciocínio pronto; onde se escreve código, com a solução inteira, para ninguém ficar preso
+    const pronto = () => [ricoBlocos(ex.explica), ex.tipo === 'codigo' ? [quadroCodigo({ arquivo: ex.arquivo, codigo: ex.solucao }), h('p', {}, L('É a solução inteira. Leia linha por linha, leve para o editor e rode.', 'This is the whole solution. Read it line by line, take it to the editor and run it.'))] : null];
+    const copiar = () => (ex.tipo === 'codigo' ? h('p', {}, botao(L('Copiar para o editor', 'Copy to the editor'), 'tinta mini', () => { x.escrever(tx(ex.solucao)); anunciar(L('A solução está no editor.', 'The solution is in the editor.')); x.focar().focus(); })) : null);
     const rotDica = () => (pista < n ? `${t('pedirDica')} ${pista + 1}/${n + 1}` : t('exemplo'));
     const dica = k => h('div', { class: 'retorno-dica' }, h('b', {}, L(`Dica ${k + 1}: `, `Hint ${k + 1}: `)), rico(ex.pistas[k], 'span'));
     const caixaDicas = h('div', { class: 'dicas', role: 'status' }); retorno.before(caixaDicas);
     const bDica = botao(rotDica(), 'vazado', () => {
       if (pista < n) { caixaDicas.append(dica(pista)); pista++; bDica.textContent = rotDica(); }
-      else { demo = true; const q = h('div', { class: 'raciocinio', tabindex: '-1' }, h('p', { class: 'rac-tit' }, t('exemplo')), ricoBlocos(ex.explica)); caixaDicas.append(q); q.focus({ preventScroll: true }); bDica.disabled = true; } // o foco vai para o raciocínio: o botão acabou
+      else { demo = true; const q = h('div', { class: 'raciocinio', tabindex: '-1' }, h('p', { class: 'rac-tit' }, t('exemplo')), pronto(), copiar()); caixaDicas.append(q); q.focus({ preventScroll: true }); bDica.disabled = true; } // o foco vai para o raciocínio: o botão acabou
       mostrar(caixaDicas.lastElementChild);
     });
     const bVer = botao(t('verificar'), 'tinta', conferir);
@@ -124,7 +131,7 @@ export function telaMissao(C, raiz, id) {
         resolvido = true; x.travar();
         if (certezaEl) { if (certeza) certezaEl.querySelectorAll('input').forEach(i => { i.disabled = true; }); else certezaEl.hidden = true; }
         const primeira = transf ? !reg.transf : !reg.etapas[indice];
-        E.registrarEtapa(id, indice, { pista, demo, transf });
+        E.registrarEtapa(id, indice, { pista, demo, transf, erro: chutes });
         if (primeira) { const g = (transf ? XP_TRANSF : XP_ETAPA) / (demo ? 2 : 1); xpGanho += g; E.ganharXp(g); }
         retorno.className = 'retorno ok';
         limpar(retorno).append(h('p', { class: 'retorno-tit' }, t('certo')), certeza === 3 ? h('p', { class: 'calibra' }, t('calibrou')) : null, r.porque ? rico(r.porque) : null, ricoBlocos(ex.explica));
@@ -133,6 +140,7 @@ export function telaMissao(C, raiz, id) {
         const bSeguir = F.botoes.querySelector('button'); bSeguir.addEventListener('keydown', e => { if (e.repeat) e.preventDefault(); }); // segurar Enter não pula a explicação
         bSeguir.focus({ preventScroll: true });
       } else {
+        if (RESPOSTA.includes(ex.tipo)) chutes++;
         E.registrarErro(id, r.detalhe || '');
         retorno.className = 'retorno nao';
         const dar = pista === 0;
