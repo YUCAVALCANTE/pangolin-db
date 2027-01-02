@@ -174,6 +174,7 @@ const TIPOS = {
       conferir() {
         let bruto = inp.value.replace(/\s/g, '').replace('%', '');
         if (/^-?\d{1,3}([.,]\d{3})+$/.test(bruto) && Math.abs(ex.resposta) >= 1000) bruto = bruto.replace(/[.,]/g, ''); // 25.088 ou 25,088 = vinte e cinco mil
+        if (/[a-z^*/+]/i.test(bruto)) return { vazio: L('Escreva só o número, sem conta nem letras.', 'Type just the number, with no sums or letters.') };
         const v = parseFloat(bruto.replace(',', '.'));
         if (!isFinite(v)) return { vazio: t('digiteNumero') };
         const ok = Math.abs(v - ex.resposta) <= (ex.tolerancia ?? 0.05) + 1e-9;

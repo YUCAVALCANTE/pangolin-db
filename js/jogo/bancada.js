@@ -13,25 +13,31 @@ const CIDADE = () => [L('praça', 'plaza'), L('vale', 'valley'), L('costa', 'coa
 
 // ---------- o que se vê ----------
 // as placas da praça: a altura da pilha é a carga, a linha é o limite de cada uma
+// uma fiada de pedras empilhadas: larguras e cantos mudam, e as juntas de uma fiada não caem sobre as da outra
+function fiada(x, y, larg, alt, k) {
+  const r = i => { const q = Math.sin((k + i) * 78.233 + 3.1) * 43758.5453; return q - Math.floor(q); }, n = Math.max(2, Math.round(larg / 26)), c = [0]; for (let i = 1; i < n; i++) c.push((i + (k % 2 ? .22 : -.22) + (r(i) - .5) * .3) / n); c.push(1);
+  return c.slice(1).map((b, i) => { const a = x + c[i] * larg + .8, z = x + b * larg - .8, t = y + .8 + r(i + 9) * 1.6, f = y + alt - .8, m = 2.6; return s('path', { class: `vp-c t${Math.floor(r(i + 20) * 3)}`, d: `M${a + m} ${t}L${z - m} ${t + r(i + 30) * 1.2}Q${z} ${t} ${z} ${t + m}L${z - r(i + 40)} ${f - m}Q${z} ${f} ${z - m} ${f}L${a + m} ${f}Q${a} ${f} ${a} ${f - m}L${a + r(i + 50)} ${t + m}Q${a} ${t} ${a + m} ${t}Z` }); });
+}
 function verPlacas(v) {
   const n = v.q.length, lim = v.limite, max = Math.max(...v.q, lim || 0, 1), A = 150, larg = Math.min(86, 560 / n), W = n * (larg + 14) + 14, alvo = new Set(v.alvo || []), y = x => 24 + A - x / max * A;
   const svg = s('svg', { class: 'vs-placas', viewBox: `0 0 ${W} ${A + 62}`, 'aria-hidden': 'true', style: `max-width:${W * 1.25}px` }, v.q.map((q, i) => { const x = 14 + i * (larg + 14), cheio = lim && q > lim, k = q ? Math.max(1, Math.round(q / max * 10)) : 0;
-    return s('g', { class: cheio ? 'cheia' : q ? '' : 'parada' }, Array.from({ length: k }, (_, j) => s('rect', { class: 'vp-c', x: x + 3, y: y(0) - (j + 1) * (A / 10) + 1.5, width: larg - 6, height: A / 10 - 3, rx: 2 })), s('path', { class: 'vp-laje', d: `M${x} ${A + 26}h${larg}l-4 11h${-larg + 8}z` }), s('text', { x: x + larg / 2, y: y(0) - k * (A / 10) - 6, 'text-anchor': 'middle', class: 'vp-n' }, `${nf(q)}${cheio ? ' ✕' : ''}`), s('text', { x: x + larg / 2, y: A + 53, 'text-anchor': 'middle' }, `${n > 6 ? '' : L('placa ', 'slab ')}${i + 1}${alvo.has(i) ? ' ◆' : ''}`)); }),
+    return s('g', { class: cheio ? 'cheia' : q ? '' : 'parada' }, Array.from({ length: k }, (_, j) => fiada(x + 3, y(0) - (j + 1) * (A / 10), larg - 6, A / 10, i * 31 + j * 7)), s('path', { class: 'vp-laje', d: `M${x} ${A + 26}h${larg}l-4 11h${-larg + 8}z` }), s('text', { x: x + larg / 2, y: y(0) - k * (A / 10) - 6, 'text-anchor': 'middle', class: 'vp-n' }, `${nf(q)}${cheio ? ' ✕' : ''}`), s('text', { x: x + larg / 2, y: A + 53, 'text-anchor': 'middle' }, `${n > 6 ? '' : L('placa ', 'slab ')}${i + 1}${alvo.has(i) ? ' ◆' : ''}`)); }),
     lim ? s('path', { class: 'vp-lim', d: `M4 ${y(lim)}H${W - 4}` }) : null);
   return h('figure', { class: 'quadro vs' }, h('figcaption', {}, v.unid ? L('Chaves em cada placa', 'Keys on each slab') : L('Pedidos por minuto em cada placa', 'Orders per minute on each slab')), svg,
-    h('p', { class: 'small' }, v.q.map((q, i) => `${L('placa', 'slab')} ${i + 1}: ${nf(q)}`).join('; '), '. ', lim ? L(`A linha marca o limite de ${nf(lim)}. ◆ é onde a pergunta procura.`, `The line marks the limit of ${nf(lim)}. ◆ is where the question looks.`) : ''));
+    h('p', { class: 'visualmente-oculto' }, v.q.map((q, i) => `${L('placa', 'slab')} ${i + 1}: ${nf(q)}`).join('; '), '.'), h('p', { class: 'small' }, lim ? L(`A linha marca o limite de ${nf(lim)}. ◆ é onde a pergunta procura.`, `The line marks the limit of ${nf(lim)}. ◆ is where the question looks.`) : ''));
 }
+const estreita = () => matchMedia('(max-width: 620px)').matches;
 // as cidades: uma faixa de tempo por cidade, com a gravação, os avisos viajando e as leituras
 function verCidades(v) {
-  const { s: S, n } = v, nomes = CIDADE(), T = Math.max(1, Math.min(S.fim, 2200)), X0 = 64, LX = 560, W = X0 + LX + 16, H = 34 + n * 58, x = t => X0 + Math.min(1, t / T) * LX, y = i => 34 + i * 58, el = [];
+  const { s: S, n } = v, cel = estreita(), nomes = CIDADE(), T = Math.max(1, Math.min(S.fim, 2200)), X0 = cel ? 62 : 70, LX = cel ? 212 : 400, W = X0 + LX + 18, H = 34 + n * 58, x = t => X0 + Math.min(1, t / T) * LX, y = i => 34 + i * 58, el = [];
   if (v.corte) v.corte.lado.forEach(i => el.push(s('rect', { class: 'ct-corte', x: x(v.corte.de), y: y(i) - 21, width: x(v.corte.ate) - x(v.corte.de), height: 42 })));
   if (v.fora) el.push(s('rect', { class: 'ct-fora', x: x(v.fora.de), y: y(v.fora.i) - 21, width: x(v.fora.ate) - x(v.fora.de), height: 42 }));
   for (let i = 0; i < n; i++) el.push(s('path', { class: 'ct-faixa', d: `M${X0} ${y(i)}H${W - 10}` }), s('text', { x: 2, y: y(i) + 5, class: 'ct-nome' }, nomes[i]));
   S.recados.filter(r => r.tipo !== 'le' && r.de !== r.para).forEach(r => el.push(s('path', { class: `ct-aviso${r.ok ? '' : ' perdido'}`, d: r.ok ? `M${x(r.sai).toFixed(1)} ${y(r.de)}L${x(r.chega).toFixed(1)} ${y(r.para)}` : `M${x(r.sai).toFixed(1)} ${y(r.de)}L${((x(r.sai) + x(r.chega)) / 2).toFixed(1)} ${(y(r.de) + y(r.para)) / 2}` })));
-  S.hist.forEach(e => { const px = x(e.em), py = y(e.por); if (e.q === 'grava') el.push(s('path', { class: `ct-g${e.ok ? '' : ' nao'}`, d: `M${px - 8} ${py - 8}h16v16h-16z` }), s('text', { x: px, y: py - 13, 'text-anchor': 'middle', class: 'ct-v' }, e.ok ? String(e.v) : `${e.v} ✕`)); else el.push(s('path', { class: `ct-l${!e.ok ? ' nao' : e.velha ? ' velha' : ''}`, d: `M${px} ${py - 8}l8 8l-8 8l-8 -8z` }), s('text', { x: px, y: py + 23, 'text-anchor': 'middle', class: 'ct-v' }, !e.ok ? '✕' : `${e.v}${e.velha ? ' !' : ''}`)); });
+  const ult = {}; S.hist.forEach(e => { const px = x(e.em), py = y(e.por), perto = e.q !== 'grava' && px - (ult[e.por] ?? -99) < 26; if (e.q !== 'grava') ult[e.por] = perto ? -99 : px; if (e.q === 'grava') el.push(s('path', { class: `ct-g${e.ok ? '' : ' nao'}`, d: `M${px - 8} ${py - 8}h16v16h-16z` }), s('text', { x: px, y: py - 13, 'text-anchor': 'middle', class: 'ct-v' }, e.ok ? String(e.v) : `${e.v} ✕`)); else el.push(s('path', { class: `ct-l${!e.ok ? ' nao' : e.velha ? ' velha' : ''}`, d: `M${px} ${py - 8}l8 8l-8 8l-8 -8z` }), s('text', { x: px, y: perto ? py - 13 : py + 24, 'text-anchor': 'middle', class: 'ct-v' }, !e.ok ? '✕' : `${e.v}${e.velha ? ' !' : ''}`)); });
   const conta = e => `${nf(e.em)} ms, ${nomes[e.por]}: ${e.q === 'grava' ? L(`grava ${e.v}`, `writes ${e.v}`) : L('lê', 'reads')}${!e.ok ? L(', recusado', ', refused') : e.q === 'le' ? ` ${e.v}${e.velha ? L(' (velho)', ' (stale)') : ''}` : ''}`;
-  return h('figure', { class: 'quadro vs' }, h('figcaption', {}, L('Os recados entre as cidades', 'The messages between the cities')), h('div', { class: 'tab-rolagem', tabindex: '0', role: 'region', 'aria-label': L('Linha do tempo', 'Timeline') }, s('svg', { class: 'vs-cidades', viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' }, el)),
-    h('p', { class: 'small ct-leg' }, L('■ gravação, ◆ leitura, ! valor velho, ✕ recusado. As linhas são os avisos viajando.', '■ write, ◆ read, ! stale value, ✕ refused. The lines are the messages travelling.'), v.corte ? L(' A faixa marcada é o tempo sem ponte.', ' The marked band is the time without a bridge.') : v.fora ? L(' A faixa marcada é a cidade fora do ar.', ' The marked band is the city being down.') : ''),
+  return h('figure', { class: 'quadro vs' }, h('figcaption', {}, L('Os recados entre as cidades', 'The messages between the cities')), s('svg', { class: 'vs-cidades', viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' }, el),
+    h('p', { class: 'small ct-leg' }, L('■ gravação, ◇ leitura, ! valor velho, ✕ recusado. As linhas são os avisos viajando.', '■ write, ◇ read, ! stale value, ✕ refused. The lines are the messages travelling.'), v.corte ? L(' A faixa marcada é o tempo sem ponte.', ' The marked band is the time without a bridge.') : v.fora ? L(' A faixa marcada é a cidade fora do ar.', ' The marked band is the city being down.') : ''),
     h('details', { class: 'gf-lista' }, h('summary', {}, L('Ver como texto', 'See as text')), h('ol', {}, S.hist.map(e => h('li', {}, conta(e))))));
 }
 const BARRA = () => ({ banco: L('foram ao banco', 'went to the database'), bolso: L('saíram do bolso', 'came from the pocket'), velhas: L('viram preço velho', 'saw an old price'), lidos: L('comparados', 'compared'), resto: L('nem olhados', 'not looked at') });
@@ -79,7 +85,7 @@ export function bancada(ex) {
     mostrar(); pintarMetas(); anunciar(ex.medidas.map(k => `${tx(k.rot)}: ${fmt(k, r.m[k.id])}`).join('; ') || L('Rodou.', 'Done.'));
   }
   const bt = h('button', { type: 'button', class: 'btn azul ms-soltar', onclick: executa }, L('Rodar', 'Run'));
-  const vazia = () => limpar(volta).append(h('div', { class: 'ms-vazia' }, h('img', { src: 'img/mesa/bancada.webp', alt: '', width: 240, height: 240 }), h('p', {}, L('A mesa está limpa. Escolha e rode.', 'The table is clear. Choose and run.'))));
+  const vazia = () => limpar(volta).append(h('div', { class: 'ms-vazia' }, h('img', { class: 'cena', src: 'img/mesa/bancada.webp', alt: '', width: 760, height: 520 }), h('p', {}, L('A mesa está limpa. Escolha e rode.', 'The table is clear. Choose and run.'))));
   vazia(); pintarMetas(); pintaCod();
   const por = nv => { for (const [c, f] of entradas) { v[c.id] = nv[c.id] ?? null; f.querySelectorAll('input').forEach((i, k) => { i.checked = c.ops[k].v === v[c.id]; }); } pintaCod(); };
   return {

@@ -16,6 +16,11 @@ import { idsGanhas, novasDesde, avisoNovas } from './conquistas.js';
 const DIM = () => ({ modelo: L('Modelo e consultas corretas', 'Model and correct queries'), medidas: L('Medidas de leitura e distribuição', 'Read and distribution measurements'), falha: L('Falha, recuperação e privacidade', 'Failure, recovery and privacy'), defesa: L('Defesa da escolha', 'Defending the choice') });
 const BANCADA = () => L('na mesa', 'hands-on');
 
+// o registro de decisão sai com o que a pessoa escolheu em cada passo
+function registro(P, escolhas) {
+  return tx(P.entrega).replace(/\{(\w+)\}/g, (_, k) => { const r = P.registro[k], e = escolhas[r.passo]; return tx(r.textos ? r.textos[e] ?? r.textos[0] : e?.ok ? r.ok : r.nao); });
+}
+
 export function telaProjeto(C, raiz) {
   const P = C.projeto, N = P.decisoes.length;
   if (totalFeitas(C) < C.ordem.length) { fechado(C, raiz); return; }
@@ -39,7 +44,7 @@ export function telaProjeto(C, raiz) {
     limpar(F.corpo).append(h('p', { class: 'kicker' }, `${t('projeto')} · ${tx(d.tema)}`), rico(d.enunciado, 'h1', { tabindex: '-1' }), (d.contexto || []).map(contexto), x.el, aviso);
     dizer(d.lab ? L('Aqui não tem dica. Registre quando achar que está pronto.', 'No hints here. Record it when you think it\'s ready.') : L('Pense em quem vai comprar e vender nesta praça.', 'Think about who will buy and sell in this plaza.'));
     limpar(F.botoes).append(d.lab ? x.recomecar : null, h('button', { type: 'button', class: 'btn tinta', onclick: async e => {
-      const bt = e.currentTarget; if (bt.getAttribute('aria-disabled')) return; bt.setAttribute('aria-disabled', 'true'); const r = await x.conferir(); bt.removeAttribute('aria-disabled'); if (!x.el.isConnected) return;
+      const bt = e.currentTarget; if (bt.getAttribute('aria-disabled')) return; bt.setAttribute('aria-disabled', 'true'); let r; try { r = await x.conferir(); } catch { r = { vazio: t('naoConferiu') }; } finally { bt.removeAttribute('aria-disabled'); } if (!x.el.isConnected) return;
       if (r.vazio) { aviso.hidden = false; aviso.textContent = r.vazio; anunciar(r.vazio); return; }
       escolhas[i] = d.lab ? { ok: !!r.ok } : [...F.corpo.querySelectorAll('input[type=radio]')].findIndex(y => y.checked);
       i++; E.guardarRascunho(i < N ? [...escolhas] : null); i < N ? passo() : parecer();
@@ -51,13 +56,13 @@ export function telaProjeto(C, raiz) {
     const nota = P.decisoes.reduce((s, d, k) => s + pts(d, k), 0), essenciais = P.decisoes.every((d, k) => !d.essencial || pts(d, k) === max(d)), ok = nota >= P.minimo && essenciais;
     ev('resposta', { licao: 'projeto-final', acertou: ok, detalhe: `nota ${nota}` });
     if (ok) { const m = E.missao('projeto-final'); m.nota = Math.max(m.nota || 0, nota); E.concluirMissao('projeto-final'); E.registrarAtividade(); E.salvar(); som.fim(); }
-    G.reagir(ok ? 'feliz' : 'preocupa');
+    G.reagir(ok ? 'festa' : 'preocupa');
     const novas = novasDesde(C, E.estado(), antes), D = DIM();
     limpar(F.corpo).append(h('p', { class: 'kicker' }, t('projeto')), h('h1', { tabindex: '-1' }, ok ? L('A praça nova está aberta!', 'The new plaza is open!') : L('Quase: a praça ainda não abre', 'Almost: the plaza can\'t open yet')),
-      ok ? h('img', { class: 'pf-praca', src: 'img/projeto.webp', alt: '', width: 1200, height: 760 }) : null, h('p', { class: 'fim-xp' }, L(`Nota: ${nota} de 100 (mínimo ${P.minimo})`, `Score: ${nota} out of 100 (minimum ${P.minimo})`)),
+      ok ? h('img', { class: 'pf-praca', src: 'img/projeto.webp', alt: '', width: 1200, height: 760 }) : null, h('p', { class: 'fim-xp pf-nota' }, L(`Nota: ${nota} de 100 (mínimo ${P.minimo})`, `Score: ${nota} out of 100 (minimum ${P.minimo})`)),
       essenciais ? null : h('p', { class: 'retorno aviso' }, L('Um dos passos essenciais ficou com problema. Eles não se compensam com outros acertos: vender duas vezes, ler a praça inteira, não saber o que fazer na falha ou não apagar um dado pessoal impede a abertura.', 'One of the essential steps has a problem. Other right answers don\'t offset it: selling twice, reading the whole plaza, having no plan for a failure or not deleting personal data stops the opening.')), avisoNovas(novas),
       h('ul', { class: 'rubrica' }, Object.keys(D).map(dim => { const ds = P.decisoes.map((d, k) => [d, k]).filter(([d]) => d.dimensao === dim); return h('li', {}, h('span', {}, D[dim]), h('b', {}, `${ds.reduce((s, [d, k]) => s + pts(d, k), 0)}/${ds.reduce((s, [d]) => s + max(d), 0)}`)); })),
-      ok ? h('section', { class: 'nota-final' }, h('p', { class: 'q-tit' }, L('O registro entregue', 'The delivered record')), h('pre', { tabindex: '0', role: 'region', 'aria-label': L('Registro de decisão', 'Decision record') }, tx(P.entrega)), h('p', { class: 'acoes' }, h('button', { type: 'button', class: 'btn vazado', onclick: () => baixar(L('praca-nova.js', 'new-plaza.js'), roteiroDoProjeto(P), 'text/javascript;charset=utf-8') }, L('Baixar para rodar no MongoDB', 'Download to run on MongoDB')), h('button', { type: 'button', class: 'btn vazado', onclick: () => baixar(L('registro-de-decisao.md', 'decision-record.md'), tx(P.entrega)) }, L('Baixar o registro', 'Download the record')))) : null,
+      ok ? h('section', { class: 'nota-final' }, h('p', { class: 'q-tit' }, L('O registro entregue', 'The delivered record')), h('pre', { tabindex: '0', role: 'region', 'aria-label': L('Registro de decisão', 'Decision record') }, registro(P, escolhas)), h('p', { class: 'acoes' }, h('button', { type: 'button', class: 'btn vazado', onclick: () => baixar(L('praca-nova.js', 'new-plaza.js'), roteiroDoProjeto(P), 'text/javascript;charset=utf-8') }, L('Baixar para rodar no MongoDB', 'Download to run on MongoDB')), h('button', { type: 'button', class: 'btn vazado', onclick: () => baixar(L('registro-de-decisao.md', 'decision-record.md'), registro(P, escolhas)) }, L('Baixar o registro', 'Download the record')))) : null,
       h('ol', { class: 'parecer' }, P.decisoes.map((d, k) => { const p = pts(d, k), m = max(d); return h('li', { class: p === m ? 'cheio' : 'parcial' }, h('p', { class: 'par-tit' }, h('b', {}, tx(d.tema)), h('span', {}, `${p === m ? '✓ ' : ''}${p}/${m}`)), rico(d.lab ? (p === m ? d.porque_ok : d.porque_nao) : d.opcoes[escolhas[k]].porque)); })));
     dizer(ok ? L('Você desenhou, mediu, quebrou e defendeu. Leve o arquivo e repita num banco de verdade.', 'You designed, measured, broke and defended it. Take the file and repeat it on a real database.') : L('Leia o parecer de cada passo e tente de novo. Vale a melhor nota.', 'Read the verdict on each step and try again. Your best score counts.'));
     limpar(F.botoes).append(h('button', { type: 'button', class: 'btn vazado', onclick: () => { escolhas.length = 0; abertura(); } }, L('Refazer', 'Redo')), ok ? h('a', { class: 'btn vazado', href: '#/oficina' }, t('oficina')) : null, ok ? h('a', { class: 'btn tinta', href: '#/certificado' }, t('certificado')) : null);

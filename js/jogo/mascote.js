@@ -1,15 +1,15 @@
-// Pangolin.db: o Pangolin vivo. O mesmo mosaico em cinco poses (normal, piscando, explicando, feliz, preocupado), empilhadas; o CSS troca uma
+// Pangolin.db: o Pangolin vivo. O mesmo bicho em poses empilhadas (normal, piscando, com a colher, feliz, de braços para cima e enrolado); o CSS troca uma
 // pela outra e faz a respiração. Com "reduzir movimento" só troca a expressão. Ao lado (ou embaixo, no celular), o balão com a fala.
 import { h, bicho, nomeQuem, BICHOS } from './ui.js';
 import { gestoDeEspera } from './espera.js';
 
 const [W, H] = BICHOS.pangolin;
 export function pangolinVivo(classe = '') {
-  const cara = n => h('img', { class: `gv-${n}`, src: `img/pangolin${n === 'normal' ? '' : `-${n}`}.webp`, alt: '', width: W, height: H, decoding: 'sync' });
-  const el = h('div', { class: `pangolin-vivo ${classe}`, 'aria-hidden': 'true' }, ['normal', 'pisca', 'explica', 'feliz', 'preocupa'].map(cara));
+  const cara = n => h('img', { class: `gv-${n}`, src: `img/pangolin${n === 'normal' ? '' : `-${n}`}.webp`, alt: '', width: BICHOS[`pangolin-${n}`]?.[0] || W, height: BICHOS[`pangolin-${n}`]?.[1] || H, decoding: 'sync' });
+  const el = h('div', { class: `pangolin-vivo ${classe}`, 'aria-hidden': 'true' }, ['normal', 'pisca', 'explica', 'feliz', 'festa', 'enrolado'].map(cara));
   let tempo = null;
   return { el, reagir(tipo) {
-    clearTimeout(tempo); el.classList.remove('feliz', 'preocupa', 'explica');
+    clearTimeout(tempo); el.classList.remove('feliz', 'preocupa', 'explica', 'festa');
     if (!tipo) return;
     el.classList.add(tipo);
     if (tipo === 'preocupa') tempo = setTimeout(() => el.classList.remove(tipo), 2600);

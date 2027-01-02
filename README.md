@@ -49,4 +49,4 @@ node testes/esquema.mjs && node testes/niveis.mjs && node testes/jogo.mjs && nod
 
 ## Licenças
 
-Código sob AGPL-3.0 (`LICENSE`); conteúdo educacional e arte sob CC BY-NC-SA 4.0 (`LICENSE-CONTEUDO`). Fontes tipográficas Marcellus, Mulish e JetBrains Mono sob SIL OFL (`fontes/`). Nome e logo seguem a política de marca da Code Fauna.
+Código sob AGPL-3.0 (`LICENSE`); conteúdo educacional e arte sob CC BY-NC-SA 4.0 (`LICENSE-CONTEUDO`). Fontes tipográficas Marcellus, Ysabeau (só os algarismos), Mulish e JetBrains Mono sob SIL OFL (`fontes/`). Nome e logo seguem a política de marca da Code Fauna.

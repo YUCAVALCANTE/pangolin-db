@@ -17,7 +17,8 @@ JOGO = json.loads(subprocess.run(["node", str(AQUI / "jogo_node.mjs")], input=js
 igual = lambda v: json.dumps(v, ensure_ascii=False, sort_keys=True)
 def num(v):
     """14 e 14.0 são o mesmo número; conta com vírgula vai até 9 casas."""
-    if isinstance(v, bool) or v is None or isinstance(v, str): return v
+    if isinstance(v, str): return re.sub(r"(:\d\d)\.000Z$", r"\1Z", v)
+    if isinstance(v, bool) or v is None: return v
     if isinstance(v, (int, float)): return int(v) if float(v).is_integer() else round(v, 9)
     if isinstance(v, (list, tuple)): return [num(x) for x in v]
     return ({"$oid": "gerado"} if "$oid" in v else {k: num(x) for k, x in v.items()}) if isinstance(v, dict) else v   # cada banco gera o seu _id
@@ -26,7 +27,7 @@ ordenado = lambda motor, c: bool(re.search(r"\$sort\b|\.sort\(" if motor == "doc
 def mongo(js):
     # cada pedido num banco próprio; cada comando responde sozinho, e o primeiro erro para o pedido, como no jogo
     def comandos(c):
-        ls, out = c.split("\n"), []
+        ls, out = [l for l in c.split("\n") if not l.startswith("@clock")], []
         for l in ls:
             if re.match(r"(db\.|[A-Za-z]+\()", l): out.append(l)
             elif l.strip() and not l.strip().startswith("//"): out[-1] += "\n" + l
@@ -48,7 +49,7 @@ def mongo(js):
     v = subprocess.run(["docker", "exec", "pg-mongo", "mongosh", "--quiet", "--port", "27117", "--eval", "db.version()"], capture_output=True, text=True).stdout.strip(); return r, v
 def compara_mongo(j, r):
     dif = []; R = r["R"]; sai = j["sai"]
-    if "$vectorSearch" in j["codigo"]: return None
+    if "$vectorSearch" in j["codigo"] or "@clock" in j["codigo"]: return None   # o relógio do MongoDB não dá para adiantar
     if len(R) != len(sai): return [f"número de respostas: jogo {len(sai)}, banco {len(R)}: {igual(R[-1:])[:300]}"]
     for s, q in zip(sai, R):
         if isinstance(q, dict) and "__preparo" in q: return ["preparo falhou: " + q["__preparo"]]
@@ -79,27 +80,23 @@ def redis_(js):
     import redis; c = redis.Redis(port=7379, decode_responses=True, protocol=2); out = []
     import shlex
     def roda(src):
-        r = []
+        r, quem = [], {}
         for l in src.split("\n"):
             l = l.strip()
             if not l or l.startswith("#"): continue
-            l = re.sub(r"^\w+> ", "", l)   # "A> SET …": a conexão de cada pessoa
+            p = re.match(r"^(\w+)> ", l); l = l[p.end():] if p else l; p = p[1] if p else ""   # "A> SET …": a conexão de cada pessoa
             m = re.match(r"@clock \+(\d+)", l)
             if m:
                 for k in c.keys("*"):
                     t = c.ttl(k)
                     if t >= 0: c.delete(k) if t <= int(m[1]) else c.expire(k, t-int(m[1]))
                 continue
-            try: r.append(c.connection_pool.get_connection() and cru(c, shlex.split(l)))
+            try: k = quem.get(p) or quem.setdefault(p, c.connection_pool.get_connection()); k.send_command(*shlex.split(l)); r.append(k.read_response())
             except redis.ResponseError as e: r.append({"e": str(e)})
+        for k in quem.values(): k.disconnect(); c.connection_pool.release(k)
         return r
     for j in js: c.flushall(); roda(j["antes"]); out.append(roda(j["codigo"]))
     return out, c.info("server")["redis_version"]
-def cru(c, a):
-    import redis
-    p = c.connection_pool.get_connection(); 
-    try: p.send_command(*a); return p.read_response()
-    finally: c.connection_pool.release(p)
 def compara_redis(j, r):
     def solta(x):
         if isinstance(x, dict):
@@ -169,6 +166,7 @@ def compara_neo4j(j, r):
     for s, q in zip(a, r):
         if "erro" in q or s["t"] == "erro": dif.append(f"erro: jogo {s.get('msg')!r}, banco {q.get('erro')!r}"); continue
         x, y = num(s["linhas"]), num(q["linhas"])
+        if "collect(" in j["codigo"] and not ordenado("grafo", j["codigo"]): x, y = ([[sorted(c, key=igual) if isinstance(c, list) else c for c in l] for l in t] for t in (x, y))   # a ordem de collect é por conta do banco
         if not ordenado("grafo", j["codigo"]): x, y = sorted(x, key=igual), sorted(y, key=igual)
         if s["nomes"] != q["nomes"]: dif.append(f"colunas: jogo {s['nomes']}, banco {q['nomes']}")
         if igual(x) != igual(y): dif.append(f"linhas: jogo {igual(x)[:300]}\n      banco {igual(y)[:300]}")
@@ -180,7 +178,7 @@ def escreve(res):
          "| Banco | Versão | Execuções | Iguais | Sem como rodar |", "|---|---|---:|---:|---:|"]
     for m, (v, l) in res.items(): f = sum(d is None for _, d in l); L.append(f"| {BANCOS[m][0]} | {v} | {len(l)} | {len(l)-f} | {f} |")
     L += ["", "## O que é comparado", "", "- **MongoDB:** os documentos ou o valor devolvidos, quantos foram achados, mudados e apagados, a mensagem de erro e o medidor: `totalDocsExamined` e `totalKeysExamined` do `explain('executionStats')`.", "- **Redis:** a resposta de cada comando. `@clock +N`, que só existe no jogo, vira a redução do prazo das chaves em N segundos.", "- **Cassandra:** colunas, linhas, ordem dentro da partição e a recusa com `ALLOW FILTERING`.", "- **Neo4j:** colunas, linhas e ordem.", "",
-          "## Diferenças conhecidas", "", "- **`$vectorSearch`** não existe no `mongod` sozinho: precisa do processo de busca `mongot` ou do Atlas. Essas consultas não rodaram no banco de verdade. No jogo, a busca é exata, com a nota de cosseno que a documentação descreve, `(1 + cosseno) / 2`.", "- **`$lookup`:** o medidor do jogo não soma as chaves lidas na coleção de fora; o MongoDB soma.", "- **Sem ordem pedida,** o jogo devolve sempre na mesma ordem. O MongoDB, o Neo4j e o Cassandra, entre partições, podem devolver em outra. A comparação ignora a ordem nesses casos, e as missões avisam.", "- **`_id` gerado:** cada banco cria o seu.", "- **Medidor do Cassandra e do Neo4j:** partições, linhas, nós e relações são contados pelo motor do jogo. O Cassandra mede isso com `TRACING ON` e o Neo4j com `PROFILE`, em outras unidades.", "- **Réplicas, partições entre servidores, quórum e cópia de segurança** (mundos 9 a 11) são simulações, com rede e falhas marcadas de antemão. Não são comparadas com um conjunto real de servidores.", "",
+          "## Diferenças conhecidas", "", "- **`$vectorSearch`** não existe no `mongod` sozinho: precisa do processo de busca `mongot` ou do Atlas. Essas consultas não rodaram no banco de verdade. No jogo, a busca é exata, com a nota de cosseno que a documentação descreve, `(1 + cosseno) / 2`.", "- **Índice com prazo:** a faxina do MongoDB segue o relógio da máquina e não dá para adiantar. As consultas com `@clock` ficaram de fora; no jogo, some quem passou do prazo em `expireAfterSeconds`.", "- **`$lookup`:** o medidor do jogo não soma as chaves lidas na coleção de fora; o MongoDB soma.", "- **Sem ordem pedida,** o jogo devolve sempre na mesma ordem. O MongoDB, o Neo4j e o Cassandra, entre partições, podem devolver em outra. A comparação ignora a ordem nesses casos, e as missões avisam.", "- **`_id` gerado:** cada banco cria o seu.", "- **Medidor do Cassandra e do Neo4j:** partições, linhas, nós e relações são contados pelo motor do jogo. O Cassandra mede isso com `TRACING ON` e o Neo4j com `PROFILE`, em outras unidades.", "- **Réplicas, partições entre servidores, quórum e cópia de segurança** (mundos 9 a 11) são simulações, com rede e falhas marcadas de antemão. Não são comparadas com um conjunto real de servidores.", "",
           "## Como repetir", "", "```", "pip install cassandra-driver redis neo4j", "docker run -d --name pg-mongo --network host mongo:9 --port 27117", "docker run -d --name pg-redis --network host redis:8 --port 7379", "docker run -d --name pg-cass --network host cassandra:5", "docker run -d --name pg-neo --network host -e NEO4J_AUTH=none neo4j:2026.11.0-community", "python3 ferramentas/conferir_bancos.py", "```", "", "Com alguma diferença, o programa mostra a consulta e as duas respostas, e este arquivo não é reescrito.", "", "## Consultas", ""]
     for m, (v, l) in res.items():
         L += [f"### {BANCOS[m][0]}", ""]

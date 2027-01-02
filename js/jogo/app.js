@@ -99,7 +99,7 @@ function telaInicio() {
       prox && !novo ? h('p', { class: 'proxima' }, t('proximaMissao'), ' ', h('b', {}, tx(C.missoes[prox].titulo))) : null,
       h('p', { class: 'acoes' }, h('a', { class: 'btn tinta grande', href: destino[0] }, destino[1])),
       novo ? h('p', { class: 'small' }, t('primeiraVez'), ' ', h('a', { href: '#/diagnostico' }, t('jaSei')), '. ', t('entrada'), ' ', h('a', { href: '/mole-sql/' }, 'Mole.sql'), '.') : null),
-    h('div', { class: 'entrada-bichos' }, h('img', { class: 'feira', src: 'img/feira.webp', alt: '', width: 2750, height: 1125, fetchpriority: 'high' }), vivo.el));
+    h('div', { class: 'entrada-bichos' }, h('picture', {}, h('source', { media: '(max-width: 1100px)', srcset: 'img/feira-cel.webp', width: 1520, height: 2034 }), h('img', { class: 'feira', src: 'img/feira.webp', alt: '', width: 2750, height: 1125, fetchpriority: 'high' })), vivo.el));
   limpar(raiz).append(h('div', { class: 'inicio' }, aviso ? h('p', { class: 'aviso-rota', role: 'status' }, aviso) : null, entrada, piso(), totalFeitas(C) ? placar() : null, prateleira(), rodape()));
   andarNoMapa(raiz.querySelector('.marco-anda'), [...raiz.querySelectorAll('.mapa [data-mundo]')].map(el => ({ id: el.dataset.mundo, el })), String(prox ? C.missoes[prox].mundo : ''), { olha: -1 });
 }
@@ -130,7 +130,7 @@ function placar() {
 
 function prateleira() {
   const dev = itensDevidos(C).length, conq = calcularConquistas(C, E.estado());
-  const item = (href, img, rot, sub) => h('li', {}, h('a', { href }, h('img', { src: `img/${img}.webp`, alt: '', width: 160, height: 160, loading: 'lazy' }), h('b', {}, rot), h('small', {}, sub)));
+  const item = (href, img, rot, sub) => h('li', {}, h('a', { href }, h('img', { src: `img/${img}.webp`, alt: '', width: 160, height: 160 }), h('b', {}, rot), h('small', {}, sub)));
   return h('nav', { class: 'prateleira', 'aria-label': t('gavetas') }, h('ul', {},
     item('#/oficina', 'mesa/oficina', t('oficina'), t('oficinaTx')), item('#/revisao', 'mesa/revisao', t('revisao'), dev ? t('revisaoTx', { n: dev }) : t('revisaoNada')),
     item('#/diario', 'mesa/diario', t('diario'), t('diarioTx', { n: totalFeitas(C) })), item('#/conquistas', 'mesa/conquistas', t('conquistas'), t('conquistasTx', { a: conq.filter(c => c.ganha).length, b: conq.length })),
@@ -148,7 +148,8 @@ function telaMundo(n) {
       h('ol', { class: 'sumario' }, m.missoes.map((id, i) => { const mi = C.missoes[id], sit = situacao(C, id), d = dominio(C, id), rot = t(sit === 'concluida' ? 'jogarDeNovo' : sit === 'emAndamento' ? 'retomar' : 'jogar');
         return h('li', { class: sit }, h('span', { class: 'cap-n', 'aria-hidden': 'true' }, String(i + 1)), h('div', { class: 'cap-tx' }, h('p', { class: 'cap-tit' }, tx(mi.titulo), mi.desafio ? h('span', { class: 'tag' }, t('desafioAto')) : null), h('p', { class: 'small' }, sit === 'travada' ? L('Abre depois da anterior', 'Opens after the previous one') : t(sit), d ? ` · ${t(`nivel${d}`)}` : '')),
           sit === 'travada' ? null : h('a', { class: `btn mini ${sit === 'concluida' ? 'vazado' : 'tinta'}`, href: `#/missao/${id}`, 'aria-label': `${rot}: ${tx(mi.titulo)}` }, rot)); })),
-      h('section', { class: 'sabe' }, h('h2', {}, t('vaiSaber')), rico(m.sabe))), rodape()));
+      h('section', { class: 'sabe' }, h('h2', {}, t('vaiSaber')), rico(m.sabe)),
+      h('section', { class: 'reais' }, h('h2', {}, L('Nos bancos de verdade', 'In the real databases')), h('dl', {}, m.reais.map(r => h('div', {}, h('dt', {}, tx(r.p)), rico(r.t, 'dd')))))), rodape()));
   raiz.querySelector('h1').focus();
 }
 

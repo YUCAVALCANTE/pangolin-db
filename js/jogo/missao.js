@@ -79,7 +79,7 @@ export function telaMissao(C, raiz, id) {
     const caixaDicas = h('div', { class: 'dicas', role: 'status' }); retorno.before(caixaDicas);
     const bDica = botao(rotDica(), 'vazado', () => {
       if (pista < n) { caixaDicas.append(dica(pista)); pista++; bDica.textContent = rotDica(); }
-      else { demo = true; caixaDicas.append(h('div', { class: 'raciocinio' }, h('p', { class: 'rac-tit' }, t('exemplo')), ricoBlocos(ex.explica))); bDica.disabled = true; }
+      else { demo = true; const q = h('div', { class: 'raciocinio', tabindex: '-1' }, h('p', { class: 'rac-tit' }, t('exemplo')), ricoBlocos(ex.explica)); caixaDicas.append(q); q.focus({ preventScroll: true }); bDica.disabled = true; } // o foco vai para o raciocínio: o botão acabou
       mostrar(caixaDicas.lastElementChild);
     });
     const bVer = botao(t('verificar'), 'tinta', conferir);
@@ -90,9 +90,10 @@ export function telaMissao(C, raiz, id) {
     async function conferir() {
       if (resolvido || conferindo) return;
       conferindo = true; bVer.setAttribute('aria-disabled', 'true'); // sem disabled: o foco do teclado fica no botão
-      const r = await x.conferir(); conferindo = false; bVer.removeAttribute('aria-disabled');
+      let r; try { r = await x.conferir(); } catch { r = { vazio: t('naoConferiu') }; } finally { conferindo = false; bVer.removeAttribute('aria-disabled'); }
       if (!retorno.isConnected) return; // a pessoa saiu enquanto a consulta rodava
       retorno.hidden = false;
+      if (certezaEl && !r.vazio && !r.ok) certezaEl.hidden = true;
       if (r.vazio) { limpar(retorno).append(h('p', { class: 'retorno-tit' }, r.vazio)); retorno.className = 'retorno aviso'; anunciar(r.vazio); mostrar(retorno); return; }
       ev('resposta', { licao: id, exercicio: `${id}.${transf ? 'T' : indice + 1}`, acertou: !!r.ok, detalhe: r.detalhe });
       if (certeza) E.registrarPrevisao(id, transf ? 'transf' : indice, { certeza, acertou: !!r.ok });
@@ -121,7 +122,7 @@ export function telaMissao(C, raiz, id) {
   }
 
   function regra() {
-    limpar(F.corpo).append(kicker(), h('h1', { tabindex: '-1' }, t('regraDiario')), h('div', { class: 'regra-cartao' }, h('p', { class: 'rc-tit' }, tx(mi.titulo)), rico(mi.regra, 'p', { class: 'rc-regra' })));
+    limpar(F.corpo).append(kicker(), h('h1', { tabindex: '-1' }, t('regraDiario')), h('figure', { class: 'regra-cena', 'aria-hidden': 'true' }, cena(mundo.numero, 'pronto')), h('div', { class: 'regra-cartao' }, h('p', { class: 'rc-tit' }, tx(mi.titulo)), rico(mi.regra, 'p', { class: 'rc-regra' })));
     dizer(L('Esta vai para o caderno, com data e tudo.', 'This one goes in the notebook, date and all.')); reagir('feliz');
     limpar(F.botoes).append(botao(L('Anotar e concluir', 'Write it down and finish'), 'tinta', concluir));
     focarTitulo();
@@ -144,7 +145,7 @@ export function telaMissao(C, raiz, id) {
       h('p', {}, pronto ? L('Todas as missões estão feitas, e o mosaico está inteiro no piso do mercado.', 'All the missions are done, and the mosaic lies whole on the market floor.') : L(`${falta === 1 ? 'Falta uma missão' : `Faltam ${falta} missões`} para assentar este mosaico.`, `${falta} more mission${falta > 1 ? 's' : ''} until this mosaic is set.`)),
       h('div', { class: `marca-missao d${d}` }, h('b', {}, t('fimNivel', { n: t(`nivel${d}`) })), h('p', {}, t(`nivelExp${d}`)))));
     if (palavras) palavras.open = false;
-    dizer(prox ? L(`A próxima: “${tx(C.missoes[prox].titulo)}”`, `Up next: “${tx(C.missoes[prox].titulo)}”`) : L('Os doze mosaicos estão prontos. Falta a praça nova!', 'All twelve mosaics are done. Only the new plaza is left!')); reagir('feliz');
+    dizer(prox ? L(`A próxima: “${tx(C.missoes[prox].titulo)}”`, `Up next: “${tx(C.missoes[prox].titulo)}”`) : L('Os doze mosaicos estão prontos. Falta a praça nova!', 'All twelve mosaics are done. Only the new plaza is left!')); reagir('festa');
     limpar(F.botoes).append(botao(t('paraEstante'), 'vazado', () => { location.hash = '#/'; }),
       prox ? botao(t('proxima'), 'tinta', () => { location.hash = `#/missao/${prox}`; }) : C.projeto ? botao(t('projeto'), 'tinta', () => { location.hash = '#/projeto'; }) : null);
     focarTitulo(); anunciar(`${t('fimTitulo')}. ${xpGanho ? t('fimXp', { n: xpGanho }) : ''}`);

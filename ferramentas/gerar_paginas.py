@@ -72,7 +72,7 @@ def cabeca(r, cam, titulo, desc, ld, tipo="website", jogo=False):
 <link rel="preload" href="{r}fontes/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}css/base.css?v={V}">
 <link rel="stylesheet" href="{r}css/{"jogo" if jogo else "paginas"}.css?v={V}">
-{"".join(f'<link rel="preload" href="img/{i}.webp" as="image">' for i in ("logo", "feira", "pangolin")) if jogo else ""}{f'<link rel="modulepreload" href="{r}js/jogo/app.js">' if jogo else f'<script src="{r}js/pagina.js" type="module"></script>'}
+{"".join(f'<link rel="preload" href="img/{i}.webp" as="image">' for i in ("logo", "pangolin")) if jogo else ""}{f'<link rel="modulepreload" href="{r}js/jogo/app.js">' if jogo else f'<script src="{r}js/pagina.js" type="module"></script>'}
 <script src="/code-fauna/js/medicao.js" defer></script>
 </head>
 '''
@@ -89,6 +89,7 @@ def topo(r, parte=1):
 def pe(r):
     return f'''</main>
 <footer class="rodape">
+  <div class="faixa" aria-hidden="true"></div>
   <p>{vai("Pangolin.db faz parte da Code Fauna: jogos educacionais gratuitos e de código aberto, por Yury Cavalcante.", "Pangolin.db is part of Code Fauna: free, open source educational games by Yury Cavalcante.")}</p>
   <p class="links"><a href="{r}">{vai("Jogar", "Play")}</a><a href="{r}ementa/">{vai("Ementa", "Syllabus")}</a><a href="{r}aulas/">{vai("Aulas para ler", "Lessons to read")}</a><a href="/code-fauna/">{vai("Todos os jogos", "All games")}</a><a href="https://github.com/YUCAVALCANTE/pangolin-db">GitHub</a><a href="/code-fauna/privacidade/">{vai("Privacidade", "Privacy")}</a><a href="/code-fauna/termos/">{vai("Termos", "Terms")}</a></p>
 </footer>
@@ -145,7 +146,7 @@ for a in range(1, len(ATO) + 1):
     if not ms: continue  # rascunho
     partes += f'<section class="parte" data-parte="{a}" aria-labelledby="parte-{a}"><h2 id="parte-{a}">{vai(f"Parte {a}", f"Part {a}")} <b>{vai(x[0], x[1])}</b></h2>{duas("p", x[2], x[3], "parte-frase")}<ol start="{ms[0]["numero"]}">{"".join(trecho(m) for m in ms)}</ol></section>'
 gente = [("pangolin", 1152, 704, "Pangolin", "Pangolin", "Pangolim e mosaicista. Antes de assentar uma pedra, pergunta quem vai procurar aquilo, e como.", "A pangolin and mosaic maker. Before setting a stone, he asks who will look for it, and how."),
- ("suri", 646, 798, "Dona Suri", "Dona Suri", "Suricata, dona da maior banca. Quer tudo rápido, e sabe exatamente quais perguntas faz por dia.", "A meerkat with the biggest stall. She wants everything fast, and knows exactly which questions she asks each day."),
+ ("suri", 646, 798, "Dona Suri", "Dona Suri", "Musaranho, dona da maior banca. Quer tudo rápido, e sabe exatamente quais perguntas faz por dia.", "A shrew with the biggest stall. She wants everything fast, and knows exactly which questions she asks each day."),
  ("teo", 646, 798, "Téo", "Téo", "Calau entregador. Leva recados entre três cidades, e às vezes o recado chega atrasado.", "A hornbill who delivers. He carries messages between three towns, and sometimes the message arrives late."),
  ("rejunte", 684, 570, "Mestre Rejunte", "Mestre Rejunte", "Cágado e guardião do livro antigo. Defende a tabela, e muitas vezes tem razão.", "A terrapin, keeper of the old record book. He stands up for tables, and is often right.")]
 cast = "".join(f'<li>{img("../", f"{g[0]}.webp", g[1], g[2])}<div><h3>{vai(g[3], g[4])}</h3>{duas("p", g[5], g[6])}</div></li>' for g in gente)
@@ -174,12 +175,12 @@ LINHAS = [("a", "O banco está lento e precisa de um servidor maior.", "The data
 linhas = "".join(f'<label><input type="radio" name="linha" value="{v}">{vai(p, i)}</label>' for v, p, i, _, _ in LINHAS)
 porques = "".join(f'<p data-porque="{v}" data-l="pt" hidden>{neg(p)}</p><p data-porque="{v}" data-l="en" lang="en" hidden>{neg(i)}</p>' for v, _, _, p, i in LINHAS)
 saida["ementa/index.html"] = cabeca("../", "ementa/", "Ementa: bancos de dados NoSQL · Pangolin.db", "Os 12 mundos do Pangolin.db: documentos, índices, chave-valor, colunas largas, grafos, vetores, réplicas, partições e LGPD.", curso(URL + "ementa/")) + topo("../") + f'''<section class="capa">
-  <img class="capa-feira" src="../img/feira.webp" alt="" width="2750" height="1125">
+  <picture><source media="(max-width: 1100px)" srcset="../img/feira-cel.webp" width="1520" height="2034"><img class="capa-feira" src="../img/feira.webp" alt="" width="2750" height="1125"></picture>
   <div class="capa-tx">
     <h1>{img("../", "logo.webp", 1653, 353, "capa-logo", "")}<span class="visualmente-oculto">Pangolin.db: </span><span class="capa-h1">{vai("Bancos de dados NoSQL, na prática", "NoSQL databases, hands-on")}</span></h1>
     {duas("p", "Modele. Espalhe. Confie.", "Shape it. Spread it. Trust it.", "slogan")}
     {duas("p", "Em 12 mundos, você dá forma a documentos, lê só o que precisa, põe prazo no que envelhece, segue caminhos num grafo, espalha os dados por três cidades e defende a escolha do banco.", "Across 12 worlds, you shape documents, read only what you need, put a deadline on what goes stale, follow paths in a graph, spread the data over three towns and defend your choice of database.", "lead")}
-    <p class="acoes"><a class="btn tinta grande" href="../">{vai("Começar a jogar", "Start playing")}</a><a class="btn vazado" href="#piso">{vai("Ver os 12 mundos", "See the 12 worlds")}</a></p>
+    <p class="acoes"><a class="btn tinta" href="../">{vai("Começar a jogar", "Start playing")}</a><a class="btn vazado" href="#piso">{vai("Ver os 12 mundos", "See the 12 worlds")}</a></p>
   </div>
   {img("../", "pangolin-explica.webp", 1152, 704, "capa-bicho", "")}
 </section>

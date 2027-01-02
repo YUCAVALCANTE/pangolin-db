@@ -19,7 +19,7 @@ export const CONQUISTAS = [
   doAto(2, { pt: 'Achou depressa', en: 'Found it fast' }),
   doAto(3, { pt: 'Caminho desenhado', en: 'Path drawn' }),
   doAto(4, { pt: 'Praça de pé', en: 'Plaza standing' }),
-  { id: 'cacador', nome: { pt: 'Mão na pedra', en: 'Hands on stone' }, desc: { pt: 'Resolver 6 exercícios de bancada, montar, traçar, marcar ou caçar no código, sem ver o raciocínio.', en: 'Solve 6 bench, building, tracing, marking or code-hunting exercises without seeing the reasoning.' },
+  { id: 'cacador', nome: { pt: 'Mão na pedra', en: 'Hands on stone' }, desc: { pt: 'Resolver 6 exercícios de mexer, sem ver o raciocínio.', en: 'Solve 6 hands-on exercises without seeing the reasoning.' },
     medir: (C, st) => [Math.min(6, ['montar', 'esteira', 'tracar', 'marcar', 'bancada', 'cacar'].reduce((n, x) => n + resolvidas(C, st, x), 0)), 6] },
   { id: 'provas', nome: { pt: 'Consulta conferida', en: 'Checked query' }, desc: { pt: 'Passar em 12 exercícios de código, sem ver o raciocínio.', en: 'Pass 12 code exercises without seeing the reasoning.' },
     medir: (C, st) => [Math.min(12, resolvidas(C, st, 'codigo')), 12] },

@@ -7,3 +7,6 @@ SELECT JOIN ON LEFT INNER HAVING BEGIN COMMIT ROLLBACK REFERENCES VARCHAR INTEGE
 P c001 c002 c003 cm kg XL RS
 validation
 BATCH Examined appendfsync everysec hideIndex indexName inputStage key stage winningPlan
+One RPOPLPUSH jsonb mongot
+PX
+INDEX sai

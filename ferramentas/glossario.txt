@@ -10,7 +10,7 @@ banca=stall bancas=stalls dia=day dias=days carrinho=cart codigo=code vendas=sal
 ana=ana bia=bia caio=caio suri=suri nina=nina ravi=ravi bento=bento
 leituras=readings balanca=scale balancas=scales hora=hour peso=weight visor=display numero=number sensor=sensor mes=month por=by abertos=open pedidos_por_cliente=orders_by_customer
 indice=index
-Sitio=Quarry Oficina=Workshop Deposito=Warehouse Banca=Stall lago=lake serra=ridge moinho=mill forno=kiln porto=port Moinho=Mill Forno=Kiln Porto=Port Suri=Suri ENVIA=SHIPS horas=hours rota=route mina=mine Mina=Mine AVALIOU=RATED
+Pedreira=Quarry Oficina=Workshop Deposito=Warehouse Banca=Stall lago=lake serra=ridge moinho=mill forno=kiln porto=port Moinho=Mill Forno=Kiln Porto=Port Suri=Suri ENVIA=SHIPS horas=hours rota=route mina=mine Mina=Mine AVALIOU=RATED
 Conta=Account Telefone=Phone USA=USES PAGOU=PAID contas=accounts quantas=howMany rui=rui leo=leo eva=eva ivo=ivo gil=gil noa=noa
 moringa=moringa fundo=deep quadro=picture sopa=soup flores=flowers nota=score vetor=vector manta=blanket assinada=signed
 AZ=AZ
@@ -20,3 +20,4 @@ pecas_copia=pieces_backup entregas=deliveries retirada=pickup fone=phone avisos=
 copia=backup soma=sum mar=sea BRL=BRL discard=discard received=received
 artesao=maker compradores=buyers outras_pecas=other_pieces ultimas=latest vendida=sold avaliacoes=reviews media=average
 vezes=times
+contatos=contacts criadoEm=createdAt saldo=balance

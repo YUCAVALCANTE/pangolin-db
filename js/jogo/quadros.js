@@ -135,7 +135,7 @@ export function tracar(ex) {
 const rascunhos = new Map(); // o que foi escrito e ainda não valeu continua lá se a pessoa sair e voltar
 export function corredor({ motor, codigo, arquivo, antes = '', comLacuna, aoRodar, guardar }) {
   let ult = null; const painel = h('div', { class: 'cd-painel' }), estado = h('p', { class: 'cd-estado', role: 'status' }), atual = { motor, antes };
-  const ed = criarEditor({ codigo: rascunhos.get(guardar) ?? codigo, lingua: lingua(motor), comLacuna, rotulo: L(`Editor: ${arquivo}`, `Editor: ${arquivo}`), aoMudar: v => { if (guardar) { if (v === codigo) rascunhos.delete(guardar); else rascunhos.set(guardar, v); } if (ult) { painel.classList.add('velha'); ult = null; } }, aoRodar: () => executa() });
+  const ed = criarEditor({ codigo: rascunhos.get(guardar) ?? codigo, lingua: lingua(motor), comLacuna, rotulo: L(`Editor: ${arquivo}`, `Editor: ${arquivo}`), aoMudar: v => { if (guardar) { if (v === codigo) rascunhos.delete(guardar); else rascunhos.set(guardar, v); guardaRascunhos(); } if (ult) { painel.classList.add('velha'); ult = null; } }, aoRodar: () => executa() });
   const bRodar = h('button', { type: 'button', class: 'btn azul cd-rodar', onclick: () => executa() }, L('Rodar', 'Run')), espera = a => { limpar(estado).append(a); };
   function executa() {
     const sem = ed.valor.replace(/^\s*(\/\/|--|#).*$/gm, '').trim(), falta = !sem ? L('Ainda não há nada para rodar. Escreva uma consulta no editor.', 'There\'s nothing to run yet. Write a query in the editor.') : /___/.test(sem) ? L('Ainda há uma lacuna. Troque cada `___` pelo que falta.', 'There is still a blank. Replace each `___` with what is missing.') : '';
@@ -145,8 +145,12 @@ export function corredor({ motor, codigo, arquivo, antes = '', comLacuna, aoRoda
     ult = r; const g = atual.motor === 'grafo' && r.banco?.foto ? quadroGrafo(r.banco.foto(), { acesos: r.leit?.acesos }).el : null, varTx = aoRodar?.(r, texto);
     limpar(painel).append(varTx, mostraSaida(r, texto), medidor(r.leit, g) || g); return r;
   }
-  return { esquecer: () => rascunhos.delete(guardar), ed, painel, estado, bRodar, executa, ult: () => ult, atual, limpar: () => { ult = null; limpar(painel); espera(''); } };
+  return { esquecer: () => { rascunhos.delete(guardar); guardaRascunhos(); }, ed, painel, estado, bRodar, executa, ult: () => ult, atual, limpar: () => { ult = null; limpar(painel); espera(''); } };
 }
+// o rascunho sobrevive a recarregar a página, só nesta aba e neste aparelho
+const CHAVE = 'pangolin-db:rascunhos';
+try { for (const [k, v] of Object.entries(JSON.parse(sessionStorage.getItem(CHAVE) || '{}'))) rascunhos.set(k, v); } catch { /* sem sessão guardada */ }
+const guardaRascunhos = () => { try { sessionStorage.setItem(CHAVE, JSON.stringify(Object.fromEntries([...rascunhos].slice(-12)))); } catch { /* navegador sem espaço */ } };
 const OLHA = { lidas: [' documentos ou linhas lidos', ' documents or rows read'], parts: [' partições lidas', ' partitions read'], placas: [' servidores lidos', ' servers read'], escritas: [' gravações', ' writes'], indices: [' índices', ' indexes'] };
 const kvTxt = r => (r ? mostraKv(r).replace(/\n\s*/g, ' ') : L('nada', 'nothing'));
 function explicaFalta(f, outros) {
@@ -154,6 +158,8 @@ function explicaFalta(f, outros) {
   if (f.passou) return c(L('era para o banco recusar, e ele aceitou.', 'the database should have refused, and it accepted.'));
   if (f.erro) return c(L(`o banco parou: ${msgErro(f.erro.msg).split('\n')[0]}`, `the database stopped: ${msgErro(f.erro.msg).split('\n')[0]}`));
   if (f.kv) return c(L(`\`${f.kv.cmd}\` devia responder \`${kvTxt(f.kv.quer)}\` e respondeu \`${kvTxt(f.kv.veio)}\`.`, `\`${f.kv.cmd}\` should answer \`${kvTxt(f.kv.quer)}\` and answered \`${kvTxt(f.kv.veio)}\`.`));
+  if (f.olha === 'ordenou') return c(L('o banco ainda juntou tudo na memória para ordenar.', 'the database still gathered everything in memory to sort it.'));
+  if (f.olha === 'sobra') return c(L(`leu ${f.v} ${f.v === 1 ? 'documento que não devolveu' : 'documentos que não devolveu'}.`, `it read ${f.v} ${f.v === 1 ? 'document it didn\'t return' : 'documents it didn\'t return'}.`));
   if (f.olha && f.v !== undefined) return f.olha === 'usa' ? c(L(`usou ${f.v === 'COLLSCAN' ? 'a coleção inteira, sem índice' : `o índice \`${f.v}\``}.`, `it used ${f.v === 'COLLSCAN' ? 'the whole collection, with no index' : `index \`${f.v}\``}.`)) : f.v == null ? c(L('a última linha precisa ser a consulta pedida.', 'the last line has to be the query asked for.')) : c(L(`foram ${f.v}${OLHA[f.olha]?.[0] || ''}; ${f.op === '>=' ? 'o mínimo é' : f.op === '==' ? 'o certo é' : 'o máximo é'} ${f.x}.`, `${f.v}${OLHA[f.olha]?.[1] || ''}; ${f.op === '>=' ? 'the minimum is' : f.op === '==' ? 'it should be' : 'the maximum is'} ${f.x}.`));
   if (f.ordem) return c(L('os resultados são os certos, mas em outra ordem.', 'the results are right, but in another order.'));
   if (f.a == null) return c(L('falta mostrar o resultado pedido.', 'the requested result isn\'t shown.'));

@@ -20,7 +20,6 @@ FOLHA = tabela([L("o que se pergunta", "what is asked"), L("com que frequência"
   [L("**D.** Gravar um pedido no dia do festival", "**D.** Save an order on festival day"), L("12.000 por minuto", "12,000 a minute"), L("nenhum recusado", "none refused")],
   [L("**E.** Voltar depois de um desastre", "**E.** Come back after a disaster"), L("esperamos que nunca", "never, we hope"), L("perder até 5 minutos, voltar em 1 hora", "lose 5 minutes at most, back in 1 hour")]], L("A folha de perguntas da Praça do Rio", "River Plaza's sheet of questions"))
 PED = "@gera pedidos 1200 dias=20 bancas=12"
-LIDAS_B = mede("doc", "db.pedidos.find({ banca: 12, status: 'aberto' })", PED, "devolvidos")
 UNI = "db.pecas.insertMany([{ _id: 7, nome: 'vaso', estoque: 1, avisos: [] }, { _id: 8, nome: 'sino', estoque: 6, avisos: [] }])"
 UNI0 = "db.pecas.insertMany([{ _id: 7, nome: 'vaso', estoque: 0, avisos: ['vendida'] }])"
 AVA = """db.avaliacoes.insertMany([{ peca: 1, nota: 5 }, { peca: 1, nota: 4 }, { peca: 2, nota: 5 }, { peca: 3, nota: 2 }, { peca: 3, nota: 5 }, { peca: 4, nota: 4 }, { peca: 4, nota: 4 }, { peca: 4, nota: 5 }])"""
@@ -47,19 +46,24 @@ OPÇÕES
 3. Não dividir nada e comprar uma máquina maior.
 
 DECISÃO
-Um banco só, com documentos. A opção 1 também atende à folha; a equipe escolheu a 2 porque a tela da peça sai de uma leitura.
+{decisao}
 
 MEDIDAS (1.200 pedidos de teste)
 Pedidos abertos da banca 12: de 1.200 documentos lidos sem índice para só os que voltam na resposta.
-Festival: nenhuma placa passa de 4.500 por minuto com a chave banca e data, dividindo a banca maior em 8 partes.
+{festival}
 
 FALHA E RECUPERAÇÃO
-Três cópias, gravação confirmada pela maioria. Sem maioria, a venda de peça única é recusada.
+Três cópias, gravação confirmada pela maioria. {ponte}
 Cópia diária e diário das gravações em outra cidade, com ensaio de restauração todo mês.
 
+MIGRAÇÃO (os cadastros das 60 bancas saem do livro do mercado)
+1. Ensaiar numa cópia: contar, separar o que não converte, converter e conferir.
+2. Gravar nos dois lugares por uma semana e comparar os totais todo dia.
+3. Passar a leitura para o banco novo, uma banca por vez.
+4. Guardar o caminho de volta: o livro só se aposenta depois de um mês sem diferença.
+
 O QUE FICOU PIOR
-O nome do artesão se repete nas peças: mudá-lo exige atualizar todas.
-O total da banca maior junta 8 partes.
+{pior}O total da banca maior junta 8 partes.
 "Todos os pedidos de um cliente" passa por todas as placas.
 
 REVER SE
@@ -75,28 +79,40 @@ OPTIONS
 3. Split nothing and buy a bigger machine.
 
 DECISION
-A single database, with documents. Option 1 also meets the sheet; the team chose 2 because the piece screen comes from one read.
+{decisao}
 
 MEASUREMENTS (1,200 test orders)
 Stall 12's open orders: from 1,200 documents read with no index to only those returned in the answer.
-Festival: no slab exceeds 4,500 a minute with the stall and date key, splitting the largest stall into 8 parts.
+{festival}
 
 FAILURE AND RECOVERY
-Three copies, writes confirmed by a majority. Without a majority, selling a one-off piece is refused.
+Three copies, writes confirmed by a majority. {ponte}
 Daily copy and write log in another city, with a restore drill every month.
 
+MIGRATION (the 60 stalls' records come from the market's book)
+1. Rehearse on a copy: count, set aside what won't convert, convert and check.
+2. Write to both places for a week and compare the totals every day.
+3. Move reads to the new database, one stall at a time.
+4. Keep a way back: the book only retires after a month with no differences.
+
 WHAT GOT WORSE
-The maker's name is repeated in the pieces: changing it means updating them all.
-The largest stall's total gathers 8 parts.
+{pior}The largest stall's total gathers 8 parts.
 "All of a customer's orders" goes through every slab.
 
 REVIEW IF
 New reports become routine, or if the embedded review list goes past 3."""),
+ # o registro é montado com o que a pessoa escolheu: {campo} -> [passo, {opção ou ok/nao: texto}]
+ "registro": {
+  "decisao": {"passo": "defesa", "textos": [L("Um banco só, relacional (opção 1). Atende à folha inteira, e a equipe já o conhece. A tela da peça sai de uma linha com as 3 avaliações em `jsonb`.", "A single database, relational (option 1). It meets the whole sheet, and the team already knows it. The piece screen comes from one row with the 3 reviews in `jsonb`."), L("Um banco só, com documentos (opção 2). A opção 1 também atende à folha; a 2 foi escolhida porque a tela da peça sai de uma leitura.", "A single database, with documents (option 2). Option 1 also meets the sheet; 2 was chosen because the piece screen comes from one read."), L("Um banco só, com documentos (opção 2). Falta escrever o motivo: “relacional não escala” não é verdade e não fala da praça.", "A single database, with documents (option 2). The reason is still to be written: “relational doesn't scale” isn't true and isn't about the plaza.")]},
+  "pior": {"passo": "defesa", "textos": [L("Os campos que mudam de peça para peça ficam em `jsonb`, sem conferência automática de cada um.\n", "Fields that vary from piece to piece sit in `jsonb`, with no automatic check on each.\n"), L("O nome do artesão se repete nas peças: mudá-lo exige atualizar todas.\n", "The maker's name is repeated in the pieces: changing it means updating them all.\n"), L("O nome do artesão se repete nas peças: mudá-lo exige atualizar todas.\n", "The maker's name is repeated in the pieces: changing it means updating them all.\n")]},
+  "ponte": {"passo": "ponte", "textos": [L("PENDENTE: sem maioria, a venda de peça única foi aceita no ensaio, e duas pessoas pagaram pela mesma.", "PENDING: without a majority, a one-off sale was accepted in the trial, and two people paid for the same piece."), L("Sem maioria, a venda de peça única é recusada, e a vitrine continua aberta.", "Without a majority, selling a one-off piece is refused, and the shop window stays open."), L("PENDENTE: sem maioria, a margem inteira se desliga. A vitrine poderia seguir aberta.", "PENDING: without a majority, the whole bank shuts down. The shop window could stay open.")]},
+  "festival": {"passo": "festival", "ok": L("Festival: nenhum servidor passa de 4.500 por minuto com a chave banca e data, dividindo a banca maior em 8 partes.", "Festival: no server exceeds 4,500 a minute with the stall and date key, splitting the largest stall into 8 parts."), "nao": L("Festival: PENDENTE. A chave do ensaio não cumpriu o limite de 4.500 por servidor com no máximo 8 partes.", "Festival: PENDING. The trial key didn't meet the limit of 4,500 per server with 8 parts at most.")},
+ },
  "decisoes": [
   esc(L("A primeira pergunta", "The first question"), "modelo", L("Antes de desenhar, falta uma informação na folha que muda o desenho da tela da peça. Qual você pede primeiro?", "Before designing, the sheet is missing a piece of information that changes the piece screen's design. Which do you ask for first?"), [
-    (L("“Qual banco de dados a equipe gostaria de aprender?”", "“Which database would the team like to learn?”"), 0, L("Gosto importa no fim. Não muda o que a tela precisa ler.", "Taste matters at the end. It doesn't change what the screen needs to read.")),
+    (L("“Quantos gigabytes os pedidos vão ocupar no primeiro ano?”", "“How many gigabytes will the orders take up in the first year?”"), 0, L("Você vai fazer essa conta adiante. Ela decide as máquinas, e não o que a tela da peça lê.", "You'll work that out later. It decides the machines, not what the piece screen reads.")),
     (L("“Quantas avaliações uma peça pode chegar a ter?”", "“How many reviews can a piece end up having?”"), 5, L("Decide o que embutir. Três cabem na peça; milhares, não.", "It decides what to embed. Three fit in the piece; thousands don't.")),
-    (L("“De que cor será o fundo da tela da peça no celular?”", "“What background colour will the piece screen have on phones?”"), 0, L("Não mexe em nenhum dado.", "It doesn't touch any data."))], contexto=[FOLHA]),
+    (L("“Qual é o tamanho médio da foto de cada peça?”", "“How big is the average photo of a piece?”"), 0, L("A foto mora num serviço de arquivos, e o documento guarda só o endereço dela. O tamanho pesa na rede, e não no desenho.", "The photo lives in a file service, and the document only stores its address. Its size weighs on the network, not on the design."))], contexto=[FOLHA]),
   dec(L("O documento da peça", "The piece document"), "modelo", montar(L("Monte o documento que responde à pergunta **A** numa leitura só, sem crescer para sempre nem carregar o que a tela não mostra. Um artesão quase nunca muda de nome", "Build the document that answers question **A** in a single read, without growing forever or carrying what the screen doesn't show. Makers hardly ever change their name"), L("uma peça", "a piece"), [
       ("nome", "'vaso azul'", True, None), ("preco", "90", True, None), ("artesao", "{ _id: 4, nome: 'Nina' }", True, None), ("ultimas", "[«3 avaliações mais novas|3 newest reviews»]", True, None),
       ("avaliacoes", "[«todas, desde o início|all of them, from the start»]", False, L("Cresce sem limite, e a tela só mostra 3.", "It grows without limit, and the screen only shows 3.")), ("compradores", "[«nomes e endereços|names and addresses»]", False, L("A tela não mostra, e é dado pessoal na página mais aberta do sistema.", "The screen doesn't show it, and it's personal data on the system's most opened page.")), ("outras_pecas", "[«catálogo do artesão|the maker's catalogue»]", False, L("Nenhuma pergunta da folha pede isso.", "No question on the sheet asks for it."))], V, PV), 10,
@@ -104,7 +120,7 @@ New reports become routine, or if the embedded review list goes past 3."""),
   dec(L("A peça única", "The one-off piece"), "modelo", emB(L("Duas pessoas clicam em comprar a peça 7 no mesmo instante. Escreva **uma só gravação** que baixe o `estoque` em 1 e acrescente `'vendida'` a `avisos`, mas somente se ainda houver estoque", "Two people click to buy piece 7 at the same instant. Write **a single write** that lowers `estoque` by 1 and adds `'vendida'` to `avisos`, but only if there's still stock"), "doc", "db.pecas.updateOne(\n  { _id: 7 },\n  { $inc: { estoque: -1 } }\n)", [caso(L("a primeira compra leva a peça", "the first purchase takes the piece"), sonda="db.pecas.find({ _id: 7 })"), caso(L("a segunda compra não muda nada", "the second purchase changes nothing"), antes=UNI0, sonda="db.pecas.find({ _id: 7 })"), caso(L("as outras peças ficam iguais", "the other pieces stay the same"), sonda="db.pecas.find({ _id: 8 })")],
       "db.pecas.updateOne(\n  { _id: 7, estoque: { $gt: 0 } },\n  { $inc: { estoque: -1 }, $push: { avisos: 'vendida' } }\n)", V, PV, antes=UNI, mostra=[colecao("pecas", UNI)]), 10, L("A condição e a mudança vão na mesma gravação. O banco atende uma por vez, e a segunda não encontra mais a peça disponível.", "The condition and the change go in the same write. The database handles one at a time, and the second no longer finds the piece available."),
     L("Um dos testes não passou. O filtro precisa de `estoque: { $gt: 0 }`, e a mudança, de `$inc` e `$push` juntos.", "One of the tests failed. The filter needs `estoque: { $gt: 0 }`, and the change needs `$inc` and `$push` together."), True),
-  dec(L("A consulta da banca", "The stall's query"), "medidas", emB(L("Pergunta **B**. Crie o índice que faz esta consulta ler **só os documentos que devolve**, sem ordenar na memória, e rode a consulta", "Question **B**. Create the index that makes this query read **only the documents it returns**, without sorting in memory, and run the query"), "doc", "db.pedidos.createIndex({ dia: -1 })\ndb.pedidos.find({ banca: 12, status: 'aberto' }).sort({ dia: -1 })", [caso(L("a mesma resposta", "the same answer"), solta=True), caso(L("lê só o que devolve", "reads only what it returns"), olha="lidas", op="<=", x=LIDAS_B)], "db.pedidos.createIndex({ banca: 1, status: 1, dia: -1 })\ndb.pedidos.find({ banca: 12, status: 'aberto' }).sort({ dia: -1 })", V, PV, antes=PED, mostra=[colecao("pedidos", PED, 4)]), 10,
+  dec(L("A consulta da banca", "The stall's query"), "medidas", emB(L("Pergunta **B**. Crie o índice que faz esta consulta ler **só os documentos que devolve**, sem ordenar na memória, e rode a consulta", "Question **B**. Create the index that makes this query read **only the documents it returns**, without sorting in memory, and run the query"), "doc", "db.pedidos.createIndex({ dia: -1 })\ndb.pedidos.find({ banca: 12, status: 'aberto' }).sort({ dia: -1 })", [caso(L("a mesma resposta", "the same answer"), solta=True), caso(L("lê só o que devolve", "reads only what it returns"), olha="sobra", x=0), caso(L("não ordena na memória", "doesn't sort in memory"), olha="ordenou", x=0)], "db.pedidos.createIndex({ banca: 1, status: 1, dia: -1 })\ndb.pedidos.find({ banca: 12, status: 'aberto' }).sort({ dia: -1 })", V, PV, antes=PED, mostra=[colecao("pedidos", PED, 4)]), 10,
     L("Igualdades primeiro, ordem depois. A consulta entra no lugar certo do índice e sai com a resposta pronta.", "Equalities first, sort after. The query enters the index at the right place and leaves with the answer ready."), L("A consulta ainda lê pedidos que joga fora. Ponha no índice os dois campos da igualdade e depois o da ordem: `{ banca: 1, status: 1, dia: -1 }`.", "The query still reads orders it throws away. Put both equality fields in the index, then the sort one: `{ banca: 1, status: 1, dia: -1 }`."), True),
   dec(L("Quanto cresce", "How much it grows"), "medidas", numero(L("Fora do festival são 300.000 pedidos por dia, e cada um ocupa 1 KB. Quantos **GB** em um ano de 365 dias, sem contar cópias nem índices? Use 1 GB = 1.000.000 KB", "Outside the festival there are 300,000 orders a day, each taking 1 KB. How many **GB** in a 365-day year, not counting copies or indexes? Use 1 GB = 1,000,000 KB"), 109.5, V, PV, unidade="GB", tolerancia=0.6), 5,
     L("300.000 × 365 = 109,5 milhões de KB, ou 109,5 GB. Com três cópias e índices, conte com umas quatro vezes isso. Ainda cabe num servidor: o que pede divisão é o pico do festival.", "300,000 × 365 = 109.5 million KB, or 109.5 GB. With three copies and indexes, count on about four times that. It still fits on one server: what calls for splitting is the festival's peak."), L("300.000 pedidos × 1 KB × 365 dias = 109.500.000 KB. Divida por um milhão.", "300,000 orders × 1 KB × 365 days = 109,500,000 KB. Divide by a million.")),
@@ -149,6 +165,8 @@ New reports become routine, or if the embedded review list goes past 3."""),
     L("Moda não é motivo, teste pequeno não prova tamanho grande, e registro sem risco esconde o que vigiar.", "Fashion isn't a reason, a small test doesn't prove large scale, and a record with no risks hides what to watch."), L("Procure um motivo que não fala da praça, uma conclusão maior que o teste e uma promessa de perfeição.", "Look for a reason that isn't about the plaza, a conclusion larger than the test and a promise of perfection.")),
  ],
 }
+_onde = {"defesa": "Defender a escolha", "ponte": "A ponte caiu", "festival": "O dia do festival"}
+for _r in PROJETO["registro"].values(): _r["passo"] = next(i for i, d in enumerate(PROJETO["decisoes"]) if d["tema"]["pt"] == _onde[_r["passo"]])
 DIMS = ("modelo", "medidas", "falha", "defesa")
 pts = lambda d: d.get("pontos") or max(o["pontos"] for o in d["opcoes"])
 assert {k: sum(pts(d) for d in PROJETO["decisoes"] if d["dimensao"] == k) for k in DIMS} == {"modelo": 35, "medidas": 25, "falha": 25, "defesa": 15}

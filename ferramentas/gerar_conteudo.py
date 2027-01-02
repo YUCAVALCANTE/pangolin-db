@@ -4,7 +4,7 @@ import json, os, sys
 from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
-from conteudo import ATOS, MUNDOS, FALTAM
+from conteudo import ATOS, MUNDOS, REAIS, FALTAM
 RAIZ = AQUI.parent
 SITE = json.loads((RAIZ / "conteudo" / "site.json").read_text(encoding="utf-8"))
 
@@ -30,7 +30,7 @@ for n, nome, tema in MUNDOS:
         continue
     assert len(ms) == (4 if n == 4 else 3) or '--rascunho' in sys.argv, (n, ms)
     s = SITE["mundos"][n - 1]
-    mundos.append({"numero": n, "nome": nome, "tema": tema, "ato": int(s["ato"]), "missao": s["missao"], "sabe": s["sabe"], "missoes": ms})
+    mundos.append({"numero": n, "nome": nome, "tema": tema, "ato": int(s["ato"]), "missao": s["missao"], "sabe": s["sabe"], "reais": REAIS[n], "missoes": ms})
 for m in missoes:
     assert m["id"] in [x for mu in mundos for x in mu["missoes"]]
 dados = {"versao": 1, "atos": ATOS, "mundos": mundos, "ordem": [x for mu in mundos for x in mu["missoes"]],

@@ -4,9 +4,9 @@ O jogo roda as consultas em motores pequenos, escritos para o curso (`js/motor/`
 
 | Banco | Versão | Execuções | Iguais | Sem como rodar |
 |---|---|---:|---:|---:|
-| MongoDB | 9.0.9 | 130 | 126 | 4 |
-| Redis | 8.12.2 | 25 | 25 | 0 |
-| Cassandra | 5.0.9 | 17 | 17 | 0 |
+| MongoDB | 9.0.9 | 133 | 126 | 7 |
+| Redis | 8.12.2 | 28 | 28 | 0 |
+| Cassandra | 5.0.9 | 16 | 16 | 0 |
 | Neo4j | 2026.11.0 | 18 | 18 | 0 |
 
 ## O que é comparado
@@ -19,6 +19,7 @@ O jogo roda as consultas em motores pequenos, escritos para o curso (`js/motor/`
 ## Diferenças conhecidas
 
 - **`$vectorSearch`** não existe no `mongod` sozinho: precisa do processo de busca `mongot` ou do Atlas. Essas consultas não rodaram no banco de verdade. No jogo, a busca é exata, com a nota de cosseno que a documentação descreve, `(1 + cosseno) / 2`.
+- **Índice com prazo:** a faxina do MongoDB segue o relógio da máquina e não dá para adiantar. As consultas com `@clock` ficaram de fora; no jogo, some quem passou do prazo em `expireAfterSeconds`.
 - **`$lookup`:** o medidor do jogo não soma as chaves lidas na coleção de fora; o MongoDB soma.
 - **Sem ordem pedida,** o jogo devolve sempre na mesma ordem. O MongoDB, o Neo4j e o Cassandra, entre partições, podem devolver em outra. A comparação ignora a ordem nesses casos, e as missões avisam.
 - **`_id` gerado:** cada banco cria o seu.
@@ -114,6 +115,7 @@ Com alguma diferença, o programa mostra a consulta e as duas respostas, e este 
 - igual: `` db.pedidos.getIndexes() db.pedidos.dropIndex('banca_1') db.pedidos.dropIndex('total_1') ``
 - igual: `` db.pedidos.getIndexes() db.pedidos.dropIndex('banca_1') db.pedidos.dropIndex('total_1') db.pedidos.find({ banca: 12 }) ``
 - igual: `` db.pedidos.getIndexes() db.pedidos.dropIndex('banca_1') db.pedidos.dropIndex('total_1') db.pedidos.find({ cliente: 'c010' }) ``
+- igual: `` db.pedidos.createIndex( { banca: 1, dia: 1 }, { partialFilterExpression: { status: 'aberto' } } ) db.pedidos.find({ banca: 12, status: 'aberto' }).sort({ dia: 1 }) ``
 - igual: `` db.pedidos.createIndex({ banca: 1, dia: 1, total: 1 }) db.pedidos.find({ banca: 12 }, { _id: 0, dia: 1, total: 1 }) ``
 - igual: `` db.clientes.createIndex({ email: 1 }, { unique: true }) db.clientes.insertOne({ _id: 9, nome: 'Bia', email: 'ana@mercado.exemplo' }) ``
 - igual: `` db.clientes.createIndex({ email: 1 }, { unique: true }) db.clientes.insertOne({ _id: 9, nome: 'Bia', email: 'bia@mercado.exemplo' }) db.clientes.countDocuments() ``
@@ -140,11 +142,14 @@ Com alguma diferença, o programa mostra a consulta e as duas respostas, e este 
 - igual: `` db.pecas.updateMany( { versao: { $exists: false } }, [{ $set: { preco: { valor: '$preco', moeda: 'BRL' }, versao: 2 } }] ) db.pecas.find().sort({ _id: 1 }) ``
 - igual: `` db.entregas.find().limit(8) ``
 - igual: `` db.entregas.find({ _id: 51, retirada: { $eq: { $ne: '' } } }) ``
-- igual: `` db.entregas.find({ _id: 51, retirada: { $eq: { $ne: '' } } }) ``
 - igual: `` db.pedidos.find().limit(8) ``
 - igual: `` db.pedidos.updateMany( { cliente: 'ana' }, { $set: { cliente: 'removido' }, $unset: { fone: '' } } ) db.pedidos.countDocuments({ $or: [{ cliente: 'ana' }, { fone: '5511' }] }) ``
 - igual: `` db.pedidos.updateMany( { cliente: 'ana' }, { $set: { cliente: 'removido' }, $unset: { fone: '' } } ) db.pedidos.aggregate([{ $group: { _id: null, soma: { $sum: '$total' } } }]) ``
 - igual: `` db.pedidos.updateMany( { cliente: 'ana' }, { $set: { cliente: 'removido' }, $unset: { fone: '' } } ) db.pedidos.find().sort({ _id: 1 }) ``
+- igual: `` db.contatos.find().limit(8) ``
+- não rodou: `` db.contatos.createIndex({ criadoEm: 1 }, { expireAfterSeconds: 2592000 }) @clock +432000 db.contatos.find() ``
+- não rodou: `` db.contatos.createIndex({ criadoEm: 1 }, { expireAfterSeconds: 2592000 }) @clock +432000 db.contatos.find() @clock +2592000 db.contatos.countDocuments() ``
+- não rodou: `` db.contatos.createIndex({ criadoEm: 1 }, { expireAfterSeconds: 2592000 }) @clock +432000 db.contatos.find() ``
 - igual: `` db.pedidos.countDocuments() ``
 - igual: `` db.pedidos.find().limit(4) ``
 - igual: `` db.pedidos.createIndex({ banca: 1, dia: 1 }) db.pedidos.find({ banca: 12, dia: '2027-03-04' }) ``
@@ -153,7 +158,6 @@ Com alguma diferença, o programa mostra a consulta e as duas respostas, e este 
 - igual: `` db.pedidos.updateOne( { _id: 51, status: 'aberto' }, { $set: { status: 'pago' }, $push: { avisos: 'pago' } } ) db.pedidos.find({ _id: 51 }) ``
 - igual: `` db.pedidos.aggregate([ { $group: { _id: '$banca', vendeu: { $sum: '$total' } } }, { $sort: { vendeu: -1 } }, { $limit: 3 } ]) ``
 - igual: `` db.pedidos.aggregate([ { $group: { _id: '$banca', vendeu: { $sum: '$total' } } }, { $sort: { vendeu: -1 } }, { $limit: 3 } ]) ``
-- igual: `` db.pedidos.find({ banca: 12, status: 'aberto' }) ``
 - igual: `` db.pecas.find().limit(8) ``
 - igual: `` db.pecas.updateOne( { _id: 7, estoque: { $gt: 0 } }, { $inc: { estoque: -1 }, $push: { avisos: 'vendida' } } ) db.pecas.find({ _id: 7 }) ``
 - igual: `` db.pecas.updateOne( { _id: 7, estoque: { $gt: 0 } }, { $inc: { estoque: -1 }, $push: { avisos: 'vendida' } } ) db.pecas.find({ _id: 7 }) ``
@@ -191,6 +195,9 @@ Com alguma diferença, o programa mostra a consulta e as duas respostas, e este 
 - igual: `` A> SET reserva:mesa ana EX 600 NX B> SET reserva:mesa bia EX 600 NX @clock +601 EXISTS reserva:mesa ``
 - igual: `` RPUSH fila:entregas p1 p2 p3 LMOVE fila:entregas fila:andamento LEFT RIGHT LRANGE fila:entregas 0 -1 ``
 - igual: `` RPUSH fila:entregas p1 p2 p3 LMOVE fila:entregas fila:andamento LEFT RIGHT LRANGE fila:andamento 0 -1 ``
+- igual: `` RPUSH fila:entregas p1 p2 p3 LMOVE fila:entregas fila:andamento LEFT RIGHT ``
+- igual: `` A> WATCH saldo A> GET saldo A> MULTI A> DECRBY saldo 30 B> DECRBY saldo 50 A> EXEC GET saldo GET saldo ``
+- igual: `` A> WATCH saldo A> GET saldo A> MULTI A> DECRBY saldo 30 B> DECRBY saldo 50 A> EXEC GET saldo ``
 - igual: `` ZINCRBY placar 3 suri ZRANGE placar 0 1 REV WITHSCORES ``
 - igual: `` ZINCRBY placar 3 suri ZRANGE placar 0 1 REV WITHSCORES ``
 - igual: `` SET aviso:881 1 NX EX 86400 ``
@@ -208,7 +215,6 @@ Com alguma diferença, o programa mostra a consulta e as duas respostas, e este 
 - igual: `` SELECT * FROM leituras WHERE peso > 7; ``
 - igual: `` CREATE TABLE visor ( balanca text, hora timestamp, peso double, PRIMARY KEY (balanca, hora) ) WITH CLUSTERING ORDER BY (hora DESC); INSERT INTO visor (balanca, hora, peso) VALUES ('b1', '2027-03-10 08:00', 2.5); INSERT INTO visor  … ``
 - igual: `` CREATE TABLE visor ( balanca text, hora timestamp, peso double, PRIMARY KEY (balanca, hora) ) WITH CLUSTERING ORDER BY (hora DESC); INSERT INTO visor (balanca, hora, peso) VALUES ('b1', '2027-03-10 08:00', 2.5); INSERT INTO visor  … ``
-- igual: `` SELECT hora, peso FROM leituras WHERE balanca = 'b1' AND dia = '2027-03-09' AND hora >= '2027-03-09 12:00'; ``
 - igual: `` SELECT hora, peso FROM leituras WHERE balanca = 'b1' AND dia = '2027-03-10'; SELECT hora, peso FROM leituras WHERE balanca = 'b1' AND dia = '2027-03-09' AND hora >= '2027-03-09 12:00'; ``
 - igual: `` INSERT INTO pedidos_por_cliente (cliente, dia, numero, total) VALUES ('ana', '2027-03-10', 51, 92); INSERT INTO pedidos_por_banca (banca, dia, numero, cliente, total) VALUES (12, '2027-03-10', 51, 'ana', 92); SELECT * FROM pedidos … ``
 - igual: `` INSERT INTO pedidos_por_cliente (cliente, dia, numero, total) VALUES ('ana', '2027-03-10', 51, 92); INSERT INTO pedidos_por_banca (banca, dia, numero, cliente, total) VALUES (12, '2027-03-10', 51, 'ana', 92); SELECT * FROM pedidos … ``
@@ -226,15 +232,15 @@ Com alguma diferença, o programa mostra a consulta e as duas respostas, e este 
 - igual: `` MATCH (n) RETURN count(n) ``
 - igual: `` MATCH (o)-[e:ENVIA]->(b:Banca {nome: 'Suri'}) RETURN o.nome, e.horas ORDER BY e.horas ``
 - igual: `` MATCH (o)-[e:ENVIA]->(b:Banca {nome: 'Suri'}) RETURN o.nome, e.horas ORDER BY e.horas ``
-- igual: `` MATCH (s:Sitio)-[:ENVIA]->(o:Oficina)-[:ENVIA]->(b:Banca) RETURN s.nome, o.nome, b.nome ORDER BY b.nome ``
-- igual: `` MATCH (s:Sitio)-[:ENVIA]->(o:Oficina)-[:ENVIA]->(b:Banca) RETURN s.nome, o.nome, b.nome ORDER BY b.nome ``
+- igual: `` MATCH (s:Pedreira)-[:ENVIA]->(o:Oficina)-[:ENVIA]->(b:Banca) RETURN s.nome, o.nome, b.nome ORDER BY b.nome ``
+- igual: `` MATCH (s:Pedreira)-[:ENVIA]->(o:Oficina)-[:ENVIA]->(b:Banca) RETURN s.nome, o.nome, b.nome ORDER BY b.nome ``
 - igual: `` MATCH p = (o {nome: 'Lago'})-[:ENVIA]->{1,4}(b {nome: 'Suri'}) RETURN [n IN nodes(p) | n.nome] AS rota, reduce(t = 0, r IN relationships(p) | t + r.horas) AS horas ORDER BY horas ``
 - igual: `` MATCH p = (o {nome: 'Lago'})-[:ENVIA]->{1,4}(b {nome: 'Suri'}) RETURN [n IN nodes(p) | n.nome] AS rota, reduce(t = 0, r IN relationships(p) | t + r.horas) AS horas ORDER BY horas ``
 - igual: `` MATCH p = (o {nome: 'Lago'})-[:ENVIA]->{1,5}(b:Banca) WHERE none(n IN nodes(p) WHERE n.nome = 'Moinho') RETURN DISTINCT b.nome ``
 - igual: `` MATCH p = (o {nome: 'Lago'})-[:ENVIA]->{1,5}(b:Banca) WHERE none(n IN nodes(p) WHERE n.nome = 'Moinho') RETURN DISTINCT b.nome ``
 - igual: `` MATCH (n) RETURN count(n) ``
-- igual: `` MATCH (c:Conta)-[:USA]->(t:Telefone) WITH t, collect(c.nome) AS contas WHERE size(contas) >= 3 RETURN t.numero, size(contas) AS quantas ``
-- igual: `` MATCH (c:Conta)-[:USA]->(t:Telefone) WITH t, collect(c.nome) AS contas WHERE size(contas) >= 3 RETURN t.numero, size(contas) AS quantas ``
+- igual: `` MATCH (c:Conta)-[:USA]->(t:Telefone) WITH t, collect(c.nome) AS contas WHERE size(contas) >= 3 RETURN t.numero, contas ``
+- igual: `` MATCH (c:Conta)-[:USA]->(t:Telefone) WITH t, collect(c.nome) AS contas WHERE size(contas) >= 3 RETURN t.numero, contas ``
 - igual: `` MATCH (a:Conta)-[:PAGOU]->{3}(a) RETURN DISTINCT a.nome ORDER BY a.nome ``
 - igual: `` MATCH (a:Conta)-[:PAGOU]->{3}(a) RETURN DISTINCT a.nome ORDER BY a.nome ``
 - igual: `` MATCH (a:Pessoa {nome: 'Ana'})-[:COMPROU]->(p:Peca)<-[:COMPROU]-(outra:Pessoa) RETURN outra.nome, p.nome ``

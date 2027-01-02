@@ -39,8 +39,8 @@ def laje(nome, cor, borda, w=240, h=120, r=14, grosso=5, seed=1, serrilha=None, 
 def medalha(nome, pc, cor, lado=5.2, tam=160, aro=CA3, px=2.4):
     s = el(0,0,58,58,aro)+el(0,0,51,51,cor); r_, al = mosaico(120, 120, s, pc, lado, px, 20+len(nome), vb='-60 -60 120 120', voltas=7); sai(r_, nome, al, 84)
 def bichos():
-    for x in ('normal','pisca','explica','feliz','preocupa'): s, p = pangolim(TE, x); r_, al = mosaico(720, 440, s, p, 6.5, 1.6, 4, vb='16 92 710 434', voltas=8); sai(r_, 'pangolin'+('' if x == 'normal' else '-'+x), al, 80)
-    for n, f, w, h in (('suri', suri(), 340, 420), ('teo', calau(), 340, 420), ('rejunte', cagado(), 360, 300)): r_, al = mosaico(w, h, *f, 6, 1.9, 4, voltas=8); sai(r_, n, al, 82)
+    for x in ('normal','pisca','explica','feliz','preocupa','festa'): s, p = pangolim(TE, x); r_, al = mosaico(720, 560 if x == 'festa' else 440, s, p, 6.5, 1.6, 4, vb='16 -28 710 554' if x == 'festa' else '16 92 710 434', voltas=8); sai(r_, 'pangolin'+('' if x == 'normal' else '-'+x), al, 80)
+    for n, f, w, h in (('suri', suri(), 340, 420), ('teo', calau(), 340, 420), ('rejunte', cagado(), 360, 300), ('pangolin-enrolado', enrolado(), 360, 340)): r_, al = mosaico(w, h, *f, 6, 1.9, 4, voltas=8); sai(r_, n, al, 82)
 def retratos():
     L = [('pangolin', pangolim(), '20 130 236 236', '#9fcbbd', CA3), ('pangolin-feliz', pangolim(TE, 'feliz'), '20 130 236 236', '#9fcbbd', CA3), ('pangolin-preocupa', pangolim(TE, 'preocupa'), '20 130 236 236', '#9fcbbd', CA3), ('suri', suri(), '70 20 262 262', '#e3bd9d', '#8a3a26'), ('teo', calau(), '66 16 274 274', '#bcd0db', '#2f5170'), ('rejunte', cagado(), '-8 14 168 168', '#e6d6b2', '#3f4a2a')]
     for n, (s, p), vb, cor, aro in L:
@@ -48,8 +48,9 @@ def retratos():
         r_, al = mosaico(200, 200, el(100,100,98,98,aro)+el(100,100,90,90,cor)+t(s), t(p), 6, 1.6, 9, voltas=7); sai(r_, 'retrato-'+n, al, 84)
 def molduras():
     moldura('cx-painel', [[VAE,'#4d9084','#356e64'], [CR,'#e6d6b2']]); moldura('cx-painel-2', [['#a9482f','#b85a3e','#8a3a26'], [CR,'#e6d6b2']]); moldura('cx-painel-3', [[AZ,'#4d7795','#2f5170'], [CR,'#e6d6b2']]); moldura('cx-painel-4', [[CA,'#8f5a36','#6b4326'], [CR,OC]])
+    for n, c in (('', [VAE,'#4d9084','#356e64']), ('2', ['#a9482f','#b85a3e','#8a3a26']), ('3', [AZ,'#4d7795','#2f5170']), ('4', [CA,'#8f5a36','#6b4326'])): moldura('cx-painel-m'+n, [c])  # celular: uma fiada só
     laje('cx-linha', '#fbf8f0', '#b9a98c', grosso=2.4, seed=2); laje('cx-forte', '#fbf8f0', '#1f5750', grosso=5, seed=3); laje('cx-certa', '#f1f5ea', '#1f6b45', grosso=5.5, seed=4); laje('cx-errada', '#faf0e9', '#a03a26', grosso=5.5, seed=5, serrilha=9); laje('cx-aviso', '#fbf4e2', '#8a6414', grosso=5, seed=6, serrilha=22)
-    laje('btn-cheio', '#1f5750', None, grosso=6, seed=7, chanfro=.5); laje('btn-linha', '#fbf8f0', '#4a382c', grosso=3, seed=8); laje('btn-telha', '#93361f', None, grosso=6, seed=9, chanfro=.5); laje('etiqueta', '#f4ecd9', '#4a382c', grosso=3, seed=10)
+    laje('btn-cheio', '#1f5750', None, grosso=6, seed=7, chanfro=.5); laje('btn-linha', '#fbf8f0', '#4a382c', grosso=3, seed=8); laje('btn-telha', '#93361f', None, grosso=6, seed=9, chanfro=.5); pass
     n = ruido((512, 512), 90, 3, 5); f = ruido((512, 512), 2.5, 5, 2)
     def volta(x): k = 96; x = x.copy(); t = np.linspace(0, 1, k)[:, None]; x[:k] = x[:k]*t+x[-k:]*(1-t); x = x[:-k]; x[:, :k] = x[:, :k]*t.T+x[:, -k:]*(1-t.T); return x[:, :-k]  # emenda sem costura
     sai(np.clip(hexa('#e9e1d0')*(1+(volta(n)-.5)*.12+(volta(f)-.5)*.09)[..., None], 0, 1), 'fundo', None, 82)
@@ -64,10 +65,13 @@ def mesa():
     q = pr
     def um(nome, pc, s=''): r_, al = mosaico(160, 160, s, pc, 5, 2, 5, voltas=7); sai(r_, 'mesa/'+nome, al, 86)
     um('oficina', q(18,112,124,16,CA4)+q(18,28,16,90,CA4)+q(126,28,16,90,CA4)+q(18,22,124,14,CA4)+''.join(Ec(50+i*20, 52+j*20, 9, 9, [TE,OC,CR,VA,AZ][(i*3+j*2) % 5], 2.4) for i in range(4) for j in range(3))+q(40,130,80,10,CA3))
-    um('revisao', g(selo_volta(), 80, 80, 1.5)); um('diario', q(28,26,104,112,AZ)+q(40,34,86,96,CR)+q(28,26,14,112,CA3)+''.join(Lx([(56,56+i*17),(112-(i % 2)*18,56+i*17)], CA3, 4.4, n=2) for i in range(4))+Pc([(100,26,1),(116,26,1),(116,66,1),(108,56,1),(100,66,1)], TE, 2.6, 2))
+    um('revisao', g(selo_volta(), 80, 80, 1.5)); um('diario', Cn([(28,26,1),(132,26,1),(132,138,1),(28,138,1)], 3, 2)+q(28,26,14,112,CA3)+''.join(Lx([(56,56+i*17),(112-(i % 2)*18,56+i*17)], CA3, 4.4, n=2) for i in range(4))+Pc([(100,26,1),(116,26,1),(116,66,1),(108,56,1),(100,66,1)], TE, 2.6, 2), ret(28,26,104,112,AZ)+ret(46,36,78,92,CR))
     um('conquistas', g(flor(0, 0, 50, TE, OC, 10)[1], 80, 62)+Pc([(52,96,1),(76,106,1),(66,146,1),(56,134,1),(42,138,1)], AZ, 3, 2)+Pc([(108,96,1),(84,106,1),(94,146,1),(104,134,1),(118,138,1)], AZ, 3, 2)); um('ja-sei', g(Pc([(-10,64,1),(10,64,1),(10,-56,1),(-10,-56,1)], CA2, 3, 2)+Pc([(-46,-48,1),(40,-48,1),(58,-32,1),(40,-16,1),(-46,-16,1)], OC, 3, 2)+Pc([(46,-6,1),(-38,-6,1),(-56,10,1),(-38,26,1),(46,26,1)], VA, 3, 2), 80, 84))
-    um('certificado', Pc([(22,30,1),(138,30,1),(138,122,1),(22,122,1)], CR, 3.4, 3)+''.join(Lx([(40+(i == 0)*14,52+i*16),(120-(i == 0)*14,52+i*16)], CA3, 4.4, n=2) for i in range(3))+Pc([(96,116,1),(108,122,1),(104,150,1),(97,142,1),(88,148,1)], TE, 2.6, 2)+Pc([(108,122,1),(120,116,1),(128,148,1),(119,142,1),(112,150,1)], TE, 2.6, 2)+g(flor(0, 0, 22, OC, TE, 8)[1], 108, 108))
-    um('bancada', pr(20, 96, 120, 14, CA4)+pr(30, 110, 12, 36, CA2)+pr(118, 110, 12, 36, CA2)+vaso(56, 94, .8)[1]+jarro(104, 94, .8)[1])
+    PG = [(22,30,1),(138,30,1),(138,122,1),(22,122,1)]; um('certificado', Cn(PG, 3, 3)+''.join(Lx([(40+(i == 0)*14,52+i*16),(120-(i == 0)*14,52+i*16)], CA3, 4.4, n=2) for i in range(3))+Pc([(96,116,1),(108,122,1),(104,150,1),(97,142,1),(88,148,1)], TE, 2.6, 2)+Pc([(108,122,1),(120,116,1),(128,148,1),(119,142,1),(112,150,1)], TE, 2.6, 2)+g(flor(0, 0, 22, OC, TE, 8)[1], 108, 108), F(PG, '#d9c9a6', n=3)+ret(30, 38, 100, 76, CR))
+    # a mesa vazia é um pedaço do mercado: parede, piso, toldo e as peças por cima
+    V, J = vaso(150, 158, 1.05), jarro(232, 158, 1.05); s = ret(0, 0, 380, 200, '#8fc0b2')+''.join(ret(i*56, 0, 28, 200, '#9fcbbd') for i in range(7))+ret(0, 196, 380, 64, '#dcc59a')+ret(0, 196, 380, 9, TE)
+    s += ret(64, 160, 252, 14, CA4)+ret(82, 174, 18, 62, CA2)+ret(280, 174, 18, 62, CA2)+ret(100, 190, 180, 8, CA2); T = toldo(0, 0, 380, 9, TE, 34)
+    r_, al = mosaico(380, 260, s+V[0]+J[0]+T[0], ''.join(Cn(q, 2.2, 2) for q in ([(64,160,1),(316,160,1),(316,174,1),(64,174,1)], [(82,174,1),(100,174,1),(100,236,1),(82,236,1)], [(280,174,1),(298,174,1),(298,236,1),(280,236,1)]))+V[1]+J[1]+T[1]+''.join(Ec(268+i*13, 154-(i % 2)*2, 6, 6, [OC,AZ,CR][i], 2) for i in range(3)), 5.2, 2, 5, voltas=7); sai(r_, 'mesa/bancada', al, 82, (760, 520))
 def selo_volta(): return ''.join(g(Pc([(-7,-39),(11,-37),(24,-27),(15,-16),(4,-23),(-6,-24)], [OC,AZ,TE][i], 3)+Pc([(20,-34,1),(34,-16,1),(10,-12,1)], [OC,AZ,TE][i], 2.4, 2), 0, 0, 1, i*120) for i in range(3))
 def piso():
     w, h = 1240, 620
@@ -79,7 +83,7 @@ def piso():
         if q == 3: s += ''.join(ret(i*104, j*104, 104, 104, c[1+(i+j) % 2])+g(F([(0,-30,1),(30,0,1),(0,30,1),(-30,0,1)], c[0], n=2), i*104+52, j*104+52) for i in range(12) for j in range(6))
         r_, _ = mosaico(w, h, s, '', 9, 1.3, 40+q, voltas=7); sai(r_, f'piso-{q+1}', None, 60)
 def feira():
-    w, h = 2200, 900; s = ret(0, 0, w, h, '#86bdae'); p = ''; L = []
+    w, h = 2200, 900; s = ret(-20, -1100, w+40, h+1100, '#86bdae'); p = ''; L = []
     for i, (x, y, a, b) in enumerate(((-20,470,120,200),(96,430,92,240),(196,486,130,184),(330,440,96,230),(440,478,140,192),(590,500,104,170),(700,436,110,234),(820,486,126,184),(950,462,96,208),(1056,492,140,178),(1640,480,110,190),(1750,436,96,234),(1850,486,130,184),(1984,448,104,222),(2092,480,130,190))): L.append(casa(x, y, a, b, ['#ead9ae','#d8b98a','#e6e0c8'][i % 3], [TE,'#7d5a44','#b8783f'][(i*2) % 3], 2))
     L += [sol(1500, 250, 70)]; n = 28; l = w/n
     ch = ret(0, 668, w, 240, '#dcc59a')+ret(0, 668, w, 15, TE)+''.join(el(1290, 800, r, r*.3, c) for r, c in ((330,'#c9ab78'),(300,'#efe4c9'),(262,VAE)))
@@ -87,13 +91,20 @@ def feira():
     # a banca da Dona Suri, à direita, com os produtos
     L += [(ret(1740, 360, 14, 330, CA3)+ret(2126, 360, 14, 330, CA3), ''), (ret(1716, 600, 448, 150, CA)+ret(1732, 626, 416, 104, CA3), pr(1704, 584, 472, 24, CA4)+''.join(Ec(1770+i*56, 678, 16, 16, [TE,CR,OC,VA][i % 4], 3) for i in range(7))), tapete(1770, 470, 140, 92), vaso(1962, 584, 1.35), toldo(1700, 330, 480, 8, TE, 66)]
     L += [jarro(2080, 584, 1.2, '#c9663f')]
-    L += [cola(suri(), 1470, 420, .86), cola(cagado(), 380, 604, .78), cola(livro(AZ), 690, 800, 1), cola(livro(TE), 696, 771, .95)]
-    L += [toldo(0, 0, w, n, TE, 84)]; r_, _ = mosaico(w, h, *soma((s, p), *L), 8, 1.25, 3, voltas=8); sai(r_, 'feira', None, 70)
+    L += [cola(suri(), 1494, 420, .86), cola(cagado(), 380, 652, .78), cola(livro(AZ), 690, 824, 1), cola(livro(TE), 696, 795, .95)]
+    r_, _ = mosaico(w, h, *soma((s, p), *L, toldo(0, 0, w, n, TE, 84)), 8, 1.25, 3, voltas=8); sai(r_, 'feira', None, 70)
+    r_, _ = mosaico(1560, 2088, *soma((s, p), *L), 8, 1.25, 3, vb='640 -1188 1560 2088', voltas=5); sai(r_, 'feira-cel', None, 66, (1520, 2034))
+    r_, al = mosaico(w, 84, *toldo(0, 0, w, n, TE, 84), 8, 1.25, 3, voltas=6); sai(r_, 'toldo', al, 76)
 def logo():
     a, w1 = letras('Pangolin', 210, CA3, 0, 0, 9); b, w2 = letras('.db', 210, TE, 0, 0, 9); w, h = int(w1+w2+64), 290
     s = f'<g transform="translate(26 205)">{a}<g transform="translate({w1} 0)">{b}</g></g>'; r_, al = assenta(raster(w, h, s, 1.5), 12, 3, 9, .8)
     fl = raster(w, h, s, 1.5)[..., 3] > .5; D = nd.distance_transform_edt(~fl); aro = suave(11, 9, D); cim = liso(*D.shape, '#efe6d2', 3); sb = nd.shift(nd.gaussian_filter((D < 9).astype(np.float32), 4), (5, 3)); rgb = mistura(cim.astype(np.float32), r_, al); A = np.maximum(aro, 0); rgb = mistura(np.broadcast_to(hexa('#4a382c'), rgb.shape).astype(np.float32), rgb, A); im = np.maximum(A, sb*.45)
     ys, xs = np.nonzero(im > .05); k = slice(ys.min(), ys.max()+1), slice(xs.min(), xs.max()+1); sai(rgb[k], 'logo', im[k], 88); print('logo', im[k].shape[::-1])
+def faixa():  # a tira de mosaico do rodapé, que se repete sem emenda: 24 pedras de 20
+    r = np.random.default_rng(4); p = ''; T = [[TE,'#a9482f'],[CR,'#e6d6b2'],[VAE,'#356e64']]
+    for j in range(3):
+        for i in range(24): c = T[j][(i*7+j) % 2] if j != 1 or i % 6 not in (2, 3) else OC; dx, dy = r.uniform(-1.2, 1.2, 2) if 0 < i < 23 else (0, 0); p += Pc([(i*20+dx,j*20+dy,1),(i*20+20,j*20,1),(i*20+20+dx*.4,j*20+20,1),(i*20,j*20+20-dy*.4,1)], c, 3, 2)
+    base = np.ones((120, 960, 3), np.float32)*hexa('#4a382c'); rgb, _ = embute(base, np.ones((120, 960), np.float32), raster(480, 60, p, 2), 17, 3); sai(rgb, 'faixa', None, 86)
 def projeto():  # a praça nova aberta
     s, p = c12(); r_, _ = mosaico(W, H, s, p, 5.2, 2, 50); sai(r_, 'projeto', None, 76)
 def redes():
@@ -102,7 +113,7 @@ def redes():
     from PIL import ImageDraw, ImageFont; t = '/tmp/marc.ttf'; ft = TTFont(FONTE); ft.flavor = None; ft.save(t); d_ = ImageDraw.Draw(im); d_.text((68, 226), 'Um jogo grátis para aprender NoSQL', font=ImageFont.truetype(t, 33), fill='#26211d'); im.save(IMG/'og.jpg', quality=86)
     s, p = pangolim(); r_, al = mosaico(300, 300, ret(20, 140, 256, 256, '#1f5750')+s, p, 9, 2, 4, vb='26 158 214 214'); i = Image.fromarray((r_*255).astype(np.uint8))
     for n, k in (('apple-touch-icon', 180), ('icon-192', 192), ('icon-512', 512), ('favicon-32', 32)): i.resize((k, k), Image.LANCZOS).save(IMG/f'{n}.png')
-T_ = [bichos, retratos, molduras, selos, mesa, piso, feira, logo, projeto]
+T_ = [bichos, retratos, molduras, selos, mesa, piso, feira, logo, faixa, projeto]
 def roda(n): globals()[n](); return n
 if __name__ == '__main__':
     so = sys.argv[1:] or [f.__name__ for f in T_]

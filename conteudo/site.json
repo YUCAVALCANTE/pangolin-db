@@ -224,7 +224,7 @@
     "en": "Store the scales’ readings and read the last 24 hours."
    },
    "sabe": {
-    "pt": "Responder lendo uma só partição, de tamanho limitado.",
+    "pt": "Responder lendo poucas partições, de tamanho limitado.",
     "en": "Answer by reading a single partition of limited size."
    }
   },

@@ -31,7 +31,7 @@ function medidorDoc(l) {
   const M = mosaico(l.total, l.lidos || [], l.achados || []), ix = l.indice;
   const frase = l.total === 0 ? L('A coleção está vazia.', 'The collection is empty.')
     : l.coberta ? L(`Abriu **nenhum** dos ${pl(l.total, 'documento', 'documentos')}: o índice \`${ix}\` já tinha a resposta inteira.`, `Opened **none** of the ${pl(l.total, 'document', 'documents')}: index \`${ix}\` already had the whole answer.`)
-    : L(`Leu **${l.docs.toLocaleString('pt-BR')}** de ${pl(l.total, 'documento', 'documentos')}${l.devolvidos != null ? ` e devolveu **${l.devolvidos.toLocaleString('pt-BR')}**` : ''}. ${ix ? `Entrou pelo índice \`${ix}\`, olhando ${pl(l.chaves, 'chave', 'chaves')}.` : 'Nenhum índice ajudou.'}${l.ordenou ? ' Ordenou tudo na memória.' : ''}`, `Read **${l.docs.toLocaleString('en-GB')}** of ${pl(l.total, 'document', 'documents')}${l.devolvidos != null ? ` and returned **${l.devolvidos.toLocaleString('en-GB')}**` : ''}. ${ix ? `It went in through index \`${ix}\`, looking at ${pl(l.chaves, 'key', 'keys')}.` : 'No index helped.'}${l.ordenou ? ' It sorted everything in memory.' : ''}`);
+    : L(`Leu **${l.docs.toLocaleString('pt-BR')}** de ${pl(l.total, 'documento', 'documentos')}${l.saida != null ? ` e, no fim das etapas, devolveu **${l.saida.toLocaleString('pt-BR')}**` : l.devolvidos != null ? ` e devolveu **${l.devolvidos.toLocaleString('pt-BR')}**` : ''}. ${ix ? `Entrou pelo índice \`${ix}\`, olhando ${pl(l.chaves, 'chave', 'chaves')}.` : 'Nenhum índice ajudou.'}${l.ordenou ? ' Ordenou tudo na memória.' : ''}`, `Read **${l.docs.toLocaleString('en-GB')}** of ${pl(l.total, 'document', 'documents')}${l.saida != null ? ` and, after all the stages, returned **${l.saida.toLocaleString('en-GB')}**` : l.devolvidos != null ? ` and returned **${l.devolvidos.toLocaleString('en-GB')}**` : ''}. ${ix ? `It went in through index \`${ix}\`, looking at ${pl(l.chaves, 'key', 'keys')}.` : 'No index helped.'}${l.ordenou ? ' It sorted everything in memory.' : ''}`);
   return h('div', { class: 'medidor' }, h('p', { class: 'md-tit' }, L('Medidor', 'Meter')), rico(frase, 'p', { class: 'md-frase' }), l.total ? M.el : null,
     l.total ? legenda([['fria', L('nem olhou', 'not looked at')], ['lida', L('leu à toa', 'read for nothing')], ['boa', L('serviu', 'useful')]]) : null, M.por > 1 ? h('p', { class: 'small' }, L(`Cada pedra vale ${M.por} documentos.`, `Each stone stands for ${M.por} documents.`)) : null);
 }
@@ -63,11 +63,18 @@ export function medidor(l, extra) {
 const nomeNo = n => String(n.p.nome ?? n.p.name ?? n.p.numero ?? n.p.number ?? n.p.titulo ?? n.p.title ?? n.id);
 export function fotoDe(antes) { const g = criarGrafo({ sementes: sementesGrafo }); g.rodar(antes); return g.foto(); }
 const arranjos = new Map();
-function arranjar(F) { // molas, com partida fixa: o mesmo grafo cai sempre no mesmo desenho
-  const k = JSON.stringify([F.nos.map(n => nomeNo(n)), F.rels.map(r => [r.a, r.b])]); if (arranjos.has(k)) return arranjos.get(k);
+function arranjar(F) { // molas, com partida fixa: o mesmo grafo cai sempre no mesmo desenho; no celular, ele fica em pé
+  const cel = matchMedia('(max-width: 620px)').matches, k = JSON.stringify([cel, F.nos.map(n => nomeNo(n)), F.rels.map(r => [r.a, r.b])]); if (arranjos.has(k)) return arranjos.get(k);
   const n = F.nos.length, ix = new Map(F.nos.map((x, i) => [x.id, i])), P = F.nos.map((_, i) => ({ x: Math.cos(i / n * 6.283) * 200 + sorteio(i) * 20, y: Math.sin(i / n * 6.283) * 130 + sorteio(i + 99) * 20 })), E = F.rels.map(r => [ix.get(r.a), ix.get(r.b)]);
   for (let t = 0; t < 500; t++) { const f = 1 - t / 500, V = P.map(() => [0, 0]); for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const dx = P[i].x - P[j].x || .1, dy = (P[i].y - P[j].y) * 1.35 || .1, d2 = dx * dx + dy * dy, q = 15000 / d2, d = Math.sqrt(d2); V[i][0] += dx / d * q; V[i][1] += dy / d * q; V[j][0] -= dx / d * q; V[j][1] -= dy / d * q; } for (const [a, b] of E) { const dx = P[b].x - P[a].x, dy = P[b].y - P[a].y, d = Math.hypot(dx, dy) || 1, q = (d - 130) * .09; V[a][0] += dx / d * q; V[a][1] += dy / d * q; V[b][0] -= dx / d * q; V[b][1] -= dy / d * q; } P.forEach((p, i) => { p.x += Math.max(-14, Math.min(14, V[i][0] - p.x * .012)) * f; p.y += Math.max(-14, Math.min(14, V[i][1] - p.y * .02)) * f; }); }
-  const x0 = Math.min(...P.map(p => p.x)), x1 = Math.max(...P.map(p => p.x)), y0 = Math.min(...P.map(p => p.y)), y1 = Math.max(...P.map(p => p.y)), ex = Math.min(1.35, 580 / Math.max(1, x1 - x0)), ey = Math.min(1.35, 310 / Math.max(1, y1 - y0)); const W = Math.max(360, (x1 - x0) * ex + 130), H = (y1 - y0) * ey + 84, mx = (W - (x1 - x0) * ex) / 2; const R = { P: P.map(p => ({ x: mx + (p.x - x0) * ex, y: 42 + (p.y - y0) * ey })), W, H }; arranjos.set(k, R); return R;
+  const x0 = Math.min(...P.map(p => p.x)), x1 = Math.max(...P.map(p => p.x)), y0 = Math.min(...P.map(p => p.y)), y1 = Math.max(...P.map(p => p.y)), ex = Math.min(1.35, 580 / Math.max(1, x1 - x0)), ey = Math.min(1.35, 310 / Math.max(1, y1 - y0)); if (cel) return emPe(k, F, P); const W = Math.max(360, (x1 - x0) * ex + 130), H = (y1 - y0) * ey + 84, mx = (W - (x1 - x0) * ex) / 2; const R = { P: P.map(p => ({ x: mx + (p.x - x0) * ex, y: 42 + (p.y - y0) * ey })), W, H }; arranjos.set(k, R); return R;
+}
+// em pé: deita o desenho de lado (x vira y), encaixa em 300 de largura e afasta as placas que se tocam
+function emPe(k, F, P) {
+  const W = 300, lg = F.nos.map(n => Math.max(54, nomeNo(n).length * 9.4 + 26) / 2 + 4), px = P.map(p => p.y), py = P.map(p => -p.x), nx = Math.min(...px), xx = Math.max(...px), ny = Math.min(...py), xy = Math.max(...py), H0 = Math.min(460, Math.max(150, F.nos.length * 62));
+  const Q = P.map((_, i) => ({ x: lg[i] + (px[i] - nx) / Math.max(1, xx - nx) * (W - 2 * lg[i]), y: 26 + (py[i] - ny) / Math.max(1, xy - ny) * H0 }));
+  for (let t = 0; t < 200; t++) for (let i = 0; i < Q.length; i++) for (let j = i + 1; j < Q.length; j++) { const a = Q[i], b = Q[j], dy = b.y - a.y; if (Math.abs(b.x - a.x) < lg[i] + lg[j] + 8 && Math.abs(dy) < 58) { const e = (58 - Math.abs(dy)) / 2 + .1, sg = dy >= 0 ? 1 : -1; a.y -= e * sg; b.y += e * sg; } }
+  const y0 = Math.min(...Q.map(q => q.y)) - 26; Q.forEach(q => { q.y -= y0; }); const R = { P: Q, W, H: Math.max(...Q.map(q => q.y)) + 26 }; arranjos.set(k, R); return R;
 }
 const CORES = 5;
 export function quadroGrafo(F, { legenda: lg, acesos, tocar } = {}) {
@@ -97,6 +104,7 @@ const AJUDA = [
   [/is not defined/, () => L('O nome foi lido como uma variável. Texto precisa de aspas: `\'vaso\'`.', 'The name was read as a variable. Text needs quotes: `\'vaso\'`.')],
   [/ALLOW FILTERING/, () => L('A pergunta não traz a chave de partição inteira. O Cassandra teria de olhar prateleira por prateleira, e por isso se recusa.', 'The question doesn\'t carry the whole partition key. Cassandra would have to look shelf by shelf, so it refuses.')],
   [/WRONGTYPE/, () => L('Esta chave guarda outro tipo de valor. Cada tipo tem os seus comandos.', 'This key holds another type of value. Each type has its own commands.')],
+  [/but not on this bench/, () => L('Este comando existe no banco de verdade, mas não nesta bancada.', 'This command exists in the real database, but not on this bench.')],
   [/unknown command/, () => L('O Redis não conhece este comando. Confira a grafia.', 'Redis doesn\'t know this command. Check the spelling.')],
   [/wrong number of arguments/, () => L('Falta ou sobra alguma coisa neste comando.', 'Something is missing from this command, or there\'s too much.')],
   [/failed validation/, () => L('A regra da coleção recusou este documento.', 'The collection\'s rule refused this document.')],
@@ -119,6 +127,7 @@ const titulo = x => h('p', { class: 'q-tit' }, x);
 export function mostraSaida(r, cod) {
   const out = []; let kv = null;
   for (const x of r.sai) {
+    if (x.t === 'relogio' && !r.sai.some(y => y.t === 'kv')) { const d = x.s / 86400; out.push(h('p', { class: 'feito' }, Number.isInteger(d) ? L(`… ${d === 1 ? 'passa 1 dia' : `passam ${d} dias`} …`, `… ${d === 1 ? '1 day goes' : `${d} days go`} by …`) : L(`… passam ${x.s} segundos …`, `… ${x.s} seconds go by …`))); continue; }
     if (x.t === 'kv' || x.t === 'relogio') { if (!kv) { kv = h('pre', { class: 'saida kv', tabindex: '0', role: 'region', 'aria-label': L('Conversa com o Redis', 'Redis session') }); out.push(h('div', { class: 'quadro q-saida' }, titulo(L('Resposta', 'Reply')), kv)); } if (x.t === 'relogio') { kv.append(h('span', { class: 'kv-rel' }, L(`… passam ${x.s ?? x.v ?? ''} segundos …\n`, `… ${x.s ?? x.v ?? ''} seconds go by …\n`))); continue; } kv.append(h('span', { class: 'kv-c' }, `${x.quem ? `${x.quem}` : ''}> ${x.cmd}\n`), h('span', { class: x.r.e ? 'kv-e' : 'kv-r' }, `${mostraKv(x.r)}\n`)); continue; }
     kv = null;
     if (x.t === 'docs') out.push(h('div', { class: 'quadro q-docs' }, titulo(pl(x.docs.length, L('documento', 'document'), L('documentos', 'documents'))), docs(x.docs)));
@@ -128,5 +137,6 @@ export function mostraSaida(r, cod) {
     else if (x.t === 'plano') out.push(h('div', { class: 'quadro q-saida' }, titulo(L('O plano do banco', 'The database\'s plan')), h('pre', { class: 'saida', tabindex: '0', role: 'region', 'aria-label': L('Plano', 'Plan') }, mostra(x.v))));
     else out.push(h('div', { class: 'quadro q-saida' }, titulo(L('Resposta', 'Reply')), h('pre', { class: 'saida' }, typeof x.v === 'string' ? x.v : mostra(x.v))));
   }
+  const e = r.sai.find(x => x.t === 'kv' && x.r.e), aj = e && AJUDA.find(([q]) => q.test(e.r.e))?.[1](); if (aj) out.push(h('div', { class: 'quadro q-erro' }, rico(aj)));
   return out;
 }

@@ -69,7 +69,7 @@ export function ricoBlocos(o, attrs = {}) {
 
 const QUEM = { pangolin: 'quemPangolin', suri: 'quemSuri', teo: 'quemTeo', rejunte: 'quemRejunte' };
 export const nomeQuem = q => t(QUEM[q] || 'quemPangolin');
-export const BICHOS = { pangolin: [1152, 704], suri: [646, 798], teo: [646, 798], rejunte: [684, 570], 'pangolin-explica': [1152, 704] };
+export const BICHOS = { pangolin: [1152, 704], suri: [646, 798], teo: [646, 798], rejunte: [684, 570], 'pangolin-explica': [1152, 704], 'pangolin-festa': [1152, 896], 'pangolin-enrolado': [576, 544] };
 export const bicho = (q, classe = '') => h('img', { class: `bicho ${classe}`, src: `img/${q}.webp`, alt: '', width: BICHOS[q][0], height: BICHOS[q][1] });
 // Fala de um personagem: o retrato em mosaico e a fala escrita ao lado
 export function fala(quem, ...conteudo) {
@@ -79,7 +79,7 @@ export function fala(quem, ...conteudo) {
 export const numeroBR = n => String(n).replace('.', L(',', '.'));
 export const cena = (n, estado = 'pronto', classe = '') => h('img', { class: `cena ${classe}`, src: `img/cena-${String(n).padStart(2, '0')}-${estado}.webp`, alt: '', width: 1000, height: 720, decoding: 'sync' });
 
-export const rodape = () => h('footer', { class: 'rodape' }, h('p', {}, t('rodape')),
+export const rodape = () => h('footer', { class: 'rodape' }, h('div', { class: 'faixa', 'aria-hidden': 'true' }), h('p', {}, t('rodape')),
   h('p', { class: 'links' }, h('a', { href: '/code-fauna/' }, L('Todos os jogos da Code Fauna', 'All Code Fauna games')), h('a', { href: L('ementa/', 'ementa/?lang=en') }, t('ementa')),
     h('a', { href: '#/pangolim' }, t('pangolim')), h('a', { href: '#/fontes' }, t('fontes')), h('a', { href: 'https://github.com/YUCAVALCANTE/pangolin-db' }, t('codigo')),
     h('a', { href: '/code-fauna/privacidade/' }, t('privacidade')), h('a', { href: '/code-fauna/termos/' }, t('termosUso'))));

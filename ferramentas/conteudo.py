@@ -40,9 +40,14 @@ def cod(src):
     if isinstance(src, dict): return src
     src = src.strip("\n")
     return {"pt": re.sub(r"«([^|»]*)\|[^»]*»", r"\1", src), "en": traduz(src)}
+_UN = re.compile(r"(`[^`]*`)|(?<=\d) (?=(?:ms|KB|MB|GB|kg|%)(?![\w]))|(?<=\b[NWR]) (?==)|(?<=\b[NWR] =) (?=\d)")
+def _junto(t):
+    """O número não se separa da unidade no fim da linha (200 ms, W = 2), menos dentro de código."""
+    return _UN.sub(lambda m: m.group(1) or "\u00a0", t)
 def L(pt, en):
     """Texto nos dois idiomas. Dentro de `crases`, o código fica em português nos dois: o inglês é traduzido pelo glossário."""
     def troca(m): c = next(k for k in ("```", "``", "`") if m.group(0).startswith(k)); return c + traduz(m.group(0)[len(c):-len(c)]) + c
+    pt, en = _junto(pt), _junto(en)
     return {"pt": re.sub(r"«([^|»]*)\|[^»]*»", r"\1", pt), "en": re.sub(r"```\n.+?\n```(?!`)|``.+?``(?!`)|`[^`]+`", troca, en, flags=re.S)}
 
 # ---------- o motor do jogo, no Node ----------
@@ -73,7 +78,6 @@ def colecao(nome, antes, n=8, motor="doc"): return rodado(motor, f"db.{nome}.fin
 def desenho(antes, legenda=None): roda("grafo", "MATCH (n) RETURN count(n)", antes); return {"tipo": "grafo", "antes": cod(antes), **({"legenda": legenda} if legenda else {})}
 def tabela(colunas, linhas, legenda=None): return {"tipo": "tabela", "colunas": colunas, "linhas": linhas, **({"legenda": legenda} if legenda else {})}
 def nota(texto, titulo=None): return {"tipo": "nota", "texto": texto, **({"titulo": titulo} if titulo else {})}
-def real(pt, en): return nota(L(pt, en), L("No banco de verdade", "In the real database"))
 
 # ---------- exercícios ----------
 def _base(tipo, enunciado, explica, pistas, contexto=None, **extra):
@@ -151,7 +155,7 @@ def tracar(enunciado, antes, modo, alvos, explica, pistas, porques=None, context
     """Tocar nos nós do grafo. modo: 'rota' (na ordem) ou 'grupo' (qualquer ordem). alvos: nomes em português."""
     roda("grafo", "MATCH (n) RETURN count(n)", antes)
     return _base("tracar", enunciado, explica, pistas, contexto, apoio=apoio, antes=cod(antes), modo=modo, alvos=[cod(x) for x in alvos], porques=[{"n": cod(k), "t": v} for k, v in (porques or {}).items()] or None)
-def caso(nome, sonda=None, antes=None, olha="saida", op=None, x=None, solta=False, porque=None): return {"nome": nome, "olha": olha, **({"sonda": cod(sonda)} if sonda else {}), **({"antes": cod(antes)} if antes is not None else {}), **({"op": op} if op else {}), **({"x": cod(x) if isinstance(x, str) else x} if x is not None else {}), **({"solta": True} if solta else {}), **({"porque": porque} if porque else {})}
+def caso(nome, sonda=None, antes=None, olha="saida", op=None, x=None, solta=False, porque=None, todas=False, cada=False): return {"nome": nome, "olha": olha, **({"todas": True} if todas else {}), **({"cada": True} if cada else {}), **({"sonda": cod(sonda)} if sonda else {}), **({"antes": cod(antes)} if antes is not None else {}), **({"op": op} if op else {}), **({"x": cod(x) if isinstance(x, str) else x} if x is not None else {}), **({"solta": True} if solta else {}), **({"porque": porque} if porque else {})}
 def _so(c, l): return {k: (v[l] if isinstance(v, dict) and "pt" in v else v) for k, v in c.items() if k not in ("nome", "porque")}
 def emB(enunciado, motor, inicial, casos, solucao, explica, pistas, antes="", mostra=None, contexto=None, apoio=None, arquivo=None):
     """A pessoa escreve a consulta de verdade. mostra = contextos exibidos acima do editor. O inicial precisa falhar e a solução passar."""
@@ -201,7 +205,7 @@ def termo(t, d): return {"t": t, "d": d}
 
 def missao(id, titulo, quem, abertura, ideia, termos, etapas, transf, regra, revisao, desafio=False):
     assert quem in ("pangolin", "suri", "teo", "rejunte")
-    assert 2 <= len(etapas) <= 3 and all(r["tipo"] == "escolha" for r in revisao) and revisao, id
+    assert 2 <= len(etapas) <= 4 and all(r["tipo"] == "escolha" for r in revisao) and revisao, id
     d = {"id": id, "mundo": int(id[1:3]), "titulo": titulo, "quem": quem, "abertura": abertura, "ideia": ideia, "termos": termos,
          "etapas": etapas, "transf": transf, "regra": regra, "revisao": revisao}
     if desafio: d["desafio"] = True
@@ -228,3 +232,20 @@ MUNDOS = [
     (11, "Crack", L("Cópia, migração, acesso e privacidade", "Backups, migration, access and privacy")),
     (12, "Plaza", L("Escolher e defender a camada de dados", "Choosing and defending the data layer")),
 ]
+
+# a mesma ideia nos produtos de verdade, uma tabela por mundo (o GDD pede que cada mundo a mostre ao lado)
+REAIS = {
+ 1: [("MongoDB", "Documento numa coleção, guardado em BSON, com até 16 MB.", "A document in a collection, stored as BSON, up to 16 MB."), ("PostgreSQL", "Documento numa coluna `jsonb`, ao lado das colunas comuns da tabela.", "A document in a `jsonb` column, next to the table's ordinary columns."), ("Firestore", "Documento numa coleção, com até 1 MiB. Ele pode ter subcoleções.", "A document in a collection, up to 1 MiB. It can have subcollections.")],
+ 2: [("MongoDB", "Regra `$jsonSchema` na coleção, com a opção de recusar ou só avisar.", "A `$jsonSchema` rule on the collection, which can refuse or just warn."), ("PostgreSQL", "Tipo da coluna, `NOT NULL` e `CHECK`, que também vale para `jsonb`.", "Column type, `NOT NULL` and `CHECK`, which also works on `jsonb`."), ("Firestore", "Não há esquema. A conferência fica nas regras de segurança e no programa.", "There's no schema. Checks live in the security rules and in the program.")],
+ 3: [("MongoDB", "Embutir, ou guardar o `_id` e juntar com `$lookup`.", "Embed, or store the `_id` and join with `$lookup`."), ("PostgreSQL", "Chave estrangeira e `JOIN`. O banco garante que o outro lado existe.", "Foreign key and `JOIN`. The database guarantees the other side exists."), ("DynamoDB", "Não há junção. Itens lidos juntos dividem a chave de partição, e cada um tem até 400 KB.", "No joins. Items read together share the partition key, and each holds up to 400 KB.")],
+ 4: [("MongoDB", "`explain('executionStats')` mostra documentos e chaves lidos.", "`explain('executionStats')` shows documents and keys read."), ("PostgreSQL", "`EXPLAIN ANALYZE` mostra o plano e as linhas. A ordem das colunas do índice também conta.", "`EXPLAIN ANALYZE` shows the plan and the rows. The order of the index columns matters too."), ("Firestore", "Na edição padrão, toda consulta precisa de índice. Faltou um composto, ela falha e diz qual criar.", "In the standard edition, every query needs an index. If a composite one is missing, it fails and says which to create.")],
+ 5: [("Redis e Valkey|Redis and Valkey", "Textos, hashes, listas e conjuntos, com prazo e comandos atômicos.", "Strings, hashes, lists and sets, with expiry and atomic commands."), ("Memcached", "Só valores com prazo. Não grava em disco nem tem listas.", "Just values with an expiry. It doesn't write to disk and has no lists."), ("DynamoDB", "Um campo marcado como TTL. O item vencido some depois, sem hora exata.", "A field marked as TTL. An expired item goes away later, at no exact time.")],
+ 6: [("Cassandra e ScyllaDB|Cassandra and ScyllaDB", "Chave de partição e colunas de ordenação, na mesma linguagem, o CQL.", "Partition key and clustering columns, in the same language, CQL."), ("DynamoDB", "Chave de partição e uma chave de ordenação.", "A partition key and one sort key."), ("Bigtable", "Uma chave de linha só. O tempo entra dentro dela, e as linhas ficam em ordem.", "A single row key. Time goes inside it, and rows are kept in order.")],
+ 7: [("Neo4j", "Cypher, que aceita boa parte do padrão GQL. `collect` e `reduce` são só do Cypher.", "Cypher, which accepts much of the GQL standard. `collect` and `reduce` are Cypher only."), ("Amazon Neptune", "openCypher e Gremlin no mesmo grafo.", "openCypher and Gremlin on the same graph."), ("PostgreSQL", "`WITH RECURSIVE` segue ligações de tamanho desconhecido, com mais escrita.", "`WITH RECURSIVE` follows links of unknown length, with more writing.")],
+ 8: [("MongoDB", "`$text` no próprio banco. `$vectorSearch` pede o serviço de busca, que vem no Atlas.", "`$text` in the database itself. `$vectorSearch` needs the search service, which comes with Atlas."), ("PostgreSQL", "Busca por texto com `tsvector`, e vetores com a extensão `pgvector`.", "Text search with `tsvector`, and vectors with the `pgvector` extension."), ("OpenSearch e Elasticsearch|OpenSearch and Elasticsearch", "Motores só de busca: texto, vetores e os dois juntos. Os dados moram em outro lugar.", "Search-only engines: text, vectors and both together. The data lives somewhere else.")],
+ 9: [("MongoDB", "Uma líder por conjunto de réplicas, com `w: 'majority'` na gravação.", "One leader per replica set, with `w: 'majority'` on writes."), ("Cassandra", "Sem líder. Cada consulta escolhe `ONE`, `QUORUM` ou `ALL`.", "No leader. Each query picks `ONE`, `QUORUM` or `ALL`."), ("DynamoDB", "A leitura comum pode vir atrasada; `ConsistentRead` pede a mais nova.", "An ordinary read may lag; `ConsistentRead` asks for the newest.")],
+ 10: [("MongoDB", "A chave de fragmentação, escolhida com `sh.shardCollection`.", "The shard key, chosen with `sh.shardCollection`."), ("Redis Cluster", "16.384 vagas divididas entre os servidores. `{ana}` na chave mantém duas chaves juntas.", "16,384 slots shared among the servers. `{ana}` in the key keeps two keys together."), ("DynamoDB", "Cada partição tem limite de leitura e de gravação. Chave quente também sofre ali.", "Each partition has a read and a write limit. Hot keys hurt there too.")],
+ 11: [("MongoDB", "`mongodump` ou foto do disco, diário de operações e contas com papéis.", "`mongodump` or a disk snapshot, the oplog and accounts with roles."), ("PostgreSQL", "`pg_dump`, cópia da base com o diário WAL e `GRANT` por tabela.", "`pg_dump`, a base backup with the WAL log and `GRANT` per table."), ("Redis", "Foto RDB, diário AOF e listas de acesso com `ACL`.", "RDB snapshot, AOF log and access lists with `ACL`.")],
+ 12: [("PostgreSQL", "Tabelas, `jsonb`, texto e vetores num banco só. Muita praça para por aqui.", "Tables, `jsonb`, text and vectors in one database. Many a plaza stops here."), ("MongoDB", "Documentos, agregação e divisão entre servidores, com transação quando o caso pede.", "Documents, aggregation and splitting across servers, with transactions when needed."), ("Dois bancos|Two databases", "Um principal e um para busca ou cache. O segundo precisa de alguém que o mantenha em dia.", "A main one plus one for search or cache. The second needs someone to keep it up to date.")],
+}
+REAIS = {n: [{"p": L(*(p.split("|") if "|" in p else (p, p))), "t": {"pt": a, "en": b}} for p, a, b in v] for n, v in REAIS.items()}

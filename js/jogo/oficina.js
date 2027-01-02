@@ -16,7 +16,7 @@ const acaso = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x
 function pintaPedra(ctx, x, y, t, cor, i) { // uma pedra: quadrada, um pouco torta, com a luz de cima à esquerda
   const g = t * .07, j = k => (acaso(i * 9 + k) - .5) * t * .13, p = [[x + g + j(1), y + g + j(2)], [x + t - g + j(3), y + g + j(4)], [x + t - g + j(5), y + t - g + j(6)], [x + g + j(7), y + t - g + j(8)]];
   const face = (a, c, al) => { ctx.globalAlpha = al; ctx.fillStyle = c; ctx.beginPath(); a.forEach((q, k) => ctx[k ? 'lineTo' : 'moveTo'](...q)); ctx.closePath(); ctx.fill(); };
-  face(p.map(([a, b]) => [a + t * .04, b + t * .06]), '#4a3a2a', .35); face(p, cor, 1); face(p, acaso(i) > .5 ? '#fff' : '#2a1a10', .03 + acaso(i * 3) * .11); face([p[0], p[1], [p[1][0] - t * .05, p[1][1] + t * .09], [p[0][0] + t * .09, p[0][1] + t * .09], [p[3][0] + t * .09, p[3][1] - t * .05], p[3]], '#fff', .22); ctx.globalAlpha = 1;
+  face(p.map(([a, b]) => [a + t * .04, b + t * .06]), '#4a3a2a', .35); face(p, cor, 1); face(p, acaso(i) > .5 ? '#fff' : '#2a1a10', .03 + acaso(i * 3) * .11); face([p[0], p[1], [p[1][0] - t * .05, p[1][1] + t * .09], [p[0][0] + t * .09, p[0][1] + t * .09], [p[3][0] + t * .09, p[3][1] - t * .05], p[3]], '#fff', .3); face([p[2], p[3], [p[3][0] + t * .07, p[3][1] - t * .09], [p[2][0] - t * .09, p[2][1] - t * .09], [p[1][0] - t * .09, p[1][1] + t * .07], p[1]], '#1c0f06', .26); ctx.globalAlpha = 1;
 }
 function mesaPiso(C) {
   const st = E.estado(), feitas = C.ordem.filter(id => st.missoes[id]?.concluida).length, tudo = st.missoes['projeto-final']?.concluida, saldo = tudo ? N : Math.min(N, 24 + feitas * 15);

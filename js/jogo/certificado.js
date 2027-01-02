@@ -8,6 +8,8 @@ import { usuario, nomeUsuario, abrirConta, emitirCertificado, carregarAjudanteCe
 import { calcularConquistas, selo } from './conquistas.js';
 
 // O curso fecha com todas as missões e, se o conteúdo tiver projeto final, com ele aprovado (missoes['projeto-final'])
+// cada assunto fica inteiro na linha, com o ponto e vírgula preso a ele
+const temas = x => x.split(' · ').flatMap((a, i, v) => [h('span', { class: 'ct-tema' }, a + (i < v.length - 1 ? ';' : '.')), ' ']);
 export const cursoCompleto = C => C.ordem.every(id => E.estado().missoes[id]?.concluida) && (!C.projeto || !!E.estado().missoes[C.projeto.id]?.concluida);
 const dataLonga = ms => new Intl.DateTimeFormat(getLang() === 'en' ? 'en-GB' : 'pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(ms));
 
@@ -110,7 +112,7 @@ export function telaCertificado(C, raiz) {
     h('p', { class: 'cert-texto' }, L('Certificamos que', 'This certifies that'), ' ', nomeTxt, ' ',
       L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Pangolin.db · Bancos de dados NoSQL, com o projeto final “${C.projeto ? C.projeto.titulo.pt : ''}”${notaProjeto ? ` (${notaProjeto} de 100 pontos)` : ''}.`,
         `completed all ${total} missions across the ${C.mundos.length} worlds of Pangolin.db · NoSQL databases, with the final project “${C.projeto ? C.projeto.titulo.en : ''}”${notaProjeto ? ` (${notaProjeto} out of 100 points)` : ''}.`)),
-    h('p', { class: 'cert-temas' }, L('documentos e JSON · consultas, validação e agregação · embutir e referenciar · índices e plano de execução · chave-valor, prazo e operação atômica · colunas largas e partições · grafos e caminhos · busca por texto e por vetores · réplicas, atraso e quórum · distribuição de carga · cópia, migração, acesso e LGPD · escolha e defesa do banco', 'documents and JSON · queries, validation and aggregation · embedding and referencing · indexes and query plans · key-value, expiry and atomic operations · wide columns and partitions · graphs and paths · text and vector search · replicas, lag and quorum · load distribution · backups, migration, access and data protection · choosing and defending a database')),
+    h('p', { class: 'cert-temas' }, ...temas(L('documentos e JSON · consultas, validação e agregação · embutir e referenciar · índices e plano de execução · chave-valor, prazo e operação atômica · colunas largas e partições · grafos e caminhos · busca por texto e por vetores · réplicas, atraso e quórum · distribuição de carga · cópia, migração, acesso e LGPD · escolha e defesa do banco', 'documents and JSON · queries, validation and aggregation · embedding and referencing · indexes and query plans · key-value, expiry and atomic operations · wide columns and partitions · graphs and paths · text and vector search · replicas, lag and quorum · load distribution · backups, migration, access and data protection · choosing and defending a database'))),
     carga, h('p', { class: 'cert-data' }, dataLonga(quando)), validacao,
     h('div', { class: 'cert-pe' }, h('img', { src: 'img/retrato-pangolin-feliz.webp', alt: '', width: 200, height: 200 }), h('p', { class: 'cert-assina' }, h('b', {}, 'Pangolin'), h('small', {}, L('pangolim do Mercado das Pedras', 'pangolin of the Stone Market'))), h('img', { src: 'img/selos/projeto.webp', alt: '', width: 160, height: 160 })));
 
