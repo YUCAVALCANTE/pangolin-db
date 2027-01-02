@@ -1,4 +1,4 @@
-// Ajudante dos testes do Peacock.r: responde cada tipo de exercício pela interface, usando a resposta certa do conteúdo.
+// Ajudante dos testes do Pangolin.db: responde cada tipo de exercício pela interface, usando a resposta certa do conteúdo.
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -38,16 +38,21 @@ export async function responder(p, ex, certo = true) {
     // errado = a primeira peça da tabela que não é alvo
     const teclas = corpo.locator('.mk'), chaves = await teclas.evaluateAll(l => l.map(b => b.dataset.k)), alvos = ex.alvos.map(String);
     for (const [i, k] of chaves.entries()) { const quer = certo ? alvos.includes(k) : k === chaves.find(x => !alvos.includes(x)); if (quer !== (await teclas.nth(i).getAttribute('aria-pressed') === 'true')) await teclas.nth(i).click(); }
-  } else if (ex.tipo === 'passos') {
-    const P = tx(ex.passos, await lingua(p)); let n = 0;
-    for (const [i, x] of P.entries()) if (ex.pede[i]) await corpo.locator('.ps-num').nth(n++).fill(String((ex.pede[i] === 'colunas' ? [].concat(x.tab.nomes).length : x.tab.linhas) + (certo ? 0 : 1)));
+  } else if (ex.tipo === 'montar') {
+    for (const [i, x] of ex.pecas.entries()) if (certo ? x.certa : i === ex.pecas.findIndex(y => !y.certa)) { const b = corpo.locator(`.peca[data-i="${i}"]`); if (await b.getAttribute('aria-pressed') !== 'true') await b.click(); }
+  } else if (ex.tipo === 'esteira') {
+    let n = 0; for (const [i, x] of ex.n.entries()) if (ex.pede[i]) await corpo.locator('.ps-num').nth(n++).fill(String(x + (certo ? 0 : 1)));
+  } else if (ex.tipo === 'tracar') {
+    const nos = corpo.locator('.gf-no[role=button]'), nomes = await nos.locator('text').allTextContents(), l = await lingua(p), alvos = ex.alvos.map(x => tx(x, l));
+    for (const x of certo ? alvos : [nomes.find(n => !alvos.includes(n))]) await nos.nth(nomes.indexOf(x)).click();
   } else if (ex.tipo === 'bancada') {
     // prevê, escolhe e roda cada configuração da solução, como uma pessoa
     if (ex.prever) { const pv = corpo.locator('.prever input').first(); if (await pv.isEnabled()) await corpo.locator('.prever input').nth(ex.prever.certa).check(); }
-    for (const v of certo ? ex.solucao : ex.solucao.slice(0, 1)) {
+    const todas = ex.campos.reduce((l, c) => l.flatMap(v => c.ops.map(o => ({ ...v, [c.id]: o.v }))), [{}]);
+    for (const v of certo ? (ex.cobrir ? todas : [ex.solucao].flat()) : [Object.fromEntries(ex.campos.map(c => [c.id, c.ini]))]) {
       for (const [k, c] of ex.campos.entries()) if (v[c.id] !== undefined) await corpo.locator('.ms-campo:not(.prever)').nth(k).locator('input').nth(c.ops.findIndex(o => o.v === v[c.id])).check();
       await corpo.locator('.ms-soltar').click();
-      await p.waitForFunction(() => { const b = document.querySelector('.foco-corpo .ms-soltar'); return b && !b.disabled && document.querySelector('.foco-corpo .bc-tab'); }, null, { timeout: 60000 });
+      await corpo.locator('.bc-tab').waitFor();
     }
   } else if (ex.tipo === 'codigo') {
     await corpo.locator('.ed-area').fill(tx(certo ? ex.solucao : ex.inicial, await lingua(p)));
@@ -56,14 +61,11 @@ export async function responder(p, ex, certo = true) {
   } else throw new Error('tipo ' + ex.tipo);
 }
 
-// simula a internet caindo na hora de buscar o R
-export const semR = ctx => ctx.route('**/r/webr/**', r => r.abort());
-
-export const CHAVE = 'peacock-r:v1';
+export const CHAVE = 'pangolin-db:v1';
 export const botao = (p, nome) => p.locator('.piso-botoes .btn', { hasText: nome });
 
 // Joga uma missão inteira; devolve a página na tela de fim
-export async function jogarMissao(p, base, id, { aoExercicio } = {}) {
+export async function jogarMissao(p, base, id, { aoExercicio, aoCertar } = {}) {
   const mi = C.missoes[id];
   // começa do início da missão (sem retomar de onde parou) e recarrega a página
   await p.evaluate(([m, k]) => { try { const e = JSON.parse(localStorage.getItem(k)); if (e?.missoes?.[m]) { e.missoes[m].passo = 0; localStorage.setItem(k, JSON.stringify(e)); } } catch { /* nada */ } }, [id, CHAVE]).catch(() => {});
@@ -74,9 +76,10 @@ export async function jogarMissao(p, base, id, { aoExercicio } = {}) {
     if (aoExercicio) await aoExercicio(ex, k);
     await responder(p, ex);
     await botao(p, 'Verificar').click();
-    await p.locator('.retorno.ok').waitFor({ timeout: 60000 }).catch(async () => {
+    await p.locator('.retorno.ok').waitFor().catch(async () => {
       throw new Error(`${id} exercício ${k + 1} (${ex.tipo}) não ficou certo: ${await p.locator('.retorno').textContent().catch(() => '')}`);
     });
+    if (aoCertar) await aoCertar(ex, k);
     await botao(p, 'Seguir').click();
   }
   await botao(p, 'Anotar e concluir').click();
@@ -92,7 +95,7 @@ export async function fazerProjeto(p, base) {
     if (d.lab) {
       await responder(p, { ...d.lab, enunciado: d.enunciado });
       await botao(p, 'Registrar').click();
-      await p.waitForFunction(t => document.querySelector('.foco-corpo .kicker')?.textContent !== t, tema, { timeout: 60000 });
+      await p.waitForFunction(t => document.querySelector('.foco-corpo .kicker')?.textContent !== t, tema);
       continue;
     }
     const melhor = d.opcoes.reduce((m, o, i) => o.pontos > d.opcoes[m].pontos ? i : m, 0);

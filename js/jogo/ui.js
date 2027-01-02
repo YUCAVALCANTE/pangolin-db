@@ -7,6 +7,7 @@ export function h(tag, attrs = {}, ...filhos) {
     if (v == null || v === false) continue;
     if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
     else if (k === 'class') el.className = v;
+    else if (k === 'style') el.style.cssText = v; // a política da página recusa o atributo style; pelo objeto pode
     else el.setAttribute(k, v === true ? '' : v);
   }
   for (const f of filhos.flat(Infinity)) if (f != null && f !== false) el.append(f instanceof Node ? f : document.createTextNode(String(f)));
@@ -15,7 +16,7 @@ export function h(tag, attrs = {}, ...filhos) {
 const NS = 'http://www.w3.org/2000/svg';
 export function s(tag, attrs = {}, ...filhos) {
   const el = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs || {})) if (v != null && v !== false) el.setAttribute(k, v === true ? '' : v);
+  for (const [k, v] of Object.entries(attrs || {})) if (k === 'style') el.style.cssText = v; else if (v != null && v !== false) el.setAttribute(k, v === true ? '' : v);
   for (const f of filhos.flat(Infinity)) if (f != null && f !== false) el.append(f instanceof Node ? f : document.createTextNode(String(f)));
   return el;
 }
@@ -68,7 +69,7 @@ export function ricoBlocos(o, attrs = {}) {
 
 const QUEM = { pangolin: 'quemPangolin', suri: 'quemSuri', teo: 'quemTeo', rejunte: 'quemRejunte' };
 export const nomeQuem = q => t(QUEM[q] || 'quemPangolin');
-export const BICHOS = { pangolin: [900, 900], suri: [640, 640], teo: [640, 640], rejunte: [640, 640], 'pangolin-explica': [900, 900] };
+export const BICHOS = { pangolin: [1152, 704], suri: [646, 798], teo: [646, 798], rejunte: [684, 570], 'pangolin-explica': [1152, 704] };
 export const bicho = (q, classe = '') => h('img', { class: `bicho ${classe}`, src: `img/${q}.webp`, alt: '', width: BICHOS[q][0], height: BICHOS[q][1] });
 // Fala de um personagem: o retrato em mosaico e a fala escrita ao lado
 export function fala(quem, ...conteudo) {
@@ -76,7 +77,7 @@ export function fala(quem, ...conteudo) {
   return h('div', { class: `fala fala-${q}` }, h('img', { class: 'fala-ret', src: `img/retrato-${q}.webp`, alt: '', width: 200, height: 200 }), h('div', { class: 'fala-papel' }, h('p', { class: 'fala-quem' }, nomeQuem(q)), ...conteudo));
 }
 export const numeroBR = n => String(n).replace('.', L(',', '.'));
-export const cena = (n, estado = 'pronto', classe = '') => h('img', { class: `cena ${classe}`, src: `img/cena-${String(n).padStart(2, '0')}-${estado}.webp`, alt: '', width: 620, height: 446, decoding: 'sync' });
+export const cena = (n, estado = 'pronto', classe = '') => h('img', { class: `cena ${classe}`, src: `img/cena-${String(n).padStart(2, '0')}-${estado}.webp`, alt: '', width: 1000, height: 720, decoding: 'sync' });
 
 export const rodape = () => h('footer', { class: 'rodape' }, h('p', {}, t('rodape')),
   h('p', { class: 'links' }, h('a', { href: '/code-fauna/' }, L('Todos os jogos da Code Fauna', 'All Code Fauna games')), h('a', { href: L('ementa/', 'ementa/?lang=en') }, t('ementa')),

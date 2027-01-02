@@ -1,6 +1,6 @@
 // Pangolin.db: abertura do jogo, rotas e telas (o piso do mercado, com um mosaico por mundo, o caderno de decisões e os selos).
 // Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/diario  #/conquistas  #/certificado  #/oficina  #/pangolim  #/fontes
-import { t, tx, L, getLang, setLang, idiomaInicial, nomeMundo } from './i18n.js';
+import { t, tx, L, getLang, setLang, idiomaInicial, nomeMundo, NOME_MUNDO } from './i18n.js';
 import { h, rico, fala, anunciar, limpar, rodape, cena } from './ui.js';
 import * as E from './estado.js';
 import { pangolinVivo } from './mascote.js';
@@ -32,7 +32,7 @@ document.addEventListener('click', e => {
   vozDoBicho();
 });
 
-const viajante = () => h('span', { class: 'marco-anda', 'aria-hidden': 'true' }, h('img', { src: 'img/pangolin.webp', alt: '', width: 900, height: 900 })); // quem anda pelo mapa até o mundo da vez
+const viajante = () => h('span', { class: 'marco-anda', 'aria-hidden': 'true' }, h('img', { src: 'img/pangolin.webp', alt: '', width: 1152, height: 704 })); // quem anda pelo mapa até o mundo da vez
 // ---------- ajustes visuais ----------
 function aplicarAjustes() {
   const a = E.estado().ajustes;
@@ -94,12 +94,12 @@ function telaInicio() {
   const destino = prox ? [`#/missao/${prox}`, novo ? t('comecar') : t('continuar')] : st.missoes[C.projeto.id]?.concluida ? ['#/certificado', t('certificado')] : ['#/projeto', t('projeto')];
   const entrada = h('section', { class: 'entrada', 'aria-labelledby': 'titulo' },
     h('div', { class: 'entrada-tx' },
-      h('h1', { id: 'titulo', tabindex: '-1' }, h('img', { src: 'img/logo.webp', alt: 'Pangolin.db', width: 1500, height: 360, fetchpriority: 'high' })),
+      h('h1', { id: 'titulo', tabindex: '-1' }, h('img', { src: 'img/logo.webp', alt: 'Pangolin.db', width: 1653, height: 353, fetchpriority: 'high' })),
       h('p', { class: 'slogan' }, t('slogan')), h('p', { class: 'lead' }, t('lead')),
       prox && !novo ? h('p', { class: 'proxima' }, t('proximaMissao'), ' ', h('b', {}, tx(C.missoes[prox].titulo))) : null,
       h('p', { class: 'acoes' }, h('a', { class: 'btn tinta grande', href: destino[0] }, destino[1])),
       novo ? h('p', { class: 'small' }, t('primeiraVez'), ' ', h('a', { href: '#/diagnostico' }, t('jaSei')), '. ', t('entrada'), ' ', h('a', { href: '/mole-sql/' }, 'Mole.sql'), '.') : null),
-    h('div', { class: 'entrada-bichos' }, h('img', { class: 'feira', src: 'img/feira.webp', alt: '', width: 2200, height: 900, fetchpriority: 'high' }), vivo.el));
+    h('div', { class: 'entrada-bichos' }, h('img', { class: 'feira', src: 'img/feira.webp', alt: '', width: 2750, height: 1125, fetchpriority: 'high' }), vivo.el));
   limpar(raiz).append(h('div', { class: 'inicio' }, aviso ? h('p', { class: 'aviso-rota', role: 'status' }, aviso) : null, entrada, piso(), totalFeitas(C) ? placar() : null, prateleira(), rodape()));
   andarNoMapa(raiz.querySelector('.marco-anda'), [...raiz.querySelectorAll('.mapa [data-mundo]')].map(el => ({ id: el.dataset.mundo, el })), String(prox ? C.missoes[prox].mundo : ''), { olha: -1 });
 }
@@ -111,7 +111,7 @@ function piso() {
       const lib = mundoLiberado(C, m), f = feitasNoMundo(m), n = m.missoes.length, nn = String(m.numero).padStart(2, '0'), aqui = prox && m.missoes.includes(prox);
       const estado = f === n ? 'pronto' : lib ? 'meio' : 'sem';
       const corpo = [cena(m.numero, estado), aqui ? h('span', { class: 'tr-aqui' }, comecou ? L('você está aqui', 'you are here') : L('comece aqui', 'start here')) : null,
-        h('span', { class: 'tr-nome' }, h('b', {}, `${nn}. ${nomeMundo(m.numero)}`), h('span', { class: 'tr-tema' }, tx(m.tema)),
+        h('span', { class: 'tr-nome' }, h('b', {}, `${nn}. ${nomeMundo(m.numero)}`, getLang() === 'pt' ? h('small', { lang: 'en' }, ` ${NOME_MUNDO[m.numero - 1][1]}`) : null), h('span', { class: 'tr-tema' }, tx(m.tema)),
           h('span', { class: 'tr-riscos', 'aria-hidden': 'true' }, m.missoes.map((_, i) => h('i', { class: i < f ? 'feita' : '' }))), h('span', { class: 'visualmente-oculto' }, `. ${lib ? t('missoesDe', { a: f, b: n }) : t('travado', { n: String(m.numero - 1).padStart(2, '0') })}`))];
       return h('li', { class: `trecho-mapa ${lib ? estado : 'fechado'}`, 'data-mundo': m.numero }, lib ? h('a', { href: `#/mundo/${m.numero}` }, corpo) : h('div', { class: 'tr-in' }, corpo), aqui ? viajante() : null);
     })));
