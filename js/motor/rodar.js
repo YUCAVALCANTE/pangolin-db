@@ -1,7 +1,7 @@
 // Pangolin.db: abre o motor certo, roda o preparo e o código da pessoa, e confere o resultado comparando com o da solução.
 // Cada conferência: { nome, antes?, sonda?, olha, op?, x?, solta? }
 //   antes  troca o preparo (outros dados: resposta decorada não passa)      sonda  roda depois do código da pessoa
-//   olha   saida | erro | lidas | usa | placas | escritas | indices | tem    solta  a ordem da resposta não importa
+//   olha   saida | erro | lidas | usa | placas | escritas | indices | prazo | tem    solta  a ordem da resposta não importa
 import { criarDoc } from './doc.js';
 import { criarKv } from './kv.js';
 import { criarCol } from './col.js';
@@ -28,7 +28,8 @@ const gira = x => (Array.isArray(x) ? x.map(gira) : x && typeof x === 'object' ?
 // o que interessa comparar: a última resposta com dados (documentos, valores, linhas) ou, no chave-valor, todas as respostas
 export function essencia(r, motor, solta) {
   if (motor === 'kv') return JSON.stringify(r.sai.filter(s => s.t === 'kv').map(s => s.r));
-  const u = [...r.sai].reverse().find(s => s.t === 'docs' || s.t === 'valor' || s.t === 'linhas' || s.t === 'plano'); if (!u) return r.sai.at(-1)?.t === 'erro' ? 'erro' : '';
+  const u = [...r.sai].reverse().find(s => s.t === 'docs' || s.t === 'valor' || s.t === 'linhas' || s.t === 'plano'); if (!u) return r.sai.at(-1)?.t === 'erro' ? 'erro' : 'nada';
+  if (u.t === 'valor' && u.v === null) return ''; // findOne que não achou é o mesmo que find vazio
   const l = u.t === 'docs' ? u.docs.map(d => JSON.stringify(gira(d))) : u.t === 'linhas' ? u.linhas.map(d => JSON.stringify(gira(d))) : [JSON.stringify(gira(u.v))]; if (solta) l.sort(); return l.join('\n');
 }
 const todasAs = r => JSON.stringify(r.sai.filter(s => s.t === 'docs' || s.t === 'linhas').map(s => JSON.stringify(gira(s.docs || s.linhas))).sort()); // duas perguntas, em qualquer ordem
@@ -44,6 +45,7 @@ export function conferir({ motor, antes, solucao, casos }, codigo) {
     if (meu.erro && motor !== 'kv') { x.falta = { erro: meu.sai.at(-1) }; return x; }
     if (c.olha === 'lidas' || c.olha === 'placas' || c.olha === 'escritas' || c.olha === 'usa' || c.olha === 'parts') { const todos = c.cada ? meu.sai.filter(s => s.leit?.parts).map(s => s.leit.parts.length) : null, v = todos ? (todos.length ? Math.max(...todos) : null) : c.olha === 'lidas' ? lidas(meu) : c.olha === 'placas' ? meu.leit?.placas?.length ?? null : c.olha === 'parts' ? meu.leit?.parts?.length ?? null : c.olha === 'escritas' ? meu.esc : meu.leit?.indice || 'COLLSCAN'; x.ok = cmpOp(v, c.op || '<=', c.x); if (!x.ok) x.falta = { v, x: c.x, op: c.op || '<=', olha: c.olha }; return x; }
     if (c.olha === 'sobra' || c.olha === 'ordenou') { const l = meu.leit || {}, v = c.olha === 'ordenou' ? +!!l.ordenou : (l.docs ?? l.lidas ?? 0) - (l.devolvidos ?? l.devolvidas ?? 0); x.ok = v <= (c.x || 0); if (!x.ok) x.falta = { v, olha: c.olha }; return x; }
+    if (c.olha === 'prazo') { const p = Object.values(meu.banco?.cols || {}).flatMap(k => Object.values(k.ix)).map(i => i.expireAfterSeconds).filter(v => v != null); x.ok = p.length > 0 && p.every(v => v === c.x); if (!x.ok) x.falta = { v: p.find(v => v !== c.x) ?? null, x: c.x, olha: 'prazo' }; return x; }
     if (c.olha === 'indices') { const n = Object.values(meu.indices || {}).reduce((s, l) => s + l.length, 0); x.ok = cmpOp(n, c.op || '<=', c.x); if (!x.ok) x.falta = { v: n, x: c.x, op: c.op || '<=', olha: 'indices' }; return x; }
     const certo = roda(solucao); x.ok = motor === 'kv' ? (c.sonda ? essencia(meu, motor) === essencia(certo, motor) || contem(meu, certo) : contem(meu, certo) && (certo.erro || !meu.erro)) : c.todas ? todasAs(meu) === todasAs(certo) : essencia(meu, motor, c.solta) === essencia(certo, motor, c.solta);
     if (!x.ok) { const a = quantos(meu), b = quantos(certo); x.falta = { a, b }; if (a != null && a === b && !c.solta && essencia(meu, motor, true) === essencia(certo, motor, true)) x.falta.ordem = 1; if (motor === 'kv') { const ma = meu.sai.filter(s => s.t === 'kv'), mb = certo.sai.filter(s => s.t === 'kv'), i = mb.findIndex((s, k) => JSON.stringify(s.r) !== JSON.stringify(ma[k]?.r)); if (i >= 0) x.falta.kv = { cmd: mb[i].cmd, quer: mb[i].r, veio: ma[i]?.r ?? null, longe: !c.sonda }; } }

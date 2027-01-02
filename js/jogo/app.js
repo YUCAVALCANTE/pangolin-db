@@ -15,7 +15,7 @@ import { telaCertificado } from './certificado.js';
 import { telaPangolim, telaFontes } from './paginas.js';
 import { telaOficina } from './oficina.js';
 import { calcularConquistas, selo } from './conquistas.js';
-import { fecharFoco } from './foco.js';
+import { fecharFoco, segurarSaida } from './foco.js';
 import { situacao, mundoLiberado, feitasNoMundo, proximaMissao, totalFeitas, dominio, liberada } from './progresso.js';
 import { iniciarMetricas } from './metricas.js';
 import { iniciarConta, botaoConta, usuario } from './conta.js';
@@ -230,7 +230,7 @@ async function iniciar() {
   aplicarAjustes();
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', aplicarAjustes);
   await baixar();
-  addEventListener('hashchange', rota);
+  addEventListener('hashchange', () => { if (!segurarSaida()) rota(); });
   iniciarMetricas();
   rota();
   avisoArmazem(); E.quandoArmazenar(avisoArmazem);

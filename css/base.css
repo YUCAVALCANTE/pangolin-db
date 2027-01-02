@@ -2,7 +2,7 @@
    lascados (nove fatias, ferramentas/arte/); atrás de texto, código e tabela a pedra é sempre lisa.
    Certo e errado se distinguem por ✓, ✕ e pelo tipo de contorno, nunca só pela cor. */
 @font-face { font-family: 'Marcellus'; font-weight: 400 700; src: url(../fontes/marcellus-latin-400-normal.woff2) format('woff2'); unicode-range: U+0-2F, U+3A-FFFF; font-display: swap; }
-@font-face { font-family: 'Marcellus'; font-weight: 400 700; src: url(../fontes/ysabeau-algarismos-400-normal.woff2) format('woff2'); unicode-range: U+30-39; font-display: swap; } /* os algarismos da Marcellus são antigos e o 1 parece I: entram os da Ysabeau, de desenho parecido */
+@font-face { font-family: 'Marcellus'; font-weight: 400 700; src: url(../fontes/ysabeau-algarismos-500-normal.woff2) format('woff2'); unicode-range: U+30-39; font-display: swap; } /* os algarismos da Marcellus são antigos e o 1 parece I: entram os da Ysabeau, de desenho parecido */
 @font-face { font-family: 'Mulish'; font-weight: 400; src: url(../fontes/mulish-latin-400-normal.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: 'Mulish'; font-weight: 700; src: url(../fontes/mulish-latin-700-normal.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: 'JetBrains Mono'; font-weight: 400; src: url(../fontes/jetbrains-mono-latin-400-normal.woff2) format('woff2'); font-display: swap; }
@@ -18,7 +18,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: 
 h1, h2, h3 { font-family: var(--tit); font-weight: 400; line-height: 1.14; color: var(--nanquim); margin: 0; text-wrap: balance; letter-spacing: .01em; }
 h1 { font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem); } h2 { font-size: 1.6rem; }
 p { margin: .6em 0; } a { color: var(--forte); text-underline-offset: .18em; } img, svg { max-width: 100%; height: auto; } button, input, select, textarea { font: inherit; color: inherit; }
-code { font-family: var(--cod); font-size: .9em; font-variant-ligatures: none; } p code, li code, h1 code, h2 code, span > code, legend code, dd code { font-weight: 700; color: var(--nanquim); } .sem-quebra { overflow-wrap: anywhere; }
+code { font-family: var(--cod); font-size: .9em; font-variant-ligatures: none; } p code, li code, h1 code, h2 code, span > code, legend code, dd code { font-weight: 700; color: var(--nanquim); } .sem-quebra { overflow-wrap: anywhere; } .sem-quebra.inteiro { white-space: nowrap; }
 :focus-visible { outline: 3px solid var(--nanquim); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; border-radius: 6px; }
 h1:focus, h1:focus-visible, main:focus-visible { outline: none; box-shadow: none; }
 .visualmente-oculto { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

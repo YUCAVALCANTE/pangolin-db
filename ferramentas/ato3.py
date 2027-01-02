@@ -8,7 +8,7 @@ REDE = """CREATE (lago:Pedreira {nome: 'Lago'}), (serra:Pedreira {nome: 'Serra'}
 REDE2 = """CREATE (mina:Pedreira {nome: 'Mina'}), (forno:Oficina {nome: 'Forno'}), (suri:Banca {nome: 'Suri'}), (ravi:Banca {nome: 'Ravi'}),
   (mina)-[:ENVIA {horas: 4}]->(forno), (forno)-[:ENVIA {horas: 2}]->(suri), (mina)-[:ENVIA {horas: 9}]->(suri), (mina)-[:ENVIA {horas: 1}]->(ravi)"""
 M.append(missao("m07a", L("Seguir a linha com o dedo", "Following the line with a finger"), "teo",
-    L("De onde vem o barro da Dona Suri? Eu perguntei na banca, me mandaram à oficina, e de lá me mandaram ao pedreira. Voei o dia todo!", "Where does Dona Suri's clay come from? I asked at the stall, they sent me to the workshop, and from there to the quarry. I flew all day!"),
+    L("De onde vem o barro da Dona Suri? Eu perguntei na banca, me mandaram à oficina, e de lá me mandaram à pedreira. Voei o dia todo!", "Where does Dona Suri's clay come from? I asked at the stall, they sent me to the workshop, and from there to the quarry. I flew all day!"),
     L("""Num **grafo**, as coisas são **nós** e as ligações entre elas são **relações**, com direção, tipo e, se preciso, valores próprios. “Lago envia ao Moinho, em 5 horas” é uma relação do tipo `ENVIA`, com `horas: 5`.
 A consulta é quase um desenho. Nós vão entre parênteses, relações entre colchetes, e a seta mostra o sentido:
 ```

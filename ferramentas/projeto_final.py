@@ -63,7 +63,7 @@ MIGRAÇÃO (os cadastros das 60 bancas saem do livro do mercado)
 4. Guardar o caminho de volta: o livro só se aposenta depois de um mês sem diferença.
 
 O QUE FICOU PIOR
-{pior}O total da banca maior junta 8 partes.
+{pior}{partes}
 "Todos os pedidos de um cliente" passa por todas as placas.
 
 REVER SE
@@ -96,7 +96,7 @@ MIGRATION (the 60 stalls' records come from the market's book)
 4. Keep a way back: the book only retires after a month with no differences.
 
 WHAT GOT WORSE
-{pior}The largest stall's total gathers 8 parts.
+{pior}{partes}
 "All of a customer's orders" goes through every slab.
 
 REVIEW IF
@@ -106,6 +106,7 @@ New reports become routine, or if the embedded review list goes past 3."""),
   "decisao": {"passo": "defesa", "textos": [L("Um banco só, relacional (opção 1). Atende à folha inteira, e a equipe já o conhece. A tela da peça sai de uma linha com as 3 avaliações em `jsonb`.", "A single database, relational (option 1). It meets the whole sheet, and the team already knows it. The piece screen comes from one row with the 3 reviews in `jsonb`."), L("Um banco só, com documentos (opção 2). A opção 1 também atende à folha; a 2 foi escolhida porque a tela da peça sai de uma leitura.", "A single database, with documents (option 2). Option 1 also meets the sheet; 2 was chosen because the piece screen comes from one read."), L("Um banco só, com documentos (opção 2). Falta escrever o motivo: “relacional não escala” não é verdade e não fala da praça.", "A single database, with documents (option 2). The reason is still to be written: “relational doesn't scale” isn't true and isn't about the plaza.")]},
   "pior": {"passo": "defesa", "textos": [L("Os campos que mudam de peça para peça ficam em `jsonb`, sem conferência automática de cada um.\n", "Fields that vary from piece to piece sit in `jsonb`, with no automatic check on each.\n"), L("O nome do artesão se repete nas peças: mudá-lo exige atualizar todas.\n", "The maker's name is repeated in the pieces: changing it means updating them all.\n"), L("O nome do artesão se repete nas peças: mudá-lo exige atualizar todas.\n", "The maker's name is repeated in the pieces: changing it means updating them all.\n")]},
   "ponte": {"passo": "ponte", "textos": [L("PENDENTE: sem maioria, a venda de peça única foi aceita no ensaio, e duas pessoas pagaram pela mesma.", "PENDING: without a majority, a one-off sale was accepted in the trial, and two people paid for the same piece."), L("Sem maioria, a venda de peça única é recusada, e a vitrine continua aberta.", "Without a majority, selling a one-off piece is refused, and the shop window stays open."), L("PENDENTE: sem maioria, a margem inteira se desliga. A vitrine poderia seguir aberta.", "PENDING: without a majority, the whole bank shuts down. The shop window could stay open.")]},
+  "partes": {"passo": "festival", "ok": L("O total da banca maior junta 8 partes.", "The largest stall's total gathers 8 parts."), "nao": L("PENDENTE: em quantas partes dividir a banca maior, e o que isso custa na soma do total.", "PENDING: how many parts to split the largest stall into, and what that costs when adding up the total.")},
   "festival": {"passo": "festival", "ok": L("Festival: nenhum servidor passa de 4.500 por minuto com a chave banca e data, dividindo a banca maior em 8 partes.", "Festival: no server exceeds 4,500 a minute with the stall and date key, splitting the largest stall into 8 parts."), "nao": L("Festival: PENDENTE. A chave do ensaio não cumpriu o limite de 4.500 por servidor com no máximo 8 partes.", "Festival: PENDING. The trial key didn't meet the limit of 4,500 per server with 8 parts at most.")},
  },
  "decisoes": [

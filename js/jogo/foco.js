@@ -23,7 +23,8 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, projeto } = {}) {
     h('div', { class: 'sair-botoes' }, sair, ficar));
   let destino = fechar;
   ficar.addEventListener('click', () => dialogo.close());
-  sair.addEventListener('click', () => { dialogo.close(); if (/^#/.test(destino)) location.hash = destino; else location.href = destino; });
+  sair.addEventListener('click', () => { dialogo.close(); document.body.classList.remove('pede-confirmacao'); if (/^#/.test(destino)) location.hash = destino; else location.href = destino; });
+  aberto = { hash: location.hash, perguntar: d => { destino = d; sair.textContent = L('Sair', 'Leave'); if (!dialogo.open) dialogo.showModal(); ficar.focus(); } };
   const confirmar = (rotulo) => ev => {
     if (!document.body.classList.contains('em-foco') || !document.body.classList.contains('pede-confirmacao')) return;
     ev.preventDefault();
@@ -76,4 +77,10 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, projeto } = {}) {
     },
   };
 }
-export function fecharFoco() { document.body.classList.remove('em-foco', 'pede-confirmacao'); }
+// o botão voltar do navegador, no meio de uma missão, também pergunta antes de sair
+let aberto = null;
+export function segurarSaida() {
+  if (!aberto || !document.body.classList.contains('pede-confirmacao') || location.hash === aberto.hash) return false;
+  const destino = location.hash || '#/'; history.pushState(null, '', aberto.hash); aberto.perguntar(destino); return true;
+}
+export function fecharFoco() { aberto = null; document.body.classList.remove('em-foco', 'pede-confirmacao'); }

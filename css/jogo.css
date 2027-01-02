@@ -6,7 +6,7 @@
 .feira { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: max(1712px, 100vw); max-width: none; height: auto; }
 .entrada-tx { position: relative; z-index: 2; width: min(520px, 100%); border: 16px solid #0000; border-image: url(../img/btn-linha.webp) 32 fill / 18px; padding: .2rem .8rem .3rem; } @media (min-width: 1400px) { .entrada-tx { margin-left: calc(50vw - 660px); } }
 .entrada h1 img { width: min(430px, 100%); display: block; } .entrada .slogan { font-size: 1.55rem; margin: .5rem 0 .3rem; } .entrada .lead { font-size: 1.06rem; margin: .3rem 0; } .entrada .acoes { margin: .7rem 0 .3rem; } .proxima { margin: .5rem 0; }
-.entrada-bichos { position: static; } .na-praca { position: absolute !important; z-index: 1; width: 414px; left: calc(50% - 48px); bottom: 96px; }
+.entrada-bichos { position: static; } .na-praca { position: absolute !important; z-index: 1; width: 372px; left: calc(50% - 24px); bottom: 96px; }
 .pangolin-vivo { position: relative; aspect-ratio: 720 / 440; transform-origin: 50% 100%; animation: respira 4.5s ease-in-out infinite; cursor: pointer; } .pangolin-vivo img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .18s; }
 .pangolin-vivo .gv-normal { opacity: 1; } .pangolin-vivo .gv-pisca { animation: pisca 5.2s infinite; } .pangolin-vivo.feliz .gv-feliz, .pangolin-vivo.preocupa .gv-preocupa { opacity: 1; } .pangolin-vivo.feliz .gv-normal, .pangolin-vivo.preocupa .gv-normal { opacity: 0; } .pangolin-vivo.feliz .gv-pisca, .pangolin-vivo.preocupa .gv-pisca { animation: none; } .pangolin-vivo.feliz { animation: pulinho .7s ease-out 1, respira 4.5s ease-in-out .7s infinite; }
 @keyframes respira { 50% { transform: scale(1.005, 1.012); } } @keyframes pisca { 0%, 95.5%, 99%, 100% { opacity: 0; } 96%, 98.6% { opacity: 1; } } @keyframes pulinho { 30% { transform: translateY(-14px); } 60% { transform: none; } 78% { transform: translateY(-4px); } }
@@ -262,3 +262,28 @@ select { appearance: none; -webkit-appearance: none; min-height: 40px; max-width
 @media (min-width: 861px) { .peca { min-height: 62px; padding: .7rem 1.1rem; font-size: 1.08rem; } .pecas { gap: .8rem; } }
 .rubrica li { grid-template-rows: 1fr auto; }
 @media (max-width: 430px) { .ord-item { grid-template-columns: 30px minmax(0, 1fr); } .ord-acoes { grid-column: 1 / -1; justify-content: flex-end; } }
+
+/* ---------- acabamento, segunda volta ---------- */
+/* o bicho que marca o mundo da vez: cobre o pangolim que já está na cena, ou fica no cartão, ao lado das pedras, sem tapar ninguém */
+.trecho-mapa:is([data-mundo="2"], [data-mundo="4"], [data-mundo="5"], [data-mundo="6"], [data-mundo="7"], [data-mundo="9"], [data-mundo="11"]) { & .marco-anda { top: auto; bottom: -3%; right: -3%; width: 37%; } &:has(> .marco-anda) .tr-nome { padding-bottom: 2.1rem; } &:has(> .marco-anda) .tr-tema { max-width: 62%; } }
+.trecho-mapa[data-mundo="12"] .marco-anda { top: 17%; right: 0; width: 38%; } .trecho-mapa[data-mundo="10"] .marco-anda { right: -2%; top: 35%; }
+@media (max-width: 720px) {
+  .trecho-mapa .marco-anda, .trecho-mapa[data-mundo] .marco-anda { left: auto; right: 2%; top: auto; bottom: 3%; width: 27%; }
+  .trecho-mapa:is([data-mundo="1"], [data-mundo="3"], [data-mundo="8"], [data-mundo="10"], [data-mundo="12"]) { & .marco-anda:not(.andando) { display: none; } & .cena { object-position: 100% 50%; } }
+  .trecho-mapa:has(> .marco-anda) .tr-nome { padding-bottom: .7rem; } .trecho-mapa:has(> .marco-anda) .tr-tema { max-width: none; } .trecho-mapa:has(> .marco-anda) .tr-riscos { min-height: 46px; align-items: end; }
+  .papel, .caderno, .certificado { padding: .75rem .62rem; }
+  .papel .parecer, .caderno .parecer { padding-left: 1.75rem; }
+  .guia-ret img { transition: none; } [data-humor=festa] .gr-feliz { opacity: 1; }
+  select { font-size: .95rem; padding-left: .5rem; padding-right: 1.9rem; }
+  .par-tit, .rubrica li { align-items: baseline; }
+}
+.gf-x { display: none; } .gf-no.errada .gf-x { display: block; } .gf-x circle { fill: #fff; stroke: var(--rosa); stroke-width: 2; } .gf-no .gf-x path { fill: none; stroke: var(--rosa); stroke-width: 2.6; stroke-dasharray: none; }
+.bc-tab td.num { white-space: nowrap; } .bc-tab td:not(.num) { white-space: normal; }
+.meta { margin-top: 1rem; }
+.tab-r caption { margin: 0; }
+@media (min-width: 861px) { .montar .peca { min-height: 84px; padding: 1rem 1.3rem; font-size: 1.2rem; } .montar .peca small { font-size: 1rem; } .montar .pecas { gap: 1rem; } .montar .q-bandeja { min-height: 420px; } .montar .q-bandeja .saida { font-size: 1.08rem; } .ms-lado .quadro:first-child, .ms-lado .medidor:first-child { margin-top: 0; } }
+.vs .ct-v { paint-order: stroke; stroke: #fbf8f0; stroke-width: 4px; }
+@media (max-width: 720px) { .sumario .tag { margin-left: 0; } }
+@media (max-width: 720px) { .trecho-mapa[data-mundo="6"] .cena { object-position: 100% 50%; } }
+.quadro .tab-rolagem { margin: .15rem 0; }
+.bc-cod code > span { white-space: nowrap; }

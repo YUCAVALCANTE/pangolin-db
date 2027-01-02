@@ -47,7 +47,7 @@ export function rico(o, tag = 'p', attrs = {}) {
     if (/^\*\*[^*]+\*\*$/.test(p)) el.append(h('strong', {}, p.slice(2, -2)));
     else if (/^\*[^*\s][^*]*\*$/.test(p)) el.append(h('em', {}, p.slice(1, -1)));
     else if (/^``.+``$/.test(p)) el.append(h('code', {}, p.slice(2, -2).trim()));
-    else if (/^`[^`]+`$/.test(p)) { colar = h('span', { class: 'sem-quebra' }, h('code', {}, p.slice(1, -1))); el.append(colar); }
+    else if (/^`[^`]+`$/.test(p)) { colar = h('span', { class: `sem-quebra${p.length < 31 ? ' inteiro' : ''}` }, h('code', {}, p.slice(1, -1).replace(/: (?=\S)|\{ | (?=\})/g, x => x.replace(' ', '\u00a0')))); el.append(colar); }
     else if (p) el.append(p);
   });
   return el;

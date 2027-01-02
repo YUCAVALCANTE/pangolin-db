@@ -18,7 +18,7 @@ const BANCADA = () => L('na mesa', 'hands-on');
 
 // o registro de decisão sai com o que a pessoa escolheu em cada passo
 function registro(P, escolhas) {
-  return tx(P.entrega).replace(/\{(\w+)\}/g, (_, k) => { const r = P.registro[k], e = escolhas[r.passo]; return tx(r.textos ? r.textos[e] ?? r.textos[0] : e?.ok ? r.ok : r.nao); });
+  return tx(P.entrega).replace(/\{(\w+)\}/g, (_, k) => { const r = P.registro[k], e = escolhas[r.passo]; return tx(r.textos ? r.textos[e] ?? r.textos[0] : e?.ok ? r.ok : r.nao); }).replace(/`/g, '');
 }
 
 export function telaProjeto(C, raiz) {
