@@ -1,0 +1,48 @@
+name: Testes
+
+# Roda em todo pull request e na main: arquivos gerados em dia, respostas, sintaxe, e o jogo inteiro no Chromium
+# (37 missões com os quatro bancos rodando, projeto, conta com Supabase simulado e acessibilidade no computador, no iPhone e em 320 px).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  conteudo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Arquivos gerados em dia, respostas bem distribuídas, código e exercícios que se resolvem
+        run: |
+          # toda consulta do conteúdo roda no motor do jogo ao gerar; a comparação com os bancos de verdade é ferramentas/conferir_bancos.py
+          python3 ferramentas/gerar_conteudo.py --conferir
+          python3 ferramentas/gerar_paginas.py --conferir
+          python3 ferramentas/conferir_respostas.py
+          node testes/niveis.mjs
+      - name: Sintaxe do JavaScript
+        run: for f in js/*.js js/jogo/*.js js/motor/*.js testes/*.mjs; do node --experimental-default-type=module --check "$f"; done
+      - name: Manifest, ruleset e conteúdo são JSON válido
+        run: for f in manifest.webmanifest docs/github/ruleset-pangolin-db.json conteudo/jogo.json conteudo/site.json; do python3 -m json.tool "$f" > /dev/null; done
+      - name: Textos nos dois idiomas
+        run: node --experimental-default-type=module testes/textos.mjs
+      - name: Tabela, código e certificado iguais aos do esquema.sql
+        run: node --experimental-default-type=module testes/esquema.mjs
+      - name: Contador comum da Code Fauna (cópia vazia para os testes locais)
+        # As páginas carregam /code-fauna/js/medicao.js, servido pelo hub em produção.
+        # Aqui o servidor local serve só este repositório, então criamos um arquivo vazio no mesmo caminho.
+        run: mkdir -p code-fauna/js && printf '// vazio nos testes\n' > code-fauna/js/medicao.js
+      - name: Jogo no navegador
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.66.0 axe-core@4
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          partes=(); for n in 1 2 3; do node testes/jogo.mjs http://localhost:8765/ $n & partes+=($!); done; for p in "${partes[@]}"; do wait "$p"; done
+          partes=(); for t in conta nuvem porta espera acessibilidade; do node testes/$t.mjs http://localhost:8765/ & partes+=($!); done; for p in "${partes[@]}"; do wait "$p"; done
+          node testes/aparelhos.mjs http://localhost:8765/  # sozinho: as medidas de toque são sensíveis a máquina ocupada

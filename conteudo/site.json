@@ -18,8 +18,8 @@
   "linhas": []
  },
  "situacao": {
-  "pt": "Próxima leva da Code Fauna, ainda sem número",
-  "en": "Next batch of Code Fauna, no number yet"
+  "pt": "Jogo 50 da Code Fauna",
+  "en": "Code Fauna game 50"
  },
  "esquema": "light",
  "cores": {
@@ -36,8 +36,8 @@
    "en": "Free NoSQL course as a game · Pangolin.db"
   },
   "desc": {
-   "pt": "Ementa de um jogo grátis para aprender NoSQL: 12 mundos de documentos, índices, chave-valor, colunas largas, grafos, vetores, réplicas e partições. Em desenho, em português e inglês.",
-   "en": "Syllabus of a free game to learn NoSQL: 12 worlds on documents, indexes, key-value, wide columns, graphs, vectors, replicas and partitions. In design, in Portuguese and English."
+   "pt": "Ementa de um jogo grátis para aprender NoSQL: 12 mundos de documentos, índices, chave-valor, colunas largas, grafos, vetores, réplicas e partições. Jogo completo, em português e inglês.",
+   "en": "Syllabus of a free game to learn NoSQL: 12 worlds on documents, indexes, key-value, wide columns, graphs, vectors, replicas and partitions. Complete game, in Portuguese and English."
   },
   "ensina": [
    "NoSQL",
@@ -224,7 +224,7 @@
     "en": "Store the scales’ readings and read the last 24 hours."
    },
    "sabe": {
-    "pt": "Responder lendo uma só partição, de tamanho limitado.",
+    "pt": "Responder lendo poucas partições, de tamanho limitado.",
     "en": "Answer by reading a single partition of limited size."
    }
   },

@@ -2,525 +2,60 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Gerado por scripts/gerar.py a partir de conteudo/. Não edite à mão. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Curso de NoSQL grátis em forma de jogo · Pangolin.db</title>
-<meta name="description" content="Ementa de um jogo grátis para aprender NoSQL: 12 mundos de documentos, índices, chave-valor, colunas largas, grafos, vetores, réplicas e partições. Em desenho, em português e inglês.">
-<meta name="theme-color" content="#efece4">
-<meta name="color-scheme" content="light">
+<meta name="description" content="Aprenda NoSQL jogando: documentos, índices, chave-valor, colunas largas, grafos, vetores, réplicas e partições. Grátis, em português e inglês.">
+<meta name="theme-color" content="#f7f3ea">
 <link rel="canonical" href="https://yucavalcante.com/pangolin-db/">
 <link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/pangolin-db/">
+<link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Code Fauna">
 <meta property="og:title" content="Curso de NoSQL grátis em forma de jogo · Pangolin.db">
-<meta property="og:description" content="Ementa de um jogo grátis para aprender NoSQL: 12 mundos de documentos, índices, chave-valor, colunas largas, grafos, vetores, réplicas e partições. Em desenho, em português e inglês.">
+<meta property="og:description" content="Aprenda NoSQL jogando: documentos, índices, chave-valor, colunas largas, grafos, vetores, réplicas e partições. Grátis, em português e inglês.">
 <meta property="og:url" content="https://yucavalcante.com/pangolin-db/">
-<meta property="og:image" content="https://yucavalcante.com/pangolin-db/img/capa.png">
+<meta property="og:image" content="https://yucavalcante.com/pangolin-db/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mulish:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css?v=1">
-<link rel="stylesheet" href="css/tema.css?v=1">
-<script type="application/ld+json">
-{
- "@context": "https://schema.org",
- "@type": "Course",
- "name": "Curso de NoSQL grátis em forma de jogo · Pangolin.db",
- "description": "Ementa de um jogo grátis para aprender NoSQL: 12 mundos de documentos, índices, chave-valor, colunas largas, grafos, vetores, réplicas e partições. Em desenho, em português e inglês.",
- "url": "https://yucavalcante.com/pangolin-db/",
- "inLanguage": [
-  "pt-BR",
-  "en"
- ],
- "isAccessibleForFree": true,
- "educationalLevel": "Intermediário",
- "teaches": [
-  "NoSQL",
-  "modelagem de documentos",
-  "índices",
-  "chave-valor",
-  "colunas largas",
-  "grafos",
-  "busca vetorial",
-  "replicação",
-  "particionamento"
- ],
- "image": "https://yucavalcante.com/pangolin-db/img/capa.png",
- "provider": {
-  "@type": "Organization",
-  "name": "Code Fauna",
-  "url": "https://yucavalcante.com/code-fauna/"
- },
- "author": {
-  "@type": "Person",
-  "name": "Yury Cavalcante",
-  "url": "https://yucavalcante.com/"
- },
- "offers": {
-  "@type": "Offer",
-  "price": 0,
-  "priceCurrency": "BRL",
-  "category": "Free"
- },
- "syllabusSections": [
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 1: Pedrinha",
-   "description": "Dado, registro, tabela e documento; JSON; por que existem bancos diferentes"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 2: Bandeja",
-   "description": "Documentos e coleções: criar, buscar, filtrar, alterar, remover e validar"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 3: Encaixe",
-   "description": "Embutir ou referenciar, duplicação, crescimento e atualização em vários lugares"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 4: Índice",
-   "description": "Índice simples e composto, ordem dos campos, custo de escrita e plano de execução"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 5: Bolso",
-   "description": "Chave-valor: expiração, cache, contador, fila, sessão, operação atômica e durabilidade"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 6: Prateleiras",
-   "description": "Colunas largas: chave de partição, chave de ordenação, série temporal e tabela por consulta"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 7: Caminhos",
-   "description": "Grafos: nós, relações, propriedades, caminhos e comparação com junções"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 8: Parecença",
-   "description": "Busca por texto e por vetores, semelhança, índice aproximado, filtro e avaliação"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 9: Eco",
-   "description": "Réplicas, líder, atraso, quórum, leitura das próprias escritas e conflito"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 10: Placas",
-   "description": "Particionamento, distribuição de chaves, partição quente e rebalanceamento"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 11: Rachadura",
-   "description": "Cópia de segurança, restauração, migração, permissões, injeção em consultas e privacidade"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 12: Praça",
-   "description": "Projeto final: a camada de dados de um sistema, com escolha justificada"
-  }
- ]
-}
-</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Course", "name": "Pangolin.db · Curso de bancos de dados NoSQL", "url": "https://yucavalcante.com/pangolin-db/", "image": "https://yucavalcante.com/pangolin-db/img/og.jpg", "description": "Bancos de dados NoSQL na prática: documentos, índices, agregação, chave-valor, colunas largas, grafos, busca por texto e por vetores, réplicas, partições, cópia de segurança, acesso e LGPD, com as consultas rodando no navegador.", "inLanguage": ["pt-BR", "en"], "isAccessibleForFree": true, "educationalLevel": "Intermediário", "coursePrerequisites": "Ajuda saber um pouco de SQL: tabela, linha e consulta.", "teaches": ["NoSQL", "MongoDB", "Redis", "Apache Cassandra", "Neo4j", "modelagem de documentos", "índices", "agregação", "chave-valor", "colunas largas", "grafos", "busca vetorial", "replicação", "quórum", "particionamento", "cópia de segurança", "LGPD"], "provider": {"@type": "Organization", "name": "Code Fauna", "url": "https://yucavalcante.com/code-fauna/"}, "author": {"@type": "Person", "name": "Yury Cavalcante", "url": "https://yucavalcante.com/"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Online", "courseWorkload": "PT16H"}, "offers": {"@type": "Offer", "price": 0, "priceCurrency": "BRL", "category": "Free"}, "syllabusSections": [{"@type": "Syllabus", "name": "Mundo 1 · Pedrinha", "description": "Documento, tabela e JSON"}, {"@type": "Syllabus", "name": "Mundo 2 · Bandeja", "description": "Criar, buscar, alterar e validar documentos"}, {"@type": "Syllabus", "name": "Mundo 3 · Encaixe", "description": "Embutir ou referenciar"}, {"@type": "Syllabus", "name": "Mundo 4 · Índice", "description": "Índices e plano de execução"}, {"@type": "Syllabus", "name": "Mundo 5 · Bolso", "description": "Chave-valor: prazo, contador, fila e sessão"}, {"@type": "Syllabus", "name": "Mundo 6 · Prateleiras", "description": "Colunas largas e séries no tempo"}, {"@type": "Syllabus", "name": "Mundo 7 · Caminhos", "description": "Grafos: relações e caminhos"}, {"@type": "Syllabus", "name": "Mundo 8 · Parecença", "description": "Busca por texto e por vetores"}, {"@type": "Syllabus", "name": "Mundo 9 · Eco", "description": "Réplicas, atraso e quórum"}, {"@type": "Syllabus", "name": "Mundo 10 · Placas", "description": "Partições e distribuição de carga"}, {"@type": "Syllabus", "name": "Mundo 11 · Rachadura", "description": "Cópia, migração, acesso e privacidade"}, {"@type": "Syllabus", "name": "Mundo 12 · Praça", "description": "Escolher e defender a camada de dados"}]}</script>
+<link rel="preload" href="fontes/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css?v=1">
+<link rel="stylesheet" href="css/jogo.css?v=1">
+<link rel="preload" href="img/logo.webp" as="image"><link rel="preload" href="img/pangolin.webp" as="image"><link rel="modulepreload" href="js/jogo/app.js">
+<script src="/code-fauna/js/medicao.js" defer></script>
 </head>
-<body data-titulo-pt="Curso de NoSQL grátis em forma de jogo · Pangolin.db" data-titulo-en="Free NoSQL course as a game · Pangolin.db" class="lado-esquerda">
-<a class="skip" href="#principal"><span data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</span></a>
-
-<header class="topo">
-  <div class="topo-in">
-    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna" data-aria-pt="Voltar para a Code Fauna" data-aria-en="Back to Code Fauna"><span aria-hidden="true">&lt;</span><span class="voltar-tx" aria-hidden="true"> Code Fauna</span></a>
-    <a class="marca" href="#inicio"><img src="img/favicon.svg" alt="" width="32" height="32"><span>Pangolin<b>.db</b></span></a>
-    <nav aria-label="Seções" data-aria-pt="Seções" data-aria-en="Sections"><a href="#jornada"><span data-pt="Jornada" data-en="Journey">Jornada</span></a><a href="#missao"><span data-pt="Missão" data-en="Mission">Missão</span></a><a href="#personagens"><span data-pt="Personagens" data-en="Characters">Personagens</span></a><a href="#projeto"><span data-pt="Projeto" data-en="Project">Projeto</span></a></nav>
-    <div class="ajustes">
-      <button type="button" class="ajuste" data-ajuste="movimento" aria-pressed="false" aria-label="Pausar animações" data-aria-pt="Pausar animações" data-aria-en="Pause animations"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
-      <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-set-lang="pt" aria-pressed="true">PT</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div>
-    </div>
+<body>
+<a class="pular" href="#app">Pular para o conteúdo / Skip to content</a>
+<header id="topo" class="topo"></header>
+<main id="app" tabindex="-1">
+  <div class="carregando">
+    <h1>Pangolin.db: curso gratuito de bancos de dados NoSQL</h1>
+    <p>O Mercado das Pedras cresceu demais para um só livro de registros. Com o Pangolin, um pangolim que monta mosaicos, você guarda dados em documentos, chaves, colunas e grafos, e aprende a escolher o banco certo para cada pergunta. São 12 mundos, 37 missões, um projeto final e certificado gratuito, em português e inglês, sem instalar nada.</p>
+    <p>Separando as pedras…</p>
+    <ol>
+      <li><a href="aulas/01/">Pedrinha: Documento, tabela e JSON</a> O cartão do tapete; Ler sem tropeçar; O preço da liberdade</li>
+      <li><a href="aulas/02/">Bandeja: Criar, buscar, alterar e validar documentos</a> Perguntar com um documento; Mexer sem quebrar; Número ou texto?</li>
+      <li><a href="aulas/03/">Encaixe: Embutir ou referenciar</a> O que anda junto; A mesma pedra em dois desenhos; A lista que não para</li>
+      <li><a href="aulas/04/">Índice: Índices e plano de execução</a> Seiscentas pedras viradas; A ordem dos campos; A conta que já chega pronta; Índice também custa</li>
+      <li><a href="aulas/05/">Bolso: Chave-valor: prazo, contador, fila e sessão</a> Trinta minutos no bolso; Preço velho na vitrine; Duas mãos no mesmo bolso</li>
+      <li><a href="aulas/06/">Prateleiras: Colunas largas e séries no tempo</a> Uma prateleira por balança; A prateleira que não cabe na parede; Uma tabela por pergunta</li>
+      <li><a href="aulas/07/">Caminhos: Grafos: relações e caminhos</a> Seguir a linha com o dedo; A rota mais curta não é a mais rápida; Um grupo que gira o dinheiro</li>
+      <li><a href="aulas/08/">Parecença: Busca por texto e por vetores</a> A palavra exata; Parecido em números; Parecido não é verdadeiro</li>
+      <li><a href="aulas/09/">Eco: Réplicas, atraso e quórum</a> O preço que Téo viu; Quantas mesas precisam concordar; A ponte caiu</li>
+      <li><a href="aulas/10/">Placas: Partições e distribuição de carga</a> A praça que travou no festival; Mais uma placa, sem refazer a praça; A banca que vale por quinze</li>
+      <li><a href="aulas/11/">Rachadura: Cópia, migração, acesso e privacidade</a> A cópia que ninguém abriu; Trocar o piso com a feira aberta; Quem tem a chave do depósito</li>
+      <li><a href="aulas/12/">Praça: Escolher e defender a camada de dados</a> Antes da primeira pedra; Medir, decidir e escrever; A pergunta que chegou depois</li>
+    </ol>
+    <p><a href="ementa/">Ver a ementa completa</a></p>
   </div>
-</header>
-
-<main id="principal">
-  <section class="cena" id="inicio" aria-labelledby="titulo">
-    <div class="cena-arte com-recorte" style="--cel-ar:698/780;--cel-l:206.30%;--cel-x:-106.30%;--cel-y:-7.69%"><svg viewBox="0 0 1440 860" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="cena-t" ><title id="cena-t">Mosaico de pedrinhas: o pangolim Pangolin, de pé sob os toldos do mercado, segura uma pedra vermelha; no chão, uma flor de mosaico espera a peça que falta</title><image href="img/arte/cena.webp" width="1440" height="860" preserveAspectRatio="none"/></svg></div>
-    <div class="wrap cena-in">
-      <div class="hero-txt">
-        <p class="kicker"><a href="/code-fauna/">Code Fauna</a> / <span data-pt="Bancos de dados NoSQL" data-en="NoSQL databases">Bancos de dados NoSQL</span></p>
-        <h1 id="titulo" style="--letras:11">Pangolin<span>.db</span></h1>
-        <p class="slogan" data-pt="Modele. Espalhe. Confie." data-en="Shape it. Spread it. Trust it.">Modele. Espalhe. Confie.</p>
-        <p class="lead" data-pt="O Mercado das Pedras cresceu demais para um só livro de registros. Com o pangolim Pangolin, você monta mosaicos de dados e descobre a que perguntas cada desenho responde bem." data-en="The Stone Market has outgrown its single record book. With Pangolin the pangolin, you build mosaics of data and find out which questions each design answers well.">O Mercado das Pedras cresceu demais para um só livro de registros. Com o pangolim Pangolin, você monta mosaicos de dados e descobre a que perguntas cada desenho responde bem.</p>
-        <div class="hero-acoes">
-          <a class="btn primario" href="#jornada"><span data-pt="Ver a ementa" data-en="See the syllabus">Ver a ementa</span></a>
-          <a class="btn contorno" href="/mole-sql/"><span data-pt="Enquanto isso, jogue o Mole.sql" data-en="Meanwhile, play Mole.sql">Enquanto isso, jogue o Mole.sql</span></a>
-          <span class="status"><i aria-hidden="true"></i><span data-pt="Em desenho · jogo ainda não disponível" data-en="In design · game not available yet">Em desenho · jogo ainda não disponível</span></span>
-        </div>
-        <ul class="stats"><li><b>12</b><span data-pt="mundos" data-en="worlds">mundos</span></li><li><b>4</b><span data-pt="atos" data-en="acts">atos</span></li><li><b>PT/EN</b><span data-pt="bilíngue" data-en="bilingual">bilíngue</span></li><li><b>0</b><span data-pt="custo" data-en="cost">custo</span></li></ul>
-      </div>
-      
-    </div>
-  </section>
-
-  <section id="sobre" class="faixa f1">
-    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V58 L4 58 L30 56 L34 62 L38 55 L64 56 L68 62 L72 57 L98 56 L102 62 L106 54 L132 56 L136 62 L140 56 L166 56 L170 62 L174 58 L200 56 L204 62 L208 55 L234 56 L238 62 L242 57 L268 56 L272 62 L276 54 L302 56 L306 62 L310 56 L336 56 L340 62 L344 58 L370 56 L374 62 L378 55 L404 56 L408 62 L412 57 L438 56 L442 62 L446 54 L472 56 L476 62 L480 56 L506 56 L510 62 L514 58 L540 56 L544 62 L548 55 L574 56 L578 62 L582 57 L608 56 L612 62 L616 54 L642 56 L646 62 L650 56 L676 56 L680 62 L684 58 L710 56 L714 62 L718 55 L744 56 L748 62 L752 57 L778 56 L782 62 L786 54 L812 56 L816 62 L820 56 L846 56 L850 62 L854 58 L880 56 L884 62 L888 55 L914 56 L918 62 L922 57 L948 56 L952 62 L956 54 L982 56 L986 62 L990 56 L1016 56 L1020 62 L1024 58 L1050 56 L1054 62 L1058 55 L1084 56 L1088 62 L1092 57 L1118 56 L1122 62 L1126 54 L1152 56 L1156 62 L1160 56 L1186 56 L1190 62 L1194 58 L1220 56 L1224 62 L1228 55 L1254 56 L1258 62 L1262 57 L1288 56 L1292 62 L1296 54 L1322 56 L1326 62 L1330 56 L1356 56 L1360 62 L1364 58 L1390 56 L1394 62 L1398 55 L1424 56 L1428 62 L1432 57 L1458 56 L1462 62 L1440 58 V80Z"/></svg>
-    <div class="wrap sobre">
-      <div class="revela"><p class="rotulo" data-pt="Sobre o curso" data-en="About the course">Sobre o curso</p><p class="sobre-txt" data-pt="Pangolin.db é um jogo para aprender bancos de dados NoSQL e escolher o certo para cada problema. Às vezes, a resposta certa é o banco relacional, e o jogo também ensina a dizer isso." data-en="Pangolin.db is a game to learn NoSQL databases and pick the right one for each problem. Sometimes the right answer is a relational database, and the game teaches you to say so.">Pangolin.db é um jogo para aprender bancos de dados NoSQL e escolher o certo para cada problema. Às vezes, a resposta certa é o banco relacional, e o jogo também ensina a dizer isso.</p></div>
-      <dl class="revela">
-        <div><dt data-pt="Para quem é" data-en="Who it is for">Para quem é</dt><dd data-pt="Quem já faz consultas simples em SQL e lê JSON: estudantes, pessoas de back-end e de dados. Um teste curto de entrada, sem cadeado, indica o Mole.sql a quem precisar." data-en="People who already write simple SQL queries and read JSON: students, back-end and data folks. A short entry test, with no lock, points to Mole.sql if you need it.">Quem já faz consultas simples em SQL e lê JSON: estudantes, pessoas de back-end e de dados. Um teste curto de entrada, sem cadeado, indica o Mole.sql a quem precisar.</dd></div>
-        <div><dt data-pt="Lugar na coleção" data-en="Place in the collection">Lugar na coleção</dt><dd data-pt="Trilha sugerida: Dados. Vem depois do Mole.sql e combina com Beaver.flow (engenharia de dados) e Ant.api (back-end)." data-en="Suggested track: Data. It comes after Mole.sql and pairs with Beaver.flow (data engineering) and Ant.api (back end).">Trilha sugerida: Dados. Vem depois do Mole.sql e combina com Beaver.flow (engenharia de dados) e Ant.api (back-end).</dd></div>
-        <div><dt data-pt="Situação" data-en="Status">Situação</dt><dd data-pt="Próxima leva da Code Fauna, ainda sem número" data-en="Next batch of Code Fauna, no number yet">Próxima leva da Code Fauna, ainda sem número</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <section id="jornada" class="faixa f0">
-    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V58 L4 58 L30 56 L34 62 L38 55 L64 56 L68 62 L72 57 L98 56 L102 62 L106 54 L132 56 L136 62 L140 56 L166 56 L170 62 L174 58 L200 56 L204 62 L208 55 L234 56 L238 62 L242 57 L268 56 L272 62 L276 54 L302 56 L306 62 L310 56 L336 56 L340 62 L344 58 L370 56 L374 62 L378 55 L404 56 L408 62 L412 57 L438 56 L442 62 L446 54 L472 56 L476 62 L480 56 L506 56 L510 62 L514 58 L540 56 L544 62 L548 55 L574 56 L578 62 L582 57 L608 56 L612 62 L616 54 L642 56 L646 62 L650 56 L676 56 L680 62 L684 58 L710 56 L714 62 L718 55 L744 56 L748 62 L752 57 L778 56 L782 62 L786 54 L812 56 L816 62 L820 56 L846 56 L850 62 L854 58 L880 56 L884 62 L888 55 L914 56 L918 62 L922 57 L948 56 L952 62 L956 54 L982 56 L986 62 L990 56 L1016 56 L1020 62 L1024 58 L1050 56 L1054 62 L1058 55 L1084 56 L1088 62 L1092 57 L1118 56 L1122 62 L1126 54 L1152 56 L1156 62 L1160 56 L1186 56 L1190 62 L1194 58 L1220 56 L1224 62 L1228 55 L1254 56 L1258 62 L1262 57 L1288 56 L1292 62 L1296 54 L1322 56 L1326 62 L1330 56 L1356 56 L1360 62 L1364 58 L1390 56 L1394 62 L1398 55 L1424 56 L1428 62 L1432 57 L1458 56 L1462 62 L1440 58 V80Z"/></svg>
-    <div class="wrap">
-      <h2><small><span data-pt="A jornada · ementa" data-en="The journey · syllabus">A jornada · ementa</span></small><span data-pt="O piso do mercado, em doze mosaicos" data-en="The market floor, in twelve mosaics">O piso do mercado, em doze mosaicos</span></h2>
-      <p class="intro" data-pt="No começo há uma banca e um caderno. No fim, várias cidades compram ao mesmo tempo. Escolhas antigas continuam no chão, porque refazer um mosaico tem custo." data-en="It starts with one stall and a notebook. It ends with several cities buying at once. Old choices stay on the floor, because redoing a mosaic has a cost.">No começo há uma banca e um caderno. No fim, várias cidades compram ao mesmo tempo. Escolhas antigas continuam no chão, porque refazer um mosaico tem custo.</p>
-      <p class="intro dica" data-pt="São 12 mundos em 4 atos. Toque num mosaico para ver a missão e o que você sai sabendo." data-en="12 worlds in 4 acts. Tap a mosaic to see its mission and what you’ll be able to do.">São 12 mundos em 4 atos. Toque num mosaico para ver a missão e o que você sai sabendo.</p>
-
-      <div class="mapa com-lugares placa-embaixo mapa-celular" data-mapa>
-        <div class="mapa-palco" style="--ar:1112/940;--ar-cel:390/1482">
-          <div class="mapa-arte" aria-hidden="true"><svg viewBox="0 0 1112 940" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" ><image href="img/arte/mapa.webp" width="1112" height="940" preserveAspectRatio="none"/></svg></div>
-          <div class="mapa-arte mapa-arte-cel" aria-hidden="true"><svg viewBox="0 0 390 1482" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" ><image href="img/arte/mapa-celular.webp" width="390" height="1482" preserveAspectRatio="none"/></svg></div>
-          <svg class="trilha" viewBox="0 0 1112 940" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><path class="t-base" d="M0 0"/><path class="t-luz" d="M0 0" pathLength="1"/></svg>
-          <ul class="atos-rot" aria-hidden="true"><li class="ato-rot" style="--x:10.07%;--y:5.74%;--cx:50.00%;--cy:2.70%"><b><span data-pt="Ato 1" data-en="Act 1">Ato 1</span></b><span class="ato-nome" data-pt="Peça" data-en="Piece">Peça</span></li><li class="ato-rot" style="--x:61.51%;--y:5.74%;--cx:50.00%;--cy:30.50%"><b><span data-pt="Ato 2" data-en="Act 2">Ato 2</span></b><span class="ato-nome" data-pt="Padrão" data-en="Layout">Padrão</span></li><li class="ato-rot" style="--x:10.07%;--y:56.38%;--cx:50.00%;--cy:58.30%"><b><span data-pt="Ato 3" data-en="Act 3">Ato 3</span></b><span class="ato-nome" data-pt="Desenho" data-en="Drawing">Desenho</span></li><li class="ato-rot" style="--x:61.51%;--y:56.38%;--cx:50.00%;--cy:74.90%"><b><span data-pt="Ato 4" data-en="Act 4">Ato 4</span></b><span class="ato-nome" data-pt="Praça" data-en="Plaza">Praça</span></li></ul>
-          <ol class="nos" aria-label="Mundos" data-aria-pt="Mundos" data-aria-en="Worlds">
-          <li class="no-li" data-ato="1" style="--x:12.59%;--y:20.85%;--i:0;--cx:27.18%;--cy:9.58%">
-            <p class="no-ato"><span data-pt="Ato 1 · Peça" data-en="Act 1 · Piece">Ato 1 · Peça</span></p>
-            <button type="button" class="no" data-mundo="1" aria-controls="placa" aria-pressed="true">
-              <span class="no-n" aria-hidden="true">01</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-01.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 1: " data-en="World 1: ">Mundo 1: </span></span><span data-pt="Pedrinha" data-en="Pebble">Pedrinha</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="1" style="--x:37.05%;--y:14.89%;--i:1;--cx:72.82%;--cy:9.58%">
-            
-            <button type="button" class="no" data-mundo="2" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">02</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-02.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 2: " data-en="World 2: ">Mundo 2: </span></span><span data-pt="Bandeja" data-en="Tray">Bandeja</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="1" style="--x:25.54%;--y:37.23%;--i:2;--cx:50.00%;--cy:20.78%">
-            
-            <button type="button" class="no" data-mundo="3" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">03</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-03.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 3: " data-en="World 3: ">Mundo 3: </span></span><span data-pt="Encaixe" data-en="Pattern">Encaixe</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="2" style="--x:62.59%;--y:20.85%;--i:3;--cx:27.18%;--cy:37.38%">
-            <p class="no-ato"><span data-pt="Ato 2 · Padrão" data-en="Act 2 · Layout">Ato 2 · Padrão</span></p>
-            <button type="button" class="no" data-mundo="4" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">04</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-04.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 4: " data-en="World 4: ">Mundo 4: </span></span><span data-pt="Índice" data-en="Index">Índice</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="2" style="--x:87.05%;--y:14.89%;--i:4;--cx:72.82%;--cy:37.38%">
-            
-            <button type="button" class="no" data-mundo="5" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">05</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-05.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 5: " data-en="World 5: ">Mundo 5: </span></span><span data-pt="Bolso" data-en="Pocket">Bolso</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="2" style="--x:75.54%;--y:37.23%;--i:5;--cx:50.00%;--cy:48.58%">
-            
-            <button type="button" class="no" data-mundo="6" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">06</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-06.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 6: " data-en="World 6: ">Mundo 6: </span></span><span data-pt="Prateleiras" data-en="Shelves">Prateleiras</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="3" style="--x:15.29%;--y:72.34%;--i:6;--cx:27.18%;--cy:65.18%">
-            <p class="no-ato"><span data-pt="Ato 3 · Desenho" data-en="Act 3 · Drawing">Ato 3 · Desenho</span></p>
-            <button type="button" class="no" data-mundo="7" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">07</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-07.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 7: " data-en="World 7: ">Mundo 7: </span></span><span data-pt="Caminhos" data-en="Paths">Caminhos</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="3" style="--x:35.61%;--y:82.55%;--i:7;--cx:72.82%;--cy:65.18%">
-            
-            <button type="button" class="no" data-mundo="8" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">08</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-08.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 8: " data-en="World 8: ">Mundo 8: </span></span><span data-pt="Parecença" data-en="Likeness">Parecença</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="4" style="--x:62.59%;--y:70.85%;--i:8;--cx:27.18%;--cy:81.78%">
-            <p class="no-ato"><span data-pt="Ato 4 · Praça" data-en="Act 4 · Plaza">Ato 4 · Praça</span></p>
-            <button type="button" class="no" data-mundo="9" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">09</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-09.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 9: " data-en="World 9: ">Mundo 9: </span></span><span data-pt="Eco" data-en="Echo">Eco</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="4" style="--x:87.05%;--y:64.89%;--i:9;--cx:72.82%;--cy:81.78%">
-            
-            <button type="button" class="no" data-mundo="10" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">10</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-10.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 10: " data-en="World 10: ">Mundo 10: </span></span><span data-pt="Placas" data-en="Slabs">Placas</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="4" style="--x:63.49%;--y:89.57%;--i:10;--cx:27.18%;--cy:92.98%">
-            
-            <button type="button" class="no" data-mundo="11" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">11</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-11.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 11: " data-en="World 11: ">Mundo 11: </span></span><span data-pt="Rachadura" data-en="Crack">Rachadura</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="4" style="--x:87.41%;--y:85.53%;--i:11;--cx:72.82%;--cy:92.98%">
-            
-            <button type="button" class="no" data-mundo="12" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">12</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-12.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 12: " data-en="World 12: ">Mundo 12: </span></span><span data-pt="Praça" data-en="Plaza">Praça</span></span>
-            </button>
-          </li>
-          </ol>
-        </div>
-        <div class="placa" id="placa" aria-live="polite">
-          <div class="placa-guia" aria-hidden="true"><div class="guia"><svg viewBox="0 0 720 440" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" ><image href="img/arte/guia.webp" width="720" height="440" preserveAspectRatio="none"/></svg></div><p class="balao"><span data-balao>01</span> / 12</p></div>
-          
-          <article class="m-det" id="mundo-01" data-mundo="1" aria-labelledby="mt-1">
-            <p class="m-ato"><span data-pt="Ato 1 · Peça" data-en="Act 1 · Piece">Ato 1 · Peça</span></p>
-            <h3 id="mt-1"><span class="m-num"><span data-pt="Mundo 01" data-en="World 01">Mundo 01</span></span> <span data-pt="Pedrinha" data-en="Pebble">Pedrinha</span></h3>
-            <p class="m-comp" data-pt="Dado, registro, tabela e documento; JSON; por que existem bancos diferentes" data-en="Data, record, table and document; JSON; why different databases exist">Dado, registro, tabela e documento; JSON; por que existem bancos diferentes</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Guardar três produtos que não têm os mesmos campos." data-en="Store three products that do not share the same fields.">Guardar três produtos que não têm os mesmos campos.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Explicar a vantagem e o custo do formato flexível." data-en="Explain the benefit and the cost of a flexible format.">Explicar a vantagem e o custo do formato flexível.</span></p>
-          </article>
-          <article class="m-det" id="mundo-02" data-mundo="2" aria-labelledby="mt-2">
-            <p class="m-ato"><span data-pt="Ato 1 · Peça" data-en="Act 1 · Piece">Ato 1 · Peça</span></p>
-            <h3 id="mt-2"><span class="m-num"><span data-pt="Mundo 02" data-en="World 02">Mundo 02</span></span> <span data-pt="Bandeja" data-en="Tray">Bandeja</span></h3>
-            <p class="m-comp" data-pt="Documentos e coleções: criar, buscar, filtrar, alterar, remover e validar" data-en="Documents and collections: create, find, filter, update, delete and validate">Documentos e coleções: criar, buscar, filtrar, alterar, remover e validar</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Corrigir um catálogo em que o preço ora é número, ora é texto." data-en="Fix a catalog where the price is sometimes a number and sometimes text.">Corrigir um catálogo em que o preço ora é número, ora é texto.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Criar uma regra de validação sem perder os dados bons." data-en="Create a validation rule without losing good data.">Criar uma regra de validação sem perder os dados bons.</span></p>
-          </article>
-          <article class="m-det" id="mundo-03" data-mundo="3" aria-labelledby="mt-3">
-            <p class="m-ato"><span data-pt="Ato 1 · Peça" data-en="Act 1 · Piece">Ato 1 · Peça</span></p>
-            <h3 id="mt-3"><span class="m-num"><span data-pt="Mundo 03" data-en="World 03">Mundo 03</span></span> <span data-pt="Encaixe" data-en="Pattern">Encaixe</span></h3>
-            <p class="m-comp" data-pt="Embutir ou referenciar, duplicação, crescimento e atualização em vários lugares" data-en="Embed or reference, duplication, growth and updates in many places">Embutir ou referenciar, duplicação, crescimento e atualização em vários lugares</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Desenhar pedidos, clientes e comentários." data-en="Design orders, customers and comments.">Desenhar pedidos, clientes e comentários.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Decidir o que fica junto a partir das perguntas, sem lista que cresce sem limite." data-en="Decide what stays together from the questions, with no list that grows forever.">Decidir o que fica junto a partir das perguntas, sem lista que cresce sem limite.</span></p>
-          </article>
-          <article class="m-det" id="mundo-04" data-mundo="4" aria-labelledby="mt-4">
-            <p class="m-ato"><span data-pt="Ato 2 · Padrão" data-en="Act 2 · Layout">Ato 2 · Padrão</span></p>
-            <h3 id="mt-4"><span class="m-num"><span data-pt="Mundo 04" data-en="World 04">Mundo 04</span></span> <span data-pt="Índice" data-en="Index">Índice</span></h3>
-            <p class="m-comp" data-pt="Índice simples e composto, ordem dos campos, custo de escrita e plano de execução" data-en="Single and compound indexes, field order, write cost and query plan">Índice simples e composto, ordem dos campos, custo de escrita e plano de execução</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Fazer a busca da Dona Suri, dona da banca mais movimentada, ler menos peças." data-en="Make the search of Dona Suri, who runs the busiest stall, read fewer pieces.">Fazer a busca da Dona Suri, dona da banca mais movimentada, ler menos peças.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Reduzir a leitura e remover um índice inútil." data-en="Cut the reading down and remove a useless index.">Reduzir a leitura e remover um índice inútil.</span></p>
-          </article>
-          <article class="m-det" id="mundo-05" data-mundo="5" aria-labelledby="mt-5">
-            <p class="m-ato"><span data-pt="Ato 2 · Padrão" data-en="Act 2 · Layout">Ato 2 · Padrão</span></p>
-            <h3 id="mt-5"><span class="m-num"><span data-pt="Mundo 05" data-en="World 05">Mundo 05</span></span> <span data-pt="Bolso" data-en="Pocket">Bolso</span></h3>
-            <p class="m-comp" data-pt="Chave-valor: expiração, cache, contador, fila, sessão, operação atômica e durabilidade" data-en="Key-value: expiration, cache, counters, queues, sessions, atomic operations and durability">Chave-valor: expiração, cache, contador, fila, sessão, operação atômica e durabilidade</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Segurar o carrinho por 30 minutos sem deixar preço velho na vitrine." data-en="Hold a cart for 30 minutes without leaving an old price on display.">Segurar o carrinho por 30 minutos sem deixar preço velho na vitrine.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Dizer o que pode ser perdido e dar prazo ao dado velho." data-en="State what may be lost and give stale data a deadline.">Dizer o que pode ser perdido e dar prazo ao dado velho.</span></p>
-          </article>
-          <article class="m-det" id="mundo-06" data-mundo="6" aria-labelledby="mt-6">
-            <p class="m-ato"><span data-pt="Ato 2 · Padrão" data-en="Act 2 · Layout">Ato 2 · Padrão</span></p>
-            <h3 id="mt-6"><span class="m-num"><span data-pt="Mundo 06" data-en="World 06">Mundo 06</span></span> <span data-pt="Prateleiras" data-en="Shelves">Prateleiras</span></h3>
-            <p class="m-comp" data-pt="Colunas largas: chave de partição, chave de ordenação, série temporal e tabela por consulta" data-en="Wide columns: partition key, sort key, time series and one table per query">Colunas largas: chave de partição, chave de ordenação, série temporal e tabela por consulta</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Guardar as leituras das balanças e ler as últimas 24 horas." data-en="Store the scales’ readings and read the last 24 hours.">Guardar as leituras das balanças e ler as últimas 24 horas.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Responder lendo uma só partição, de tamanho limitado." data-en="Answer by reading a single partition of limited size.">Responder lendo uma só partição, de tamanho limitado.</span></p>
-          </article>
-          <article class="m-det" id="mundo-07" data-mundo="7" aria-labelledby="mt-7">
-            <p class="m-ato"><span data-pt="Ato 3 · Desenho" data-en="Act 3 · Drawing">Ato 3 · Desenho</span></p>
-            <h3 id="mt-7"><span class="m-num"><span data-pt="Mundo 07" data-en="World 07">Mundo 07</span></span> <span data-pt="Caminhos" data-en="Paths">Caminhos</span></h3>
-            <p class="m-comp" data-pt="Grafos: nós, relações, propriedades, caminhos e comparação com junções" data-en="Graphs: nodes, relationships, properties, paths and comparison with joins">Grafos: nós, relações, propriedades, caminhos e comparação com junções</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Achar a rota dos fornecedores e um grupo suspeito." data-en="Find the suppliers’ route and a suspicious group.">Achar a rota dos fornecedores e um grupo suspeito.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Achar o caminho certo e reconhecer quando uma tabela bastava." data-en="Find the right path and recognize when a table was enough.">Achar o caminho certo e reconhecer quando uma tabela bastava.</span></p>
-          </article>
-          <article class="m-det" id="mundo-08" data-mundo="8" aria-labelledby="mt-8">
-            <p class="m-ato"><span data-pt="Ato 3 · Desenho" data-en="Act 3 · Drawing">Ato 3 · Desenho</span></p>
-            <h3 id="mt-8"><span class="m-num"><span data-pt="Mundo 08" data-en="World 08">Mundo 08</span></span> <span data-pt="Parecença" data-en="Likeness">Parecença</span></h3>
-            <p class="m-comp" data-pt="Busca por texto e por vetores, semelhança, índice aproximado, filtro e avaliação" data-en="Text and vector search, similarity, approximate indexes, filters and evaluation">Busca por texto e por vetores, semelhança, índice aproximado, filtro e avaliação</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Encontrar peças parecidas quando a pessoa não sabe o nome." data-en="Find similar pieces when the person does not know the name.">Encontrar peças parecidas quando a pessoa não sabe o nome.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Medir o acerto em exemplos e separar semelhança de verdade." data-en="Measure accuracy on examples and tell similarity from truth.">Medir o acerto em exemplos e separar semelhança de verdade.</span></p>
-          </article>
-          <article class="m-det" id="mundo-09" data-mundo="9" aria-labelledby="mt-9">
-            <p class="m-ato"><span data-pt="Ato 4 · Praça" data-en="Act 4 · Plaza">Ato 4 · Praça</span></p>
-            <h3 id="mt-9"><span class="m-num"><span data-pt="Mundo 09" data-en="World 09">Mundo 09</span></span> <span data-pt="Eco" data-en="Echo">Eco</span></h3>
-            <p class="m-comp" data-pt="Réplicas, líder, atraso, quórum, leitura das próprias escritas e conflito" data-en="Replicas, leader, lag, quorum, reading your own writes and conflicts">Réplicas, líder, atraso, quórum, leitura das próprias escritas e conflito</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Entender por que Téo viu um preço que já tinha mudado." data-en="Understand why Téo saw a price that had already changed.">Entender por que Téo viu um preço que já tinha mudado.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Explicar a sequência de mensagens e escolher a garantia adequada." data-en="Explain the sequence of messages and choose the right guarantee.">Explicar a sequência de mensagens e escolher a garantia adequada.</span></p>
-          </article>
-          <article class="m-det" id="mundo-10" data-mundo="10" aria-labelledby="mt-10">
-            <p class="m-ato"><span data-pt="Ato 4 · Praça" data-en="Act 4 · Plaza">Ato 4 · Praça</span></p>
-            <h3 id="mt-10"><span class="m-num"><span data-pt="Mundo 10" data-en="World 10">Mundo 10</span></span> <span data-pt="Placas" data-en="Slabs">Placas</span></h3>
-            <p class="m-comp" data-pt="Particionamento, distribuição de chaves, partição quente e rebalanceamento" data-en="Partitioning, key distribution, hot partitions and rebalancing">Particionamento, distribuição de chaves, partição quente e rebalanceamento</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Sobreviver ao dia do festival." data-en="Survive festival day.">Sobreviver ao dia do festival.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Distribuir a carga sem atrapalhar a consulta principal." data-en="Spread the load without hurting the main query.">Distribuir a carga sem atrapalhar a consulta principal.</span></p>
-          </article>
-          <article class="m-det" id="mundo-11" data-mundo="11" aria-labelledby="mt-11">
-            <p class="m-ato"><span data-pt="Ato 4 · Praça" data-en="Act 4 · Plaza">Ato 4 · Praça</span></p>
-            <h3 id="mt-11"><span class="m-num"><span data-pt="Mundo 11" data-en="World 11">Mundo 11</span></span> <span data-pt="Rachadura" data-en="Crack">Rachadura</span></h3>
-            <p class="m-comp" data-pt="Cópia de segurança, restauração, migração, permissões, injeção em consultas e privacidade" data-en="Backup, restore, migration, permissions, query injection and privacy">Cópia de segurança, restauração, migração, permissões, injeção em consultas e privacidade</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Recuperar o mercado depois de uma migração errada." data-en="Recover the market after a migration gone wrong.">Recuperar o mercado depois de uma migração errada.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Provar que a restauração funciona, em vez de supor." data-en="Prove that the restore works, instead of assuming it.">Provar que a restauração funciona, em vez de supor.</span></p>
-          </article>
-          <article class="m-det" id="mundo-12" data-mundo="12" aria-labelledby="mt-12">
-            <p class="m-ato"><span data-pt="Ato 4 · Praça" data-en="Act 4 · Plaza">Ato 4 · Praça</span></p>
-            <h3 id="mt-12"><span class="m-num"><span data-pt="Mundo 12" data-en="World 12">Mundo 12</span></span> <span data-pt="Praça" data-en="Plaza">Praça</span></h3>
-            <p class="m-comp" data-pt="Projeto final: a camada de dados de um sistema, com escolha justificada" data-en="Final project: a system’s data layer, with a justified choice">Projeto final: a camada de dados de um sistema, com escolha justificada</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Desenhar os dados de uma praça nova e atender uma mudança." data-en="Design the data for a new plaza and handle a change.">Desenhar os dados de uma praça nova e atender uma mudança.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Documentar decisões, medidas, falhas e a alternativa relacional." data-en="Document decisions, measurements, failures and the relational alternative.">Documentar decisões, medidas, falhas e a alternativa relacional.</span></p>
-          </article>
-          <div class="placa-nav">
-            <button type="button" class="btn" data-passo="-1"><span data-pt="← Anterior" data-en="← Previous">← Anterior</span></button>
-            <button type="button" class="btn primario" data-passo="1"><span data-pt="Próximo →" data-en="Next →">Próximo →</span></button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="missao" class="faixa f2">
-    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V58 L4 58 L30 56 L34 62 L38 55 L64 56 L68 62 L72 57 L98 56 L102 62 L106 54 L132 56 L136 62 L140 56 L166 56 L170 62 L174 58 L200 56 L204 62 L208 55 L234 56 L238 62 L242 57 L268 56 L272 62 L276 54 L302 56 L306 62 L310 56 L336 56 L340 62 L344 58 L370 56 L374 62 L378 55 L404 56 L408 62 L412 57 L438 56 L442 62 L446 54 L472 56 L476 62 L480 56 L506 56 L510 62 L514 58 L540 56 L544 62 L548 55 L574 56 L578 62 L582 57 L608 56 L612 62 L616 54 L642 56 L646 62 L650 56 L676 56 L680 62 L684 58 L710 56 L714 62 L718 55 L744 56 L748 62 L752 57 L778 56 L782 62 L786 54 L812 56 L816 62 L820 56 L846 56 L850 62 L854 58 L880 56 L884 62 L888 55 L914 56 L918 62 L922 57 L948 56 L952 62 L956 54 L982 56 L986 62 L990 56 L1016 56 L1020 62 L1024 58 L1050 56 L1054 62 L1058 55 L1084 56 L1088 62 L1092 57 L1118 56 L1122 62 L1126 54 L1152 56 L1156 62 L1160 56 L1186 56 L1190 62 L1194 58 L1220 56 L1224 62 L1228 55 L1254 56 L1258 62 L1262 57 L1288 56 L1292 62 L1296 54 L1322 56 L1326 62 L1330 56 L1356 56 L1360 62 L1364 58 L1390 56 L1394 62 L1398 55 L1424 56 L1428 62 L1432 57 L1458 56 L1462 62 L1440 58 V80Z"/></svg>
-    <div class="wrap">
-      <h2><small><span data-pt="Ciclo de jogo" data-en="Game loop">Ciclo de jogo</span></small><span data-pt="Como funciona uma missão" data-en="How a mission works">Como funciona uma missão</span></h2>
-      <div class="ciclo-wrap"><svg class="ciclo-linha" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M10.0 30 30.0 70 50.0 30 70.0 70 90.0 30"/></svg><ol class="ciclo" style="--passos:5"><li class="revela"><span class="c-n">01</span><b data-pt="Perguntar" data-en="Ask">Perguntar</b><span data-pt="O que o mercado vai procurar, e com que frequência." data-en="What the market will look for, and how often.">O que o mercado vai procurar, e com que frequência.</span></li><li class="revela"><span class="c-n">02</span><b data-pt="Desenhar" data-en="Design">Desenhar</b><span data-pt="Montar os dados e prever o que será lido." data-en="Lay out the data and predict what will be read.">Montar os dados e prever o que será lido.</span></li><li class="revela"><span class="c-n">03</span><b data-pt="Medir" data-en="Measure">Medir</b><span data-pt="Executar e comparar com o medidor." data-en="Run it and compare with the meter.">Executar e comparar com o medidor.</span></li><li class="revela"><span class="c-n">04</span><b data-pt="Provocar" data-en="Provoke">Provocar</b><span data-pt="Fazer crescer, mudar ou falhar." data-en="Make it grow, change or fail.">Fazer crescer, mudar ou falhar.</span></li><li class="revela"><span class="c-n">05</span><b data-pt="Ajustar" data-en="Adjust">Ajustar</b><span data-pt="Corrigir e registrar o que ficou pior." data-en="Fix it and write down what got worse.">Corrigir e registrar o que ficou pior.</span></li></ol></div>
-
-      <div class="pg pg-rodadas" id="jogar" data-pergunta="rodadas">
-        <div class="pg-topo">
-          <p class="demo-tag"><span data-pt="Experimente uma missão" data-en="Try a mission">Experimente uma missão</span></p>
-          <h3 data-pt="A praça que travou no festival" data-en="The plaza that jammed at the festival">A praça que travou no festival</h3>
-          <p class="pg-convite" data-pt="É dia de festival, e a praça travou. Descubra o motivo e escolha uma chave melhor." data-en="It is festival day, and the plaza is jammed. Find out why and choose a better key.">É dia de festival, e a praça travou. Descubra o motivo e escolha uma chave melhor.</p>
-        </div>
-        <div class="pg-fala"><div class="pg-guia" aria-hidden="true"><svg viewBox="0 0 720 440" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" ><image href="img/arte/guia.webp" width="720" height="440" preserveAspectRatio="none"/></svg></div><div class="pg-balao"><div role="status" data-certo-pt="Boa! Olhe o medidor." data-certo-en="Nice! Look at the meter." data-errado-pt="Ainda não. Leia o motivo e tente outra." data-errado-en="Not yet. Read why and try another." data-acabou-pt="Pronto: a praça voltou a andar." data-acabou-en="Done: the plaza is moving again."><p data-fala><span data-pt="Antes de medir, faça a sua previsão." data-en="Before measuring, make your prediction.">Antes de medir, faça a sua previsão.</span></p><p class="so-leitor" data-fala-motivo><span data-pt="" data-en=""></span></p></div></div></div>
-        <div class="pg-rodada" data-rodada="1">
-          <div class="pg-tela">
-            <p class="pg-aviso"><span data-pt="Medidor do mercado" data-en="Market meter">Medidor do mercado</span></p>
-            <div class="pg-arte" aria-hidden="true"><div class="pg-antes"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><image href="img/arte/pedra.webp" width="360" height="300" preserveAspectRatio="none"/><text x="18" y="34" data-pt="Chave de partição" data-en="Partition key" text-anchor="start" font-family="inherit" font-weight="500" font-size="15.5" fill="#26211d" >Chave de partição</text><text x="18" y="56" data-pt="data do pedido" data-en="order date" text-anchor="start" font-family="inherit" font-weight="800" font-size="17.5" fill="#26211d" >data do pedido</text><text x="18" y="100.5" data-pt="Placa 1" data-en="Slab 1" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#26211d" >Placa 1</text><rect x="94" y="74" width="170" height="42" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="100.5" data-pt="?" data-en="?" text-anchor="start" font-family="inherit" font-weight="800" font-size="17" fill="#26211d" >?</text><text x="18" y="150.5" data-pt="Placa 2" data-en="Slab 2" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#26211d" >Placa 2</text><rect x="94" y="124" width="170" height="42" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="150.5" data-pt="?" data-en="?" text-anchor="start" font-family="inherit" font-weight="800" font-size="17" fill="#26211d" >?</text><text x="18" y="200.5" data-pt="Placa 3" data-en="Slab 3" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#26211d" >Placa 3</text><rect x="94" y="174" width="170" height="42" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="200.5" data-pt="?" data-en="?" text-anchor="start" font-family="inherit" font-weight="800" font-size="17" fill="#26211d" >?</text><text x="18" y="250.5" data-pt="Placa 4" data-en="Slab 4" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#26211d" >Placa 4</text><rect x="94" y="224" width="170" height="42" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="250.5" data-pt="?" data-en="?" text-anchor="start" font-family="inherit" font-weight="800" font-size="17" fill="#26211d" >?</text><text x="18" y="284" data-pt="Pedidos por minuto, no festival" data-en="Orders per minute, at the festival" text-anchor="start" font-family="inherit" font-weight="500" font-size="14.5" fill="#26211d" >Pedidos por minuto, no festival</text></svg></div><div class="pg-depois"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><image href="img/arte/pedra.webp" width="360" height="300" preserveAspectRatio="none"/><text x="18" y="34" data-pt="Chave: data do pedido" data-en="Key: order date" text-anchor="start" font-family="inherit" font-weight="500" font-size="15.5" fill="#26211d" >Chave: data do pedido</text><text x="18" y="56" data-pt="Lotada: 12.000 por minuto" data-en="Swamped: 12,000 per minute" text-anchor="start" font-family="inherit" font-weight="800" font-size="17.5" fill="#26211d" >Lotada: 12.000 por minuto</text><text x="18" y="100.5" data-pt="Placa 1" data-en="Slab 1" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#26211d" >Placa 1</text><rect x="94" y="74" width="170" height="42" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><rect x="94" y="74" width="170" height="42" rx="3" fill="#a43b22" stroke="#26211d" stroke-width="1.6"/><text x="276" y="100.5" data-pt="12.000" data-en="12,000" text-anchor="start" font-family="inherit" font-weight="800" font-size="17" fill="#a43b22" >12.000</text><text x="18" y="150.5" data-pt="Placa 2" data-en="Slab 2" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#26211d" >Placa 2</text><rect x="94" y="124" width="170" height="42" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="150.5" data-pt="parada" data-en="idle" text-anchor="start" font-family="inherit" font-weight="800" font-size="17" fill="#26211d" >parada</text><text x="18" y="200.5" data-pt="Placa 3" data-en="Slab 3" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#26211d" >Placa 3</text><rect x="94" y="174" width="170" height="42" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="200.5" data-pt="parada" data-en="idle" text-anchor="start" font-family="inherit" font-weight="800" font-size="17" fill="#26211d" >parada</text><text x="18" y="250.5" data-pt="Placa 4" data-en="Slab 4" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#26211d" >Placa 4</text><rect x="94" y="224" width="170" height="42" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="250.5" data-pt="parada" data-en="idle" text-anchor="start" font-family="inherit" font-weight="800" font-size="17" fill="#26211d" >parada</text><path d="M150.7 66V266" stroke="#26211d" stroke-width="2.6" stroke-dasharray="5 4"/><text x="18" y="284" data-pt="Limite de cada placa: 4.000" data-en="Limit of each slab: 4,000" text-anchor="start" font-family="inherit" font-weight="500" font-size="14.5" fill="#26211d" >Limite de cada placa: 4.000</text></svg></div></div>
-            <div class="pg-situacao"><p class="pg-antes" data-pt="A chave de partição decide em qual placa cada pedido cai. Aqui, a chave é a data do pedido. Nos dias comuns, a placa do dia dá conta sozinha." data-en="The partition key decides which slab each order lands on. Here, the key is the order date. On ordinary days, that day’s slab copes on its own.">A chave de partição decide em qual placa cada pedido cai. Aqui, a chave é a data do pedido. Nos dias comuns, a placa do dia dá conta sozinha.</p><p class="pg-depois" data-pt="Todos os pedidos têm a mesma data. Os 12.000 foram para a mesma placa." data-en="Every order has the same date. All 12,000 went to the same slab.">Todos os pedidos têm a mesma data. Os 12.000 foram para a mesma placa.</p></div>
-          </div>
-          <div class="pg-escolha">
-            <h4 tabindex="-1"><span class="pg-conta"><span data-pt="Etapa 1 de 3" data-en="Step 1 of 3">Etapa 1 de 3</span></span> <span data-pt="No festival chegam 12.000 pedidos por minuto. Como eles se dividem?" data-en="At the festival, 12,000 orders arrive per minute. How are they split?">No festival chegam 12.000 pedidos por minuto. Como eles se dividem?</span></h4>
-            <ul class="pg-ops">
-              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="Seria o ideal. Mas olhe a chave: o que muda de um pedido para outro no mesmo dia?" data-diz-en="That would be ideal. But look at the key: what changes from one order to the next on the same day?"><span data-pt="3.000 em cada placa" data-en="3,000 on each slab">3.000 em cada placa</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Seria o ideal. Mas olhe a chave: o que muda de um pedido para outro no mesmo dia?" data-en="That would be ideal. But look at the key: what changes from one order to the next on the same day?">Seria o ideal. Mas olhe a chave: o que muda de um pedido para outro no mesmo dia?</span></span></button></li>
-              <li><button type="button" class="pg-op" data-certa="1" data-diz-pt="Isso. Mesma data, mesma chave, mesma placa." data-diz-en="That’s it. Same date, same key, same slab."><span data-pt="12.000 em uma e zero nas outras" data-en="12,000 on one and zero on the others">12.000 em uma e zero nas outras</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Isso. Mesma data, mesma chave, mesma placa." data-en="That’s it. Same date, same key, same slab.">Isso. Mesma data, mesma chave, mesma placa.</span></span></button></li>
-              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="A placa não enche para passar à próxima. Quem decide é só a chave." data-diz-en="A slab does not fill up and spill to the next. Only the key decides."><span data-pt="Mais nas primeiras, menos na última" data-en="More on the first ones, less on the last">Mais nas primeiras, menos na última</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="A placa não enche para passar à próxima. Quem decide é só a chave." data-en="A slab does not fill up and spill to the next. Only the key decides.">A placa não enche para passar à próxima. Quem decide é só a chave.</span></span></button></li>
-            </ul>
-            <button type="button" class="btn primario" data-segue hidden><span data-pt="Continuar" data-en="Continue">Continuar</span></button>
-          </div>
-        </div>
-        <div class="pg-rodada" data-rodada="2" hidden>
-          <div class="pg-tela">
-            <p class="pg-aviso"><span data-pt="Medidor do mercado" data-en="Market meter">Medidor do mercado</span></p>
-            <div class="pg-arte" aria-hidden="true"><div class="pg-antes"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><image href="img/arte/pedra.webp" width="360" height="300" preserveAspectRatio="none"/><text x="18" y="34" data-pt="Chave: data do pedido" data-en="Key: order date" text-anchor="start" font-family="inherit" font-weight="500" font-size="15.5" fill="#26211d" >Chave: data do pedido</text><text x="18" y="56" data-pt="E se forem oito placas?" data-en="What if there are eight slabs?" text-anchor="start" font-family="inherit" font-weight="800" font-size="17.5" fill="#26211d" >E se forem oito placas?</text><text x="18" y="87.0" data-pt="Placa 1" data-en="Slab 1" text-anchor="start" font-family="inherit" font-weight="700" font-size="14" fill="#26211d" >Placa 1</text><rect x="94" y="70" width="170" height="23" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="87.0" data-pt="?" data-en="?" text-anchor="start" font-family="inherit" font-weight="800" font-size="15" fill="#26211d" >?</text><text x="18" y="114.0" data-pt="Placa 2" data-en="Slab 2" text-anchor="start" font-family="inherit" font-weight="700" font-size="14" fill="#26211d" >Placa 2</text><rect x="94" y="97" width="170" height="23" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="114.0" data-pt="?" data-en="?" text-anchor="start" font-family="inherit" font-weight="800" font-size="15" fill="#26211d" >?</text><text x="18" y="141.0" data-pt="Placa 3" data-en="Slab 3" text-anchor="start" font-family="inherit" font-weight="700" font-size="14" fill="#26211d" >Placa 3</text><rect x="94" y="124" width="170" height="23" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="141.0" data-pt="?" data-en="?" text-anchor="start" font-family="inherit" font-weight="800" font-size="15" fill="#26211d" >?</text><text x="18" y="168.0" data-pt="Placa 4" data-en="Slab 4" text-anchor="start" font-family="inherit" font-weight="700" font-size="14" fill="#26211d" >Placa 4</text><rect x="94" y="151" width="170" height="23" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="168.0" data-pt="?" data-en="?" text-anchor="start" font-family="inherit" font-weight="800" font-size="15" fill="#26211d" >?</text><text x="18" y="195.0" data-pt="Placa 5" data-en="Slab 5" text-anchor="start" font-family="inherit" font-weight="700" font-size="14" fill="#26211d" >Placa 5</text><rect x="94" y="178" width="170" height="23" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="195.0" data-pt="?" data-en="?" text-anchor="start" font-family="inherit" font-weight="800" font-size="15" fill="#26211d" >?</text><text x="18" y="222.0" data-pt="Placa 6" data-en="Slab 6" text-anchor="start" font-family="inherit" font-weight="700" font-size="14" fill="#26211d" >Placa 6</text><rect x="94" y="205" width="170" height="23" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="222.0" data-pt="?" data-en="?" text-anchor="start" font-family="inherit" font-weight="800" font-size="15" fill="#26211d" >?</text><text x="18" y="249.0" data-pt="Placa 7" data-en="Slab 7" text-anchor="start" font-family="inherit" font-weight="700" font-size="14" fill="#26211d" >Placa 7</text><rect x="94" y="232" width="170" height="23" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="249.0" data-pt="?" data-en="?" text-anchor="start" font-family="inherit" font-weight="800" font-size="15" fill="#26211d" >?</text><text x="18" y="276.0" data-pt="Placa 8" data-en="Slab 8" text-anchor="start" font-family="inherit" font-weight="700" font-size="14" fill="#26211d" >Placa 8</text><rect x="94" y="259" width="170" height="23" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="276.0" data-pt="?" data-en="?" text-anchor="start" font-family="inherit" font-weight="800" font-size="15" fill="#26211d" >?</text></svg></div><div class="pg-depois"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><image href="img/arte/pedra.webp" width="360" height="300" preserveAspectRatio="none"/><text x="18" y="34" data-pt="Chave: data do pedido" data-en="Key: order date" text-anchor="start" font-family="inherit" font-weight="500" font-size="15.5" fill="#26211d" >Chave: data do pedido</text><text x="18" y="56" data-pt="Oito placas, sete paradas" data-en="Eight slabs, seven idle" text-anchor="start" font-family="inherit" font-weight="800" font-size="17.5" fill="#26211d" >Oito placas, sete paradas</text><text x="18" y="87.0" data-pt="Placa 1" data-en="Slab 1" text-anchor="start" font-family="inherit" font-weight="700" font-size="14" fill="#26211d" >Placa 1</text><rect x="94" y="70" width="170" height="23" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><rect x="94" y="70" width="170" height="23" rx="3" fill="#a43b22" stroke="#26211d" stroke-width="1.6"/><text x="276" y="87.0" data-pt="12.000" data-en="12,000" text-anchor="start" font-family="inherit" font-weight="800" font-size="15" fill="#a43b22" >12.000</text><text x="18" y="114.0" data-pt="Placa 2" data-en="Slab 2" text-anchor="start" font-family="inherit" font-weight="700" font-size="14" fill="#26211d" >Placa 2</text><rect x="94" y="97" width="170" height="23" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="114.0" data-pt="parada" data-en="idle" text-anchor="start" font-family="inherit" font-weight="800" font-size="15" fill="#26211d" >parada</text><text x="18" y="141.0" data-pt="Placa 3" data-en="Slab 3" text-anchor="start" font-family="inherit" font-weight="700" font-size="14" fill="#26211d" >Placa 3</text><rect x="94" y="124" width="170" height="23" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="141.0" data-pt="parada" data-en="idle" text-anchor="start" font-family="inherit" font-weight="800" font-size="15" fill="#26211d" >parada</text><text x="18" y="168.0" data-pt="Placa 4" data-en="Slab 4" text-anchor="start" font-family="inherit" font-weight="700" font-size="14" fill="#26211d" >Placa 4</text><rect x="94" y="151" width="170" height="23" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="168.0" data-pt="parada" data-en="idle" text-anchor="start" font-family="inherit" font-weight="800" font-size="15" fill="#26211d" >parada</text><text x="18" y="195.0" data-pt="Placa 5" data-en="Slab 5" text-anchor="start" font-family="inherit" font-weight="700" font-size="14" fill="#26211d" >Placa 5</text><rect x="94" y="178" width="170" height="23" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="195.0" data-pt="parada" data-en="idle" text-anchor="start" font-family="inherit" font-weight="800" font-size="15" fill="#26211d" >parada</text><text x="18" y="222.0" data-pt="Placa 6" data-en="Slab 6" text-anchor="start" font-family="inherit" font-weight="700" font-size="14" fill="#26211d" >Placa 6</text><rect x="94" y="205" width="170" height="23" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="222.0" data-pt="parada" data-en="idle" text-anchor="start" font-family="inherit" font-weight="800" font-size="15" fill="#26211d" >parada</text><text x="18" y="249.0" data-pt="Placa 7" data-en="Slab 7" text-anchor="start" font-family="inherit" font-weight="700" font-size="14" fill="#26211d" >Placa 7</text><rect x="94" y="232" width="170" height="23" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="249.0" data-pt="parada" data-en="idle" text-anchor="start" font-family="inherit" font-weight="800" font-size="15" fill="#26211d" >parada</text><text x="18" y="276.0" data-pt="Placa 8" data-en="Slab 8" text-anchor="start" font-family="inherit" font-weight="700" font-size="14" fill="#26211d" >Placa 8</text><rect x="94" y="259" width="170" height="23" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><text x="276" y="276.0" data-pt="parada" data-en="idle" text-anchor="start" font-family="inherit" font-weight="800" font-size="15" fill="#26211d" >parada</text></svg></div></div>
-            <div class="pg-situacao"><p class="pg-antes" data-pt="Dona Suri tem pressa e sugere dobrar o número de placas, de quatro para oito." data-en="Dona Suri is in a hurry and suggests doubling the slabs, from four to eight.">Dona Suri tem pressa e sugere dobrar o número de placas, de quatro para oito.</p><p class="pg-depois" data-pt="Com oito placas, sete ficam paradas. O problema não era a quantidade." data-en="With eight slabs, seven sit idle. The number was never the problem.">Com oito placas, sete ficam paradas. O problema não era a quantidade.</p></div>
-          </div>
-          <div class="pg-escolha">
-            <h4 tabindex="-1"><span class="pg-conta"><span data-pt="Etapa 2 de 3" data-en="Step 2 of 3">Etapa 2 de 3</span></span> <span data-pt="O que acontece no festival?" data-en="What happens at the festival?">O que acontece no festival?</span></h4>
-            <ul class="pg-ops">
-              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="Só se os pedidos tivessem chaves diferentes. Todos têm a data de hoje." data-diz-en="Only if the orders had different keys. They all carry today’s date."><span data-pt="Cada placa recebe a metade" data-en="Each slab gets half as much">Cada placa recebe a metade</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Só se os pedidos tivessem chaves diferentes. Todos têm a data de hoje." data-en="Only if the orders had different keys. They all carry today’s date.">Só se os pedidos tivessem chaves diferentes. Todos têm a data de hoje.</span></span></button></li>
-              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="Nem por um minuto: a placa do dia continua recebendo tudo." data-diz-en="Not for a minute: today’s slab still gets everything."><span data-pt="O problema some por um tempo" data-en="The problem goes away for a while">O problema some por um tempo</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Nem por um minuto: a placa do dia continua recebendo tudo." data-en="Not for a minute: today’s slab still gets everything.">Nem por um minuto: a placa do dia continua recebendo tudo.</span></span></button></li>
-              <li><button type="button" class="pg-op" data-certa="1" data-diz-pt="Isso. Mais placas não mudam o que a chave manda fazer." data-diz-en="That’s it. More slabs do not change what the key says."><span data-pt="Uma continua lotada, e sete ficam paradas" data-en="One stays swamped, and seven sit idle">Uma continua lotada, e sete ficam paradas</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Isso. Mais placas não mudam o que a chave manda fazer." data-en="That’s it. More slabs do not change what the key says.">Isso. Mais placas não mudam o que a chave manda fazer.</span></span></button></li>
-            </ul>
-            <button type="button" class="btn primario" data-segue hidden><span data-pt="Continuar" data-en="Continue">Continuar</span></button>
-          </div>
-        </div>
-        <div class="pg-rodada" data-rodada="3" hidden>
-          <div class="pg-tela">
-            <p class="pg-aviso"><span data-pt="Medidor do mercado" data-en="Market meter">Medidor do mercado</span></p>
-            <div class="pg-arte" aria-hidden="true"><div class="pg-antes"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><image href="img/arte/pedra.webp" width="360" height="300" preserveAspectRatio="none"/><text x="18" y="34" data-pt="A pergunta principal" data-en="The main question" text-anchor="start" font-family="inherit" font-weight="500" font-size="15.5" fill="#26211d" >A pergunta principal</text><text x="18" y="56" data-pt="Pedidos da banca 12, hoje" data-en="Stall 12’s orders, today" text-anchor="start" font-family="inherit" font-weight="800" font-size="17.5" fill="#26211d" >Pedidos da banca 12, hoje</text><rect x="18" y="82" width="324" height="54" rx="4" fill="#fbf9f3" stroke="#26211d" stroke-width="1.8"/><text x="32" y="105" data-pt="banca" data-en="stall" text-anchor="start" font-family="inherit" font-weight="800" font-size="15" fill="#1f5750" >banca</text><text x="32" y="125" data-pt="12, 47, 230… centenas de valores" data-en="12, 47, 230… hundreds of values" text-anchor="start" font-family="inherit" font-weight="500" font-size="14.5" fill="#26211d" >12, 47, 230… centenas de valores</text><rect x="18" y="148" width="324" height="54" rx="4" fill="#fbf9f3" stroke="#26211d" stroke-width="1.8"/><text x="32" y="171" data-pt="data" data-en="date" text-anchor="start" font-family="inherit" font-weight="800" font-size="15" fill="#1f5750" >data</text><text x="32" y="191" data-pt="a mesma para todos, no festival" data-en="the same for all, at the festival" text-anchor="start" font-family="inherit" font-weight="500" font-size="14.5" fill="#26211d" >a mesma para todos, no festival</text><rect x="18" y="214" width="324" height="54" rx="4" fill="#fbf9f3" stroke="#26211d" stroke-width="1.8"/><text x="32" y="237" data-pt="número do pedido" data-en="order number" text-anchor="start" font-family="inherit" font-weight="800" font-size="15" fill="#1f5750" >número do pedido</text><text x="32" y="257" data-pt="um diferente para cada pedido" data-en="a different one for each order" text-anchor="start" font-family="inherit" font-weight="500" font-size="14.5" fill="#26211d" >um diferente para cada pedido</text></svg></div><div class="pg-depois"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><image href="img/arte/pedra.webp" width="360" height="300" preserveAspectRatio="none"/><text x="18" y="34" data-pt="Chave: banca e data" data-en="Key: stall and date" text-anchor="start" font-family="inherit" font-weight="500" font-size="15.5" fill="#26211d" >Chave: banca e data</text><text x="18" y="56" data-pt="Nenhuma passa de 4.000" data-en="None goes over 4,000" text-anchor="start" font-family="inherit" font-weight="800" font-size="17.5" fill="#26211d" >Nenhuma passa de 4.000</text><text x="18" y="100.5" data-pt="Placa 1" data-en="Slab 1" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#26211d" >Placa 1</text><rect x="94" y="74" width="170" height="42" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><rect x="94" y="74" width="44" height="42" rx="3" fill="#1f5750" stroke="#26211d" stroke-width="1.6"/><text x="276" y="100.5" data-pt="3.100" data-en="3,100" text-anchor="start" font-family="inherit" font-weight="800" font-size="17" fill="#26211d" >3.100</text><text x="18" y="150.5" data-pt="Placa 2" data-en="Slab 2" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#26211d" >Placa 2</text><rect x="94" y="124" width="170" height="42" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><rect x="94" y="124" width="41" height="42" rx="3" fill="#1f5750" stroke="#26211d" stroke-width="1.6"/><text x="276" y="150.5" data-pt="2.900" data-en="2,900" text-anchor="start" font-family="inherit" font-weight="800" font-size="17" fill="#26211d" >2.900</text><text x="18" y="200.5" data-pt="Placa 3" data-en="Slab 3" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#26211d" >Placa 3</text><rect x="94" y="174" width="170" height="42" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><rect x="94" y="174" width="45" height="42" rx="3" fill="#1f5750" stroke="#26211d" stroke-width="1.6"/><text x="276" y="200.5" data-pt="3.200" data-en="3,200" text-anchor="start" font-family="inherit" font-weight="800" font-size="17" fill="#26211d" >3.200</text><text x="18" y="250.5" data-pt="Placa 4" data-en="Slab 4" text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#26211d" >Placa 4</text><rect x="94" y="224" width="170" height="42" rx="3" fill="#d9d2c3" stroke="#26211d" stroke-width="1.6"/><rect x="94" y="224" width="40" height="42" rx="3" fill="#1f5750" stroke="#26211d" stroke-width="1.6"/><text x="276" y="250.5" data-pt="2.800" data-en="2,800" text-anchor="start" font-family="inherit" font-weight="800" font-size="17" fill="#26211d" >2.800</text><path d="M150.7 66V266" stroke="#26211d" stroke-width="2.6" stroke-dasharray="5 4"/><text x="18" y="284" data-pt="Pedidos da banca 12: lê uma placa só" data-en="Stall 12’s orders: reads a single slab" text-anchor="start" font-family="inherit" font-weight="700" font-size="14.5" fill="#26211d" >Pedidos da banca 12: lê uma placa só</text></svg></div></div>
-            <div class="pg-situacao"><p class="pg-antes" data-pt="A pergunta mais feita no mercado é: quais são os pedidos da banca 12 hoje? O festival tem centenas de bancas." data-en="The question the market asks most is: what are stall 12’s orders today? The festival has hundreds of stalls.">A pergunta mais feita no mercado é: quais são os pedidos da banca 12 hoje? O festival tem centenas de bancas.</p><p class="pg-depois" data-pt="A carga se dividiu, e a pergunta principal lê uma placa só. Se uma banca crescer demais, dá para dividir só ela." data-en="The load is spread, and the main question reads a single slab. If one stall grows too big, you can split just that one.">A carga se dividiu, e a pergunta principal lê uma placa só. Se uma banca crescer demais, dá para dividir só ela.</p></div>
-          </div>
-          <div class="pg-escolha">
-            <h4 tabindex="-1"><span class="pg-conta"><span data-pt="Etapa 3 de 3" data-en="Step 3 of 3">Etapa 3 de 3</span></span> <span data-pt="Qual chave divide a carga e ainda responde bem?" data-en="Which key spreads the load and still answers well?">Qual chave divide a carga e ainda responde bem?</span></h4>
-            <ul class="pg-ops">
-              <li><button type="button" class="pg-op" data-certa="1" data-diz-pt="Isso. Muitas bancas, muitas chaves, e cada pergunta sabe onde procurar." data-diz-en="That’s it. Many stalls, many keys, and each question knows where to look."><span data-pt="Banca e data" data-en="Stall and date">Banca e data</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Isso. Muitas bancas, muitas chaves, e cada pergunta sabe onde procurar." data-en="That’s it. Many stalls, many keys, and each question knows where to look.">Isso. Muitas bancas, muitas chaves, e cada pergunta sabe onde procurar.</span></span></button></li>
-              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="Divide muito bem, mas os pedidos da banca 12 ficam espalhados pelas quatro placas." data-diz-en="It spreads very well, but stall 12’s orders end up scattered over all four slabs."><span data-pt="Número do pedido" data-en="Order number">Número do pedido</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Divide muito bem, mas os pedidos da banca 12 ficam espalhados pelas quatro placas." data-en="It spreads very well, but stall 12’s orders end up scattered over all four slabs.">Divide muito bem, mas os pedidos da banca 12 ficam espalhados pelas quatro placas.</span></span></button></li>
-              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="São poucos valores. Umas placas lotam, e a banca 12 segue espalhada." data-diz-en="There are too few values. Some slabs get swamped, and stall 12 is still scattered."><span data-pt="Forma de pagamento" data-en="Payment method">Forma de pagamento</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="São poucos valores. Umas placas lotam, e a banca 12 segue espalhada." data-en="There are too few values. Some slabs get swamped, and stall 12 is still scattered.">São poucos valores. Umas placas lotam, e a banca 12 segue espalhada.</span></span></button></li>
-            </ul>
-            <button type="button" class="btn primario" data-segue hidden><span data-pt="Continuar" data-en="Continue">Continuar</span></button>
-          </div>
-        </div>
-        <div class="pg-fim" data-fim hidden>
-            <div class="pg-amigo" aria-hidden="true"><svg viewBox="0 0 360 440" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" ><image href="img/arte/p-teo.webp" width="360" height="440" preserveAspectRatio="none"/></svg></div>
-            
-            <h4 data-pt="Praça liberada" data-en="Plaza unjammed">Praça liberada</h4>
-            <p data-pt="Você previu, descartou a saída fácil e escolheu a chave pela pergunta. No jogo, você também diz qual consulta ficou mais cara." data-en="You predicted, ruled out the easy way out and chose the key by the question. In the game, you also say which query became more expensive.">Você previu, descartou a saída fácil e escolheu a chave pela pergunta. No jogo, você também diz qual consulta ficou mais cara.</p>
-            <button type="button" class="btn contorno" data-denovo><span data-pt="Jogar de novo" data-en="Play again">Jogar de novo</span></button>
-          </div>
-        <noscript><p>Para jogar aqui, ligue o JavaScript do navegador.</p></noscript>
-      </div>
-      <details class="pg-mais"><summary><span data-pt="Como essa missão funciona no jogo" data-en="How this mission works in the game">Como essa missão funciona no jogo</span></summary>
-          <ol class="demo-linha">
-            <li><h4 data-pt="A situação" data-en="The situation">A situação</h4><p data-pt="Quatro placas dividem o trabalho de receber os pedidos. Nos dias comuns, tudo funciona. No festival chegam 12.000 pedidos por minuto, uma placa fica lotada e três ficam paradas." data-en="Four slabs share the work of taking orders. On ordinary days, everything works. At the festival 12,000 orders arrive per minute, one slab is swamped and three sit idle.">Quatro placas dividem o trabalho de receber os pedidos. Nos dias comuns, tudo funciona. No festival chegam 12.000 pedidos por minuto, uma placa fica lotada e três ficam paradas.</p></li>
-            <li><h4 data-pt="O que você faz" data-en="What you do">O que você faz</h4><p data-pt="Você prevê quantos pedidos cada placa recebe, confere no medidor, descarta a explicação fácil de que faltam placas e propõe outra chave de partição." data-en="You predict how many orders each slab gets, check the meter, rule out the easy explanation that there are too few slabs, and propose another partition key.">Você prevê quantos pedidos cada placa recebe, confere no medidor, descarta a explicação fácil de que faltam placas e propõe outra chave de partição.</p></li>
-            <li class="ok"><h4 data-pt="Como sabe que acertou" data-en="How you know you got it">Como sabe que acertou</h4><p data-pt="Nenhuma placa passa do limite no teste, a pergunta principal lê poucas partições e você diz qual consulta ficou mais cara." data-en="No slab goes over its limit in the test, the main question reads few partitions, and you say which query became more expensive.">Nenhuma placa passa do limite no teste, a pergunta principal lê poucas partições e você diz qual consulta ficou mais cara.</p></li>
-            <li><h4 data-pt="E se mudar?" data-en="What if it changes?">E se mudar?</h4><p data-pt="E se um produto guardar todos os comentários numa lista dentro do próprio documento? Trocar a chave não ajuda: o problema agora é o que foi embutido." data-en="What if a product keeps every comment in a list inside its own document? Changing the key won’t help: now the problem is what was embedded.">E se um produto guardar todos os comentários numa lista dentro do próprio documento? Trocar a chave não ajuda: o problema agora é o que foi embutido.</p></li>
-          </ol>
-      </details>
-    </div>
-  </section>
-
-  <section id="personagens" class="faixa f0">
-    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V58 L4 58 L30 56 L34 62 L38 55 L64 56 L68 62 L72 57 L98 56 L102 62 L106 54 L132 56 L136 62 L140 56 L166 56 L170 62 L174 58 L200 56 L204 62 L208 55 L234 56 L238 62 L242 57 L268 56 L272 62 L276 54 L302 56 L306 62 L310 56 L336 56 L340 62 L344 58 L370 56 L374 62 L378 55 L404 56 L408 62 L412 57 L438 56 L442 62 L446 54 L472 56 L476 62 L480 56 L506 56 L510 62 L514 58 L540 56 L544 62 L548 55 L574 56 L578 62 L582 57 L608 56 L612 62 L616 54 L642 56 L646 62 L650 56 L676 56 L680 62 L684 58 L710 56 L714 62 L718 55 L744 56 L748 62 L752 57 L778 56 L782 62 L786 54 L812 56 L816 62 L820 56 L846 56 L850 62 L854 58 L880 56 L884 62 L888 55 L914 56 L918 62 L922 57 L948 56 L952 62 L956 54 L982 56 L986 62 L990 56 L1016 56 L1020 62 L1024 58 L1050 56 L1054 62 L1058 55 L1084 56 L1088 62 L1092 57 L1118 56 L1122 62 L1126 54 L1152 56 L1156 62 L1160 56 L1186 56 L1190 62 L1194 58 L1220 56 L1224 62 L1228 55 L1254 56 L1258 62 L1262 57 L1288 56 L1292 62 L1296 54 L1322 56 L1326 62 L1330 56 L1356 56 L1360 62 L1364 58 L1390 56 L1394 62 L1398 55 L1424 56 L1428 62 L1432 57 L1458 56 L1462 62 L1440 58 V80Z"/></svg>
-    <div class="wrap">
-      <h2><small><span data-pt="Personagens" data-en="Characters">Personagens</span></small><span data-pt="Quem você encontra no mercado" data-en="Who you meet at the market">Quem você encontra no mercado</span></h2>
-      <div class="palco">
-        <div class="palco-arte" aria-hidden="true"><svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ></svg></div>
-        <ul class="pers"><li class="revela" style="--c:#93361f">
-          <div class="p-rosto"><svg viewBox="0 0 360 440" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" ><image href="img/arte/p-pangolin.webp" width="360" height="440" preserveAspectRatio="none"/></svg></div>
-          <h3>Pangolin</h3><p class="p-papel" data-pt="Guia · pangolim" data-en="Guide · pangolin">Guia · pangolim</p><p class="p-desc" data-pt="Anda devagar, com uma pedrinha entre as mãos. Pergunta sempre: quem vai procurar isto, e como? Quando ouve “tanto faz”, se enrola todo." data-en="He walks slowly, a pebble between his hands. He always asks: who will look for this, and how? When he hears “whatever”, he rolls into a ball.">Anda devagar, com uma pedrinha entre as mãos. Pergunta sempre: quem vai procurar isto, e como? Quando ouve “tanto faz”, se enrola todo.</p>
-        </li><li class="revela" style="--c:#93361f">
-          <div class="p-rosto"><svg viewBox="0 0 360 440" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" ><image href="img/arte/p-teo.webp" width="360" height="440" preserveAspectRatio="none"/></svg></div>
-          <h3>Téo</h3><p class="p-papel" data-pt="Mensageiro · calau" data-en="Messenger · hornbill">Mensageiro · calau</p><p class="p-desc" data-pt="Voa entre as cidades com notícias que chegam atrasadas. Mostra, sem querer, o que é uma réplica desatualizada." data-en="He flies between cities with news that arrives late. Without meaning to, he shows what a stale replica is.">Voa entre as cidades com notícias que chegam atrasadas. Mostra, sem querer, o que é uma réplica desatualizada.</p>
-        </li><li class="revela" style="--c:#93361f">
-          <div class="p-rosto"><svg viewBox="0 0 360 440" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" ><image href="img/arte/p-rejunte.webp" width="360" height="440" preserveAspectRatio="none"/></svg></div>
-          <h3>Mestre Rejunte</h3><p class="p-papel" data-pt="Guardião do livro · cágado" data-en="Keeper of the book · turtle">Guardião do livro · cágado</p><p class="p-desc" data-pt="Guarda o livro antigo, em tabelas. Defende o banco relacional com bons argumentos, e às vezes tem razão." data-en="He keeps the old book, in tables. He defends the relational database with good arguments, and sometimes he is right.">Guarda o livro antigo, em tabelas. Defende o banco relacional com bons argumentos, e às vezes tem razão.</p>
-        </li></ul>
-      </div>
-    </div>
-  </section>
-
-  <section id="projeto" class="faixa f1">
-    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V58 L4 58 L30 56 L34 62 L38 55 L64 56 L68 62 L72 57 L98 56 L102 62 L106 54 L132 56 L136 62 L140 56 L166 56 L170 62 L174 58 L200 56 L204 62 L208 55 L234 56 L238 62 L242 57 L268 56 L272 62 L276 54 L302 56 L306 62 L310 56 L336 56 L340 62 L344 58 L370 56 L374 62 L378 55 L404 56 L408 62 L412 57 L438 56 L442 62 L446 54 L472 56 L476 62 L480 56 L506 56 L510 62 L514 58 L540 56 L544 62 L548 55 L574 56 L578 62 L582 57 L608 56 L612 62 L616 54 L642 56 L646 62 L650 56 L676 56 L680 62 L684 58 L710 56 L714 62 L718 55 L744 56 L748 62 L752 57 L778 56 L782 62 L786 54 L812 56 L816 62 L820 56 L846 56 L850 62 L854 58 L880 56 L884 62 L888 55 L914 56 L918 62 L922 57 L948 56 L952 62 L956 54 L982 56 L986 62 L990 56 L1016 56 L1020 62 L1024 58 L1050 56 L1054 62 L1058 55 L1084 56 L1088 62 L1092 57 L1118 56 L1122 62 L1126 54 L1152 56 L1156 62 L1160 56 L1186 56 L1190 62 L1194 58 L1220 56 L1224 62 L1228 55 L1254 56 L1258 62 L1262 57 L1288 56 L1292 62 L1296 54 L1322 56 L1326 62 L1330 56 L1356 56 L1360 62 L1364 58 L1390 56 L1394 62 L1398 55 L1424 56 L1428 62 L1432 57 L1458 56 L1462 62 L1440 58 V80Z"/></svg>
-    <div class="wrap final">
-      <div class="revela">
-        <h2><small><span data-pt="Projeto final" data-en="Final project">Projeto final</span></small><span data-pt="A praça nova" data-en="The new plaza">A praça nova</span></h2>
-        <p data-pt="Você recebe perguntas, volumes e tolerâncias, e entrega o modelo, dados de exemplo, consultas, índices, plano de falha e plano de migração. Pode usar um ou dois tipos de banco, e “um banco relacional basta” é resposta válida, se for provada. No meio do projeto surge uma pergunta que o desenho não previa." data-en="You receive questions, volumes and tolerances, and deliver the model, sample data, queries, indexes, a failure plan and a migration plan. You may use one or two kinds of database, and “a relational database is enough” is a valid answer, if proven. Midway, a question comes up that the design did not foresee.">Você recebe perguntas, volumes e tolerâncias, e entrega o modelo, dados de exemplo, consultas, índices, plano de falha e plano de migração. Pode usar um ou dois tipos de banco, e “um banco relacional basta” é resposta válida, se for provada. No meio do projeto surge uma pergunta que o desenho não previa.</p>
-        <ul class="rubrica"><li class="revela" style="--peso:35"><b data-pt="Modelo" data-en="Model">Modelo</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">35%</span><span class="r-ev" data-pt="Coerente com as perguntas." data-en="Consistent with the questions.">Coerente com as perguntas.</span></li><li class="revela" style="--peso:25"><b data-pt="Medidas" data-en="Measurements">Medidas</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">25%</span><span class="r-ev" data-pt="Leitura, crescimento e distribuição." data-en="Reads, growth and distribution.">Leitura, crescimento e distribuição.</span></li><li class="revela" style="--peso:25"><b data-pt="Falha" data-en="Failure">Falha</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">25%</span><span class="r-ev" data-pt="Falha, recuperação e privacidade." data-en="Failure, recovery and privacy.">Falha, recuperação e privacidade.</span></li><li class="revela" style="--peso:15"><b data-pt="Defesa" data-en="Defense">Defesa</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">15%</span><span class="r-ev" data-pt="A escolha e o que ficou pior." data-en="The choice, and what got worse.">A escolha e o que ficou pior.</span></li></ul>
-        <p class="nota" data-pt="Proposta de certificado: missões essenciais dos 12 mundos e projeto com pelo menos 75% na rubrica. É um certificado de conclusão de curso livre." data-en="Proposed certificate: the essential missions of all 12 worlds and a project with at least 75% on the rubric. It is a free-course completion certificate.">Proposta de certificado: missões essenciais dos 12 mundos e projeto com pelo menos 75% na rubrica. É um certificado de conclusão de curso livre.</p>
-      </div>
-      <div class="revela mvp">
-        <h2><small><span data-pt="Primeira versão" data-en="First version">Primeira versão</span></small><span data-pt="Por onde o jogo começa" data-en="Where the game starts">Por onde o jogo começa</span></h2>
-        <p data-pt="O primeiro recorte traz os mundos 1 a 5: documentos, índices e chave-valor, com o medidor que conta as peças lidas." data-en="The first slice brings worlds 1 to 5: documents, indexes and key-value, with the meter that counts the pieces read.">O primeiro recorte traz os mundos 1 a 5: documentos, índices e chave-valor, com o medidor que conta as peças lidas.</p>
-        <ul class="chips"><li><span data-pt="Pedrinha" data-en="Pebble">Pedrinha</span></li><li><span data-pt="Bandeja" data-en="Tray">Bandeja</span></li><li><span data-pt="Encaixe" data-en="Pattern">Encaixe</span></li><li><span data-pt="Índice" data-en="Index">Índice</span></li><li><span data-pt="Bolso" data-en="Pocket">Bolso</span></li></ul>
-      </div>
-    </div>
-  </section>
-
-  <section id="principios" class="faixa f0">
-    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V58 L4 58 L30 56 L34 62 L38 55 L64 56 L68 62 L72 57 L98 56 L102 62 L106 54 L132 56 L136 62 L140 56 L166 56 L170 62 L174 58 L200 56 L204 62 L208 55 L234 56 L238 62 L242 57 L268 56 L272 62 L276 54 L302 56 L306 62 L310 56 L336 56 L340 62 L344 58 L370 56 L374 62 L378 55 L404 56 L408 62 L412 57 L438 56 L442 62 L446 54 L472 56 L476 62 L480 56 L506 56 L510 62 L514 58 L540 56 L544 62 L548 55 L574 56 L578 62 L582 57 L608 56 L612 62 L616 54 L642 56 L646 62 L650 56 L676 56 L680 62 L684 58 L710 56 L714 62 L718 55 L744 56 L748 62 L752 57 L778 56 L782 62 L786 54 L812 56 L816 62 L820 56 L846 56 L850 62 L854 58 L880 56 L884 62 L888 55 L914 56 L918 62 L922 57 L948 56 L952 62 L956 54 L982 56 L986 62 L990 56 L1016 56 L1020 62 L1024 58 L1050 56 L1054 62 L1058 55 L1084 56 L1088 62 L1092 57 L1118 56 L1122 62 L1126 54 L1152 56 L1156 62 L1160 56 L1186 56 L1190 62 L1194 58 L1220 56 L1224 62 L1228 55 L1254 56 L1258 62 L1262 57 L1288 56 L1292 62 L1296 54 L1322 56 L1326 62 L1330 56 L1356 56 L1360 62 L1364 58 L1390 56 L1394 62 L1398 55 L1424 56 L1428 62 L1432 57 L1458 56 L1462 62 L1440 58 V80Z"/></svg>
-    <div class="wrap">
-      <h2><small><span data-pt="Princípios" data-en="Principles">Princípios</span></small><span data-pt="Critério no lugar de moda" data-en="Judgment over hype">Critério no lugar de moda</span></h2>
-      <ul class="princ"><li class="revela"><span class="pr-n" aria-hidden="true">01</span><b data-pt="Toda escolha tem custo" data-en="Every choice has a cost">Toda escolha tem custo</b><span data-pt="O retorno mostra quantas peças foram lidas, e não só se a resposta está certa." data-en="Feedback shows how many pieces were read, not only whether the answer is right.">O retorno mostra quantas peças foram lidas, e não só se a resposta está certa.</span></li><li class="revela"><span class="pr-n" aria-hidden="true">02</span><b data-pt="Falha sem mistério" data-en="Failure, no mystery">Falha sem mistério</b><span data-pt="O tempo para enquanto as mensagens viajam entre as cidades, e você corta uma ligação para ver o que cada uma responde." data-en="Time stops while messages travel between cities, and you cut a link to see what each one answers.">O tempo para enquanto as mensagens viajam entre as cidades, e você corta uma ligação para ver o que cada uma responde.</span></li><li class="revela"><span class="pr-n" aria-hidden="true">03</span><b data-pt="Conferido em bancos reais" data-en="Checked on real databases">Conferido em bancos reais</b><span data-pt="O plano é um motor didático no navegador, com cada consulta também testada no produto de verdade." data-en="The plan is a teaching engine in the browser, with every query also tested on the real product.">O plano é um motor didático no navegador, com cada consulta também testada no produto de verdade.</span></li><li class="revela"><span class="pr-n" aria-hidden="true">04</span><b data-pt="Pelos pangolins" data-en="For the pangolins">Pelos pangolins</b><span data-pt="As oito espécies estão ameaçadas pelo tráfico. O jogo terá uma página com fontes sobre isso." data-en="All eight species are threatened by trafficking. The game will have a page about it, with sources.">As oito espécies estão ameaçadas pelo tráfico. O jogo terá uma página com fontes sobre isso.</span></li></ul>
-      <div class="enquanto">
-        <div><h3 data-pt="Quer começar hoje?" data-en="Want to start today?">Quer começar hoje?</h3><p data-pt="O Mole.sql já está no ar e é gratuito: aprenda SQL e bancos relacionais, a base para este curso." data-en="Mole.sql is already live and free: learn SQL and relational databases, the groundwork for this course.">O Mole.sql já está no ar e é gratuito: aprenda SQL e bancos relacionais, a base para este curso.</p></div>
-        <a class="btn primario" href="/mole-sql/"><span data-pt="Jogar o Mole.sql" data-en="Play Mole.sql">Jogar o Mole.sql</span></a>
-      </div>
-    </div>
-  </section>
 </main>
-
-<footer class="rodape">
-  <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V58 L4 58 L30 56 L34 62 L38 55 L64 56 L68 62 L72 57 L98 56 L102 62 L106 54 L132 56 L136 62 L140 56 L166 56 L170 62 L174 58 L200 56 L204 62 L208 55 L234 56 L238 62 L242 57 L268 56 L272 62 L276 54 L302 56 L306 62 L310 56 L336 56 L340 62 L344 58 L370 56 L374 62 L378 55 L404 56 L408 62 L412 57 L438 56 L442 62 L446 54 L472 56 L476 62 L480 56 L506 56 L510 62 L514 58 L540 56 L544 62 L548 55 L574 56 L578 62 L582 57 L608 56 L612 62 L616 54 L642 56 L646 62 L650 56 L676 56 L680 62 L684 58 L710 56 L714 62 L718 55 L744 56 L748 62 L752 57 L778 56 L782 62 L786 54 L812 56 L816 62 L820 56 L846 56 L850 62 L854 58 L880 56 L884 62 L888 55 L914 56 L918 62 L922 57 L948 56 L952 62 L956 54 L982 56 L986 62 L990 56 L1016 56 L1020 62 L1024 58 L1050 56 L1054 62 L1058 55 L1084 56 L1088 62 L1092 57 L1118 56 L1122 62 L1126 54 L1152 56 L1156 62 L1160 56 L1186 56 L1190 62 L1194 58 L1220 56 L1224 62 L1228 55 L1254 56 L1258 62 L1262 57 L1288 56 L1292 62 L1296 54 L1322 56 L1326 62 L1330 56 L1356 56 L1360 62 L1364 58 L1390 56 L1394 62 L1398 55 L1424 56 L1428 62 L1432 57 L1458 56 L1462 62 L1440 58 V80Z"/></svg>
-  <div class="wrap rodape-in">
-    <div class="rodape-guia" aria-hidden="true"><svg viewBox="0 0 720 440" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" ><image href="img/arte/guia.webp" width="720" height="440" preserveAspectRatio="none"/></svg></div>
-    <div>
-    <p><a class="marca" href="#inicio"><img src="img/favicon.svg" alt="" width="28" height="28"><span>Pangolin<b>.db</b></span></a></p>
-    <p data-pt="Pangolin.db é uma proposta para a próxima leva da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo ainda está em desenho, sem data de lançamento: esta ementa pode mudar." data-en="Pangolin.db is a proposal for the next batch of Code Fauna, a free and open source collection of games to learn technology. The game is still being designed, with no release date: this syllabus may change.">Pangolin.db é uma proposta para a próxima leva da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo ainda está em desenho, sem data de lançamento: esta ementa pode mudar.</p>
-    <p class="links"><a href="/code-fauna/"><span data-pt="Todos os jogos da Code Fauna" data-en="All Code Fauna games">Todos os jogos da Code Fauna</span></a><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a><a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p>
-    <p class="licenca" data-pt="Código sob AGPL-3.0, conteúdo e arte sob CC BY-NC-SA 4.0." data-en="Code under AGPL-3.0, content and art under CC BY-NC-SA 4.0.">Código sob AGPL-3.0, conteúdo e arte sob CC BY-NC-SA 4.0.</p><p class="licenca" data-pt="Projeto educacional independente, sem vínculo com fornecedores de bancos de dados nem com o Pangolin, projeto aberto de acesso remoto a redes." data-en="Independent educational project, not affiliated with any database vendor or with Pangolin, the open-source remote network access project.">Projeto educacional independente, sem vínculo com fornecedores de bancos de dados nem com o Pangolin, projeto aberto de acesso remoto a redes.</p>
-    </div>
-  </div>
-</footer>
-<script src="js/site.js?v=1"></script>
+<noscript><p class="carregando">O jogo precisa de JavaScript. As <a href="aulas/">aulas para ler</a> funcionam sem ele.</p></noscript>
+<script src="js/abrir.js"></script>
 </body>
 </html>
