@@ -18,3 +18,4 @@ carrinhos=carts praca=plaza costa=coast vale=valley juntos=merged pedidos_partes
 ONE=ONE QUORUM=QUORUM hash=hash pt=pt en=en
 pecas_copia=pieces_backup entregas=deliveries retirada=pickup fone=phone avisos=notices aviso=notice vendeu=sold removido=removed recebido=received versao=version moeda=currency valor=value
 copia=backup soma=sum mar=sea BRL=BRL discard=discard received=received
+artesao=maker compradores=buyers outras_pecas=other_pieces ultimas=latest vendida=sold avaliacoes=reviews media=average
