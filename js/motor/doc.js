@@ -21,7 +21,7 @@ function trava(r) {
   return false;
 }
 const regex = (r, f) => { const e = new RegExp(r, f); if (trava(r)) throw new ErroBanco('esta bancada não roda expressão com repetição dentro de repetição, nem com mais de três repetições abertas: ela pode travar o banco|this bench does not run a repetition inside a repetition, nor more than three open repetitions: it can freeze the database', undefined, 'SyntaxError'); return e; };
-const bate = (r, v) => { if (v.length > 400 && /[*+{]/.test(r.source)) throw new ErroBanco('este texto é comprido demais para uma expressão com repetição nesta bancada|this text is too long for an expression with repetition on this bench', undefined, 'SyntaxError'); return r.test(v); };
+const bate = (r, v) => { const q = (r.source.match(/[*+]|\{\d+,/g) || []).length; if (v.length > (q > 2 ? 80 : q ? 400 : 1e6)) throw new ErroBanco('este texto é comprido demais para uma expressão com repetição nesta bancada|this text is too long for an expression with repetition on this bench', undefined, 'SyntaxError'); return r.test(v); };
 export const TETO = 5000, CABE = () => { throw new ErroBanco(`esta bancada guarda até ${TETO} documentos por coleção|this bench holds up to ${TETO} documents per collection`, undefined, 'SyntaxError'); };
 export class Id { constructor(v) { this.v = v; } }
 function leitor(src) {
@@ -353,7 +353,7 @@ export function criarDoc({ sementes } = {}) {
     cols,
     rodar(src) {
       const sai = []; let leit = null, esc = 0, cs; try { cs = leitor(src).comandos(); } catch (e) { return { sai: [erro(e)], erro: true, leit: null, esc: 0 }; }
-      for (const c of cs) { try { const r = faz(c); if (r.passou) { sai.push({ t: 'relogio', s: r.passou }); continue; } if (r.leit) leit = r.leit; if (r.esc) esc += r.esc[0] * r.esc[1]; if (r.ds) sai.push({ t: 'docs', docs: r.ds.map(pura) }); else if (r.plano) sai.push({ t: 'plano', v: pura(r.plano) }); else if (r.txt) sai.push({ t: 'ok', v: pura(r.txt) }); else if ('valor' in r) sai.push(r.um && r.valor ? { t: 'docs', docs: [pura(r.valor)], um: true } : { t: 'valor', v: pura(r.valor ?? null) }); } catch (e) { if (!(e instanceof ErroBanco)) { if (e instanceof RangeError || e instanceof TypeError) { sai.push({ t: 'erro', msg: 'TypeError', nome: 'TypeError', linha: c.l }); return { sai, erro: true, leit, esc }; } throw e; } e.linha ??= c.l; sai.push(erro(e)); return { sai, erro: true, leit, esc }; } }
+      for (const c of cs) { try { const r = faz(c); if (r.passou) { sai.push({ t: 'relogio', s: r.passou }); continue; } if (r.leit) leit = r.leit; if (r.esc) esc += r.esc[0] * r.esc[1]; if (r.ds) sai.push({ t: 'docs', docs: r.ds.map(pura) }); else if (r.plano) sai.push({ t: 'plano', v: pura(r.plano) }); else if (r.txt) sai.push({ t: 'ok', v: pura(r.txt) }); else if ('valor' in r) sai.push(r.um && r.valor ? { t: 'docs', docs: [pura(r.valor)], um: true } : { t: 'valor', v: pura(r.valor ?? null) }); } catch (e) { if (!(e instanceof ErroBanco)) { if (e instanceof RangeError || e instanceof TypeError) { sai.push({ t: 'erro', msg: 'algum valor não é do tipo que este comando espera|one of the values is not the type this command expects', nome: 'TypeError', linha: c.l }); return { sai, erro: true, leit, esc }; } throw e; } e.linha ??= c.l; sai.push(erro(e)); return { sai, erro: true, leit, esc }; } }
       return { sai, erro: false, leit, esc, indices: Object.fromEntries(Object.entries(cols).map(([n, c]) => [n, Object.keys(c.ix)])) };
     },
   };

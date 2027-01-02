@@ -34,6 +34,8 @@ export const limpar = el => {
   return { append: (...k) => { el.append(...k.flat(Infinity).filter(x => x != null && x !== false)); return el; } };
 };
 
+// em código mostrado em linha, o valor não se separa do nome nem a chave do que ela abraça
+export const junto = c => c.replace(/(^|[^\w$])([\w$]{1,12}): (?=\S)/g, '$1$2:\u00a0').replace(/\{ (?=\S)/g, '{\u00a0').replace(/ (?=\})/g, '\u00a0');
 // Texto do conteúdo com **destaque**, *itálico* e `código` (nada de HTML vindo do JSON)
 export function rico(o, tag = 'p', attrs = {}) {
   const el = h(tag, attrs);
@@ -47,7 +49,7 @@ export function rico(o, tag = 'p', attrs = {}) {
     if (/^\*\*[^*]+\*\*$/.test(p)) el.append(h('strong', {}, p.slice(2, -2)));
     else if (/^\*[^*\s][^*]*\*$/.test(p)) el.append(h('em', {}, p.slice(1, -1)));
     else if (/^``.+``$/.test(p)) el.append(h('code', {}, p.slice(2, -2).trim()));
-    else if (/^`[^`]+`$/.test(p)) { colar = h('span', { class: `sem-quebra${p.length < 31 ? ' inteiro' : ''}` }, h('code', {}, p.slice(1, -1).replace(/: (?=\S)|\{ | (?=\})/g, x => x.replace(' ', '\u00a0')))); el.append(colar); }
+    else if (/^`[^`]+`$/.test(p)) { colar = h('span', { class: `sem-quebra${p.length < 31 ? ' inteiro' : ''}` }, h('code', {}, junto(p.slice(1, -1)))); el.append(colar); }
     else if (p) el.append(p);
   });
   return el;

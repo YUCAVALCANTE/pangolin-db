@@ -1,5 +1,6 @@
 // Pangolin.db: abre o motor certo, roda o preparo e o código da pessoa, e confere o resultado comparando com o da solução.
 // Cada conferência: { nome, antes?, sonda?, olha, op?, x?, solta? }
+//   sem    tira do código as linhas que casam, para medir o que havia antes delas
 //   antes  troca o preparo (outros dados: resposta decorada não passa)      sonda  roda depois do código da pessoa
 //   olha   saida | erro | lidas | usa | placas | escritas | indices | prazo | tem    solta  a ordem da resposta não importa
 import { criarDoc } from './doc.js';
@@ -38,7 +39,7 @@ export const lidas = r => (!r.leit ? null : r.leit.tipo === 'doc' ? r.leit.docs 
 const cmpOp = (a, op, b) => (a == null ? false : op === '<=' ? a <= b : op === '>=' ? a >= b : op === '==' ? a === b : a !== b);
 export function conferir({ motor, antes, solucao, casos }, codigo) {
   return casos.map(c => {
-    const prep = c.antes ?? antes; const roda = cod => { const r = executar({ motor, antes: prep, codigo: cod }); return c.sonda && !(r.erro && motor !== 'kv') ? { ...r.banco.rodar(c.sonda), banco: r.banco, cod } : r; };
+    const prep = c.antes ?? antes; const roda = cod0 => { const cod = c.sem ? cod0.split('\n').filter(l => !new RegExp(c.sem, 'i').test(l)).join('\n') : cod0, r = executar({ motor, antes: prep, codigo: cod }); return c.sonda && !(r.erro && motor !== 'kv') ? { ...r.banco.rodar(c.sonda), banco: r.banco, cod } : r; };
     const meu = roda(codigo), x = { nome: c.nome, ok: false };
     if (c.olha === 'tem') { x.ok = new RegExp(c.x, 'i').test(codigo.replace(/^\s*(\/\/|#|--).*$/gm, '').replace(/\s+/g, ' ')); return x; }
     if (c.olha === 'erro') { const e = meu.sai.at(-1); x.ok = motor === 'kv' ? !!e?.r?.e : e?.t === 'erro' && (!c.x || new RegExp(c.x).test(e.msg)); if (!x.ok) x.falta = meu.erro ? { erro: e } : { passou: 1 }; return x; }

@@ -23,7 +23,7 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, projeto } = {}) {
     h('div', { class: 'sair-botoes' }, sair, ficar));
   let destino = fechar;
   ficar.addEventListener('click', () => dialogo.close());
-  sair.addEventListener('click', () => { dialogo.close(); document.body.classList.remove('pede-confirmacao'); if (/^#/.test(destino)) location.hash = destino; else location.href = destino; });
+  sair.addEventListener('click', () => { dialogo.close(); document.body.classList.remove('pede-confirmacao'); if (/^#/.test(destino)) location.replace(destino); else location.href = destino; });
   aberto = { hash: location.hash, perguntar: d => { destino = d; sair.textContent = L('Sair', 'Leave'); if (!dialogo.open) dialogo.showModal(); ficar.focus(); } };
   const confirmar = (rotulo) => ev => {
     if (!document.body.classList.contains('em-foco') || !document.body.classList.contains('pede-confirmacao')) return;

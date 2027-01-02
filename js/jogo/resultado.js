@@ -1,7 +1,7 @@
 // Pangolin.db: como o resultado do banco aparece. Documentos, linhas, respostas do Redis, plano e erro; e embaixo o MEDIDOR em mosaico:
 // uma pedra por documento, acesa quando o banco a leu e dourada quando ela serviu. A conta vai sempre escrita ao lado.
 import { tx, L } from './i18n.js';
-import { h, s, rico } from './ui.js';
+import { h, s, rico, junto } from './ui.js';
 import { colorir } from './editor.js';
 import { mostra } from '../motor/doc.js';
 import { mostraG } from '../motor/grafo.js';
@@ -99,7 +99,7 @@ const MAXD = 12;
 let quadro = 0;
 const docs = ds => { const ds1 = ds.slice(0, MAXD); return h('div', { class: 'docs', tabindex: '0', role: 'region', 'aria-label': L(`Documentos, quadro ${++quadro}`, `Documents, panel ${quadro}`) }, ds1.map(d => h('pre', { class: 'doc' }, h('code', {}, colorir(curto(d), 'js')))), ds.length > MAXD ? h('p', { class: 'small' }, L(`e mais ${pl(ds.length - MAXD, 'documento', 'documentos')}`, `and ${pl(ds.length - MAXD, 'more document', 'more documents')}`)) : null, ds.length ? null : h('p', { class: 'small' }, L('Nenhum documento.', 'No documents.'))); };
 // documento que cabe numa linha fica numa linha: dá para comparar um com o outro
-function curto(d) { const t = mostra(d), u = t.replace(/\n\s*/g, ' '); return u.length <= 74 ? u : t; }
+function curto(d) { const t = mostra(d), u = t.replace(/\n\s*/g, ' '); return u.length <= 74 ? junto(u) : t; }
 const celula = v => (v === null || v === undefined ? h('span', { class: 'na' }, 'null') : typeof v === 'object' ? mostraG(v) : String(v));
 const linhas = x => regiao(L('Linhas devolvidas', 'Rows returned'), h('table', { class: 'tab-papel tab-r' }, h('caption', {}, h('span', { class: 'tab-tam' }, pl(x.linhas.length, L('linha', 'row'), L('linhas', 'rows')))), h('thead', {}, h('tr', {}, x.nomes.map((n, j) => h('th', { scope: 'col', class: x.linhas.length && x.linhas.every(l => typeof l[j] === 'number' || l[j] == null) && x.linhas.some(l => typeof l[j] === 'number') ? 'num' : null }, n)))), h('tbody', {}, x.linhas.slice(0, 20).map(l => h('tr', {}, l.map(v => h('td', { class: typeof v === 'number' ? 'num' : null }, celula(v))))), x.linhas.length > 20 ? h('tr', { class: 'mais' }, h('td', { colspan: x.nomes.length }, L(`e mais ${pl(x.linhas.length - 20, 'linha', 'linhas')}`, `and ${pl(x.linhas.length - 20, 'more row', 'more rows')}`))) : null)));
 const AJUDA = [

@@ -7,7 +7,7 @@
 //   cacar     marcar no texto as linhas que respondem à pergunta
 // Nada depende só de cor: certo tem ✓, errado tem ✕, e a palavra vem junto.
 import { tx, L, getLang } from './i18n.js';
-import { h, rico, limpar, anunciar } from './ui.js';
+import { h, rico, limpar, anunciar, junto } from './ui.js';
 import { trecho, colorir, criarEditor } from './editor.js';
 import { executar, conferir as confereMotor } from '../motor/rodar.js';
 import { mostraSaida, medidor, quadroGrafo, fotoDe, lingua, msgErro } from './resultado.js';
@@ -80,7 +80,7 @@ export function montar(ex) {
   // as peças ficam espalhadas numa ordem fixa, misturando as que servem e as que sobram
   const n = ex.pecas.length, ordem = ex.pecas.map((_, i) => i).sort((a, b) => ((a * 7 + 3) % n) - ((b * 7 + 3) % n) || a - b), dentro = []; let travado = false;
   const doc = h('pre', { class: 'saida', tabindex: '0', role: 'region', 'aria-label': L('O documento que você está montando', 'The document you\'re building') }), vez = h('p', { class: 'small', role: 'status' });
-  const linha = p => `  ${tx(p.c)}: ${tx(p.v)}`;
+  const linha = p => { const v = tx(p.v), l = `  ${tx(p.c)}: ${v}`; return l.length > 30 && /^\{ [^{}[\]]+ \}$/.test(v) ? `  ${tx(p.c)}: {\n${v.slice(2, -2).split(', ').map(x => `    ${x}`).join(',\n')}\n  }` : l; }; // um objeto comprido abre em linhas
   const pinta = () => { limpar(doc).append(h('code', {}, colorir(dentro.length ? `{\n${dentro.map(i => linha(ex.pecas[i])).join(',\n')}\n}` : '{\n}', 'js'))); vez.textContent = L(`${dentro.length} ${dentro.length === 1 ? 'peça' : 'peças'} na bandeja.`, `${dentro.length} ${dentro.length === 1 ? 'piece' : 'pieces'} on the tray.`); };
   const botoes = ordem.map(i => { const p = ex.pecas[i], b = h('button', { type: 'button', class: `peca pc${i % 5}`, 'aria-pressed': 'false', onclick: () => { if (travado) return; const k = dentro.indexOf(i); if (k >= 0) dentro.splice(k, 1); else dentro.push(i); b.setAttribute('aria-pressed', String(k < 0)); botoes.forEach(x => x.classList.remove('errada', 'certa')); pinta(); } }, h('span', { class: 'mk-c', 'aria-hidden': 'true' }), h('code', {}, tx(p.c)), h('small', {}, tx(p.v))); b.dataset.i = i; return b; });
   pinta();
@@ -101,7 +101,7 @@ export function esteira(ex) {
   const el = h('ol', { class: 'passos' }, ex.n.map((certo, i) => {
     const onde = h('div', { class: 'ps-tab' }), id = `ps${++serie}`, pede = ex.pede[i], inp = pede ? h('input', { id, type: 'text', inputmode: 'numeric', autocomplete: 'off', class: 'ps-num' }) : null, marca = h('span', { class: 'ps-marca', 'aria-hidden': 'true' });
     if (pede) campos.push({ i, inp, onde, marca, certo });
-    return h('li', { class: 'ps' }, h('div', { class: 'ps-cod' }, h('pre', {}, h('code', {}, colorir(i ? ets[i - 1] : `db.${col}.aggregate([ … ])`, 'js'))), pede ? h('p', { class: 'ps-q' }, h('label', { for: id }, L('Quantos documentos saem daqui?', 'How many documents come out?')), inp, marca) : h('p', { class: 'ps-q' }, h('b', {}, L(`${certo} documentos entram na esteira`, `${certo} documents go onto the belt`)))), onde);
+    return h('li', { class: 'ps' }, h('div', { class: 'ps-cod' }, h('pre', {}, h('code', {}, colorir(i ? junto(ets[i - 1]) : `db.${col}.aggregate([ … ])`, 'js'))), pede ? h('p', { class: 'ps-q' }, h('label', { for: id }, L('Quantos documentos saem daqui?', 'How many documents come out?')), inp, marca) : h('p', { class: 'ps-q' }, h('b', {}, L(`${certo} documentos entram na esteira`, `${certo} documents go onto the belt`)))), onde);
   }));
   const abre = c => { if (!c.onde.firstChild) c.onde.append(...mostraSaida(corre(c.i))); };
   return { el: h('div', {}, h('p', { class: 'instrucao' }, L('Preveja quantos saem de cada etapa. Os documentos aparecem quando o número bate.', 'Predict how many come out of each stage. The documents show up when the number matches.')), el), focar: () => campos[0].inp,
@@ -149,6 +149,7 @@ export function corredor({ motor, codigo, arquivo, antes = '', comLacuna, aoRoda
 }
 // o rascunho sobrevive a recarregar a página, só nesta aba e neste aparelho
 const CHAVE = 'pangolin-db:rascunhos';
+export const esquecerRascunhos = de => { for (const k of [...rascunhos.keys()]) if (k.includes(`|${de}`)) rascunhos.delete(k); guardaRascunhos(); };
 try { for (const [k, v] of Object.entries(JSON.parse(sessionStorage.getItem(CHAVE) || '{}'))) rascunhos.set(k, v); } catch { /* sem sessão guardada */ }
 const guardaRascunhos = () => { try { sessionStorage.setItem(CHAVE, JSON.stringify(Object.fromEntries([...rascunhos].slice(-12)))); } catch { /* navegador sem espaço */ } };
 const OLHA = { lidas: [' documentos ou linhas lidos', ' documents or rows read'], parts: [' partições lidas', ' partitions read'], placas: [' servidores lidos', ' servers read'], escritas: [' gravações', ' writes'], indices: [' índices', ' indexes'] };
@@ -170,7 +171,7 @@ function explicaFalta(f, outros) {
 export function codigo(ex) {
   const casos = ex.casos.map(c => ({ ...c, nome: undefined, porque: undefined, antes: c.antes ? la(c.antes) : undefined, sonda: c.sonda ? la(c.sonda) : undefined, x: la(c.x) })).map(c => JSON.parse(JSON.stringify(c))); let res = null;
   const P = { motor: ex.motor, antes: la(ex.antes) || '', solucao: la(ex.solucao), casos };
-  const K = corredor({ motor: ex.motor, codigo: la(ex.inicial), arquivo: tx(ex.arquivo), guardar: `${getLang()}|${ex.enunciado?.pt ?? ''}`, antes: P.antes, comLacuna: la(ex.inicial).includes('___'),
+  const K = corredor({ motor: ex.motor, codigo: la(ex.inicial), arquivo: tx(ex.arquivo), guardar: `${getLang()}|${ex.chave ?? ex.enunciado?.pt ?? ''}`, antes: P.antes, comLacuna: la(ex.inicial).includes('___'),
     aoRodar: (r, texto) => { res = confereMotor(P, texto); anunciar(L(`${res.filter(c => c.ok).length} de ${res.length} certos`, `${res.filter(c => c.ok).length} of ${res.length} right`)); if (r.erro && ex.motor !== 'kv' && !ex.casos.some(c => c.olha === 'erro')) return null; return varal(res.map((c, i) => [ex.casos[i].nome, c.ok, c.ok ? '' : explicaFalta(c.falta, !!ex.casos[i].antes)])); } });
   return {
     el: h('div', { class: 'cd' }, h('div', { class: 'quadro q-editor' }, h('p', { class: 'q-tit' }, h('code', {}, tx(ex.arquivo)), h('small', {}, L('você escreve aqui', 'you write here'))), K.ed.el, h('div', { class: 'cd-pe' }, K.bRodar, K.estado)), K.painel),

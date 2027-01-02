@@ -1,7 +1,7 @@
 // Pangolin.db: a bancada. A pessoa prevê, escolhe, roda e compara. A conta é feita na hora, no aparelho: por um dos simuladores
 // (js/motor/sims.js: cidades, festival, cópias…) ou pelo próprio motor do banco. Mesmas escolhas, mesmo resultado.
 import { tx, L, getLang } from './i18n.js';
-import { h, s, rico, limpar, anunciar } from './ui.js';
+import { h, s, rico, limpar, anunciar, junto } from './ui.js';
 import { trecho } from './editor.js';
 import { lingua, medidor, mosaico } from './resultado.js';
 import { executar, lidas } from '../motor/rodar.js';
@@ -66,7 +66,7 @@ export function bancada(ex) {
   const aviso = h('p', { class: 'ms-aviso', hidden: true }, L('Você mudou a escolha. Rode de novo.', 'You changed your choice. Run it again.'));
   const opcoes = (nome, ops, marcado, aoMudar) => ops.map((o, i) => { const id = `${nome}-${i}`, inp = h('input', { type: 'radio', name: nome, id, value: String(i), onchange: () => aoMudar(i) }); if (marcado === i) inp.checked = true; return h('div', { class: 'ms-op' }, inp, h('label', { for: id }, rico(o, 'span'))); });
   const monta = () => { let c = la(ex.codigo); for (const k of ex.campos) { const o = k.ops.find(z => z.v === v[k.id]); c = c.replaceAll(`{${k.id}}`, o ? tx(o.c ?? o.t).replace(/`/g, '') : '___'); } return c; };
-  const pintaCod = () => { if (ex.codigo) limpar(cod).append(trecho(monta().replace(/: (?=[^\n])|\{ | (?=\})/g, x => x.replace(' ', '\u00a0')), L('O que vai rodar', 'What will run'), lingua(ex.motor))); };
+  const pintaCod = () => { if (ex.codigo) limpar(cod).append(trecho(junto(monta()), L('O que vai rodar', 'What will run'), lingua(ex.motor))); };
   const calcula = () => { if (ex.sim) return SIMS[ex.sim]({ ...(ex.fixos || {}), ...v }); const r = executar({ motor: ex.motor, antes: la(ex.antes) || '', codigo: monta() }); return { m: Object.fromEntries(Object.entries(ex.mede).map(([k, q]) => [k, MEDE[q](r)])), leit: r.leit }; };
   const prever = ex.prever ? h('fieldset', { class: 'ms-campo um prever' }, h('legend', {}, L('Antes de rodar: ', 'Before running: '), rico(ex.prever.q, 'span')), opcoes(`pv${n}`, ex.prever.ops, null, i => { if (rodadas.length) return; previu = i; })) : null;
   const campos = ex.campos.map((c, ci) => { const f = h('fieldset', { class: 'ms-campo um' }, h('legend', {}, rico(c.rot, 'span')), c.nota ? rico(c.nota, 'p', { class: 'small' }) : null, h('div', { class: 'ms-ops' }, opcoes(`bc${n}-${ci}`, c.ops.map(o => o.t), c.ops.findIndex(o => o.v === v[c.id]), i => { v[c.id] = c.ops[i].v; pintaCod(); if (rodadas.length) { sujo = true; aviso.hidden = false; volta.classList.add('velha'); } }))); entradas.push([c, f]); return f; });

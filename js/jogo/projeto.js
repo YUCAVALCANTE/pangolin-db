@@ -5,6 +5,7 @@ import { t, tx, L } from './i18n.js';
 import { h, rico, ricoBlocos, fala, anunciar, limpar, rodape, cena } from './ui.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
+import { esquecerRascunhos } from './quadros.js';
 import { contexto, montarExercicio } from './exercicios.js';
 import { guia } from './mascote.js';
 import { som } from './sons.js';
@@ -35,17 +36,18 @@ export function telaProjeto(C, raiz) {
       h('section', { class: 'ideia' }, h('h2', {}, L('Como funciona', 'How it works')), ricoBlocos(P.como), h('ol', { class: 'pf-passos' }, P.decisoes.map(d => h('li', {}, tx(d.tema), d.lab ? h('small', {}, BANCADA()) : null)))));
     dizer(L('Hoje a praça é sua. Eu só seguro a pedrinha.', 'Today the plaza is yours. I\'ll just hold the pebble.')); G.reagir('feliz');
     limpar(F.botoes).append(h('button', { type: 'button', class: 'btn tinta', onclick: () => { i = escolhas.length; passo(); } }, escolhas.length ? L(`Continuar do passo ${escolhas.length + 1}`, `Resume at step ${escolhas.length + 1}`) : L('Começar o projeto', 'Start the project')));
-    if (escolhas.length) F.botoes.prepend(h('button', { type: 'button', class: 'btn vazado', onclick: () => { escolhas.length = 0; E.guardarRascunho(null); i = 0; passo(); } }, L('Começar de novo', 'Start over'))); foco();
+    if (escolhas.length) F.botoes.prepend(h('button', { type: 'button', class: 'btn vazado', onclick: () => { esquecerRascunhos('projeto|'); escolhas.length = 0; E.guardarRascunho(null); i = 0; passo(); } }, L('Começar de novo', 'Start over'))); foco();
   }
   function passo() {
     F.progresso(i / N, { atual: i + 1, total: N }); F.pedirConfirmacao(true); G.reagir(null);
-    const d = P.decisoes[i], x = montarExercicio(d.lab || { tipo: 'escolha', enunciado: d.enunciado, opcoes: d.opcoes });
+    const d = P.decisoes[i], x = montarExercicio(d.lab ? { ...d.lab, chave: `projeto|${i}` } : { tipo: 'escolha', enunciado: d.enunciado, opcoes: d.opcoes });
     const aviso = h('p', { class: 'retorno aviso', hidden: true, role: 'status' });
-    limpar(F.corpo).append(h('p', { class: 'kicker' }, `${t('projeto')} · ${tx(d.tema)}`), rico(d.enunciado, 'h1', { tabindex: '-1' }), (d.contexto || []).map(contexto), x.el, aviso);
+    limpar(F.corpo).append(h('p', { class: 'kicker' }, `${t('projeto')} · ${tx(d.tema)}`), rico(d.enunciado, 'h1', { tabindex: '-1' }), [...(d.contexto || []), ...(d.lab?.contexto || [])].map(contexto), x.el, aviso);
     dizer(d.lab ? L('Aqui não tem dica. Registre quando achar que está pronto.', 'No hints here. Record it when you think it\'s ready.') : L('Pense em quem vai comprar e vender nesta praça.', 'Think about who will buy and sell in this plaza.'));
     limpar(F.botoes).append(d.lab ? x.recomecar : null, h('button', { type: 'button', class: 'btn tinta', onclick: async e => {
       const bt = e.currentTarget; if (bt.getAttribute('aria-disabled')) return; bt.setAttribute('aria-disabled', 'true'); let r; try { r = await x.conferir(); } catch { r = { vazio: t('naoConferiu') }; } finally { bt.removeAttribute('aria-disabled'); } if (!x.el.isConnected) return;
       if (r.vazio) { aviso.hidden = false; aviso.textContent = r.vazio; anunciar(r.vazio); return; }
+      if (d.lab) esquecerRascunhos(`projeto|${i}`);
       escolhas[i] = d.lab ? { ok: !!r.ok } : [...F.corpo.querySelectorAll('input[type=radio]')].findIndex(y => y.checked);
       i++; E.guardarRascunho(i < N ? [...escolhas] : null); i < N ? passo() : parecer();
     } }, L('Registrar', 'Record'))); foco();
@@ -65,7 +67,7 @@ export function telaProjeto(C, raiz) {
       ok ? h('section', { class: 'nota-final' }, h('p', { class: 'q-tit' }, L('O registro entregue', 'The delivered record')), h('pre', { tabindex: '0', role: 'region', 'aria-label': L('Registro de decisão', 'Decision record') }, registro(P, escolhas)), h('p', { class: 'acoes' }, h('button', { type: 'button', class: 'btn vazado', onclick: () => baixar(L('praca-nova.js', 'new-plaza.js'), roteiroDoProjeto(P), 'text/javascript;charset=utf-8') }, L('Baixar para rodar no MongoDB', 'Download to run on MongoDB')), h('button', { type: 'button', class: 'btn vazado', onclick: () => baixar(L('registro-de-decisao.md', 'decision-record.md'), registro(P, escolhas)) }, L('Baixar o registro', 'Download the record')))) : null,
       h('ol', { class: 'parecer' }, P.decisoes.map((d, k) => { const p = pts(d, k), m = max(d); return h('li', { class: p === m ? 'cheio' : 'parcial' }, h('p', { class: 'par-tit' }, h('b', {}, tx(d.tema)), h('span', {}, `${p === m ? '✓ ' : ''}${p}/${m}`)), rico(d.lab ? (p === m ? d.porque_ok : d.porque_nao) : d.opcoes[escolhas[k]].porque)); })));
     dizer(ok ? L('Você desenhou, mediu, quebrou e defendeu. Leve o arquivo e repita num banco de verdade.', 'You designed, measured, broke and defended it. Take the file and repeat it on a real database.') : L('Leia o parecer de cada passo e tente de novo. Vale a melhor nota.', 'Read the verdict on each step and try again. Your best score counts.'));
-    limpar(F.botoes).append(h('button', { type: 'button', class: 'btn vazado', onclick: () => { escolhas.length = 0; abertura(); } }, L('Refazer', 'Redo')), ok ? h('a', { class: 'btn vazado', href: '#/oficina' }, t('oficina')) : null, ok ? h('a', { class: 'btn tinta', href: '#/certificado' }, t('certificado')) : null);
+    limpar(F.botoes).append(h('button', { type: 'button', class: 'btn vazado', onclick: () => { esquecerRascunhos('projeto|'); escolhas.length = 0; abertura(); } }, L('Refazer', 'Redo')), ok ? h('a', { class: 'btn vazado', href: '#/oficina' }, t('oficina')) : null, ok ? h('a', { class: 'btn tinta', href: '#/certificado' }, t('certificado')) : null);
     foco(); anunciar(F.corpo.querySelector('h1').textContent);
   }
   abertura();
