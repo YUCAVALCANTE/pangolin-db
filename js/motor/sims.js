@@ -8,9 +8,9 @@ export const SIMS = {
   // quórum entre três mesas: gravações e leituras seguidas, com a configuração escolhida
   cidades({ W = 2, R = 2, modo = 'quorum', corte = '', fora = '', le = 2, ritmo = 60, roteiro = 'precos', n = 3, espera = 0 }) {
     const at = n === 5 ? [[0, 20, 40, 90, 120], [20, 0, 30, 80, 110], [40, 30, 0, 60, 90], [90, 80, 60, 0, 40], [120, 110, 90, 40, 0]] : [[0, 40, 90], [40, 0, 60], [90, 60, 0]], ev = [];
-    for (let i = 0; i < 4; i++) { ev.push({ em: i * 300, q: 'grava', v: 20 + i * 5, por: 0, W: +W }); if (roteiro === 'precos') { ev.push({ em: i * 300 + ritmo + +espera, q: 'le', por: +le, R: +R }); ev.push({ em: i * 300 + 240, q: 'le', por: 1, R: +R }); } else ev.push({ em: i * 300 + 150, q: 'le', por: +le, R: +R }); }
-    const s = simular({ n, W: +W, R: +R, modo, atraso: at, eventos: ev, inicial: 15, corte: corte ? { de: 250, ate: 1300, lado: [+corte] } : null, fora: fora !== '' ? { i: +fora, de: 250, ate: 1300 } : null });
-    return { m: { velhas: s.velhas, recG: s.recusaG, recL: s.recusaL, tG: s.tGrava, tL: s.tLe, rec: s.recusadas }, v: { tipo: 'cidades', s, n, corte: corte ? { de: 250, ate: 1300, lado: [+corte] } : null, fora: fora !== '' ? { i: +fora, de: 250, ate: 1300 } : null } };
+    for (let i = 0; i < 4; i++) { const t = i * 500; ev.push({ em: t, q: 'grava', v: 20 + i * 5, por: 0, W: +W }); if (roteiro === 'precos') { ev.push({ em: t + 60 + +espera, q: 'le', por: +le, R: +R }); ev.push({ em: t + 200 + +espera, q: 'le', por: +le, R: +R }); ev.push({ em: t + 450, q: 'le', por: 1, R: +R }); } else ev.push({ em: t + 150, q: 'le', por: +le, R: +R }); }
+    const J = { de: 450, ate: 1700 }, s = simular({ n, W: +W, R: +R, modo, atraso: at, lag: [0, 100, 200, 220, 240], eventos: ev, inicial: 15, corte: corte !== '' ? { ...J, lado: [+corte] } : null, fora: fora !== '' ? { i: +fora, ...J } : null });
+    return { m: { velhas: s.velhas, recG: s.recusaG, recL: s.recusaL, tG: s.tGrava, tL: s.tLe, rec: s.recusadas, soma: +W + +R }, v: { tipo: 'cidades', s, n, corte: corte !== '' ? { ...J, lado: [+corte] } : null, fora: fora !== '' ? { i: +fora, ...J } : null } };
   },
   // o festival: 12.000 pedidos num minuto, 30 bancas de tamanhos diferentes; a banca 12 é a da Dona Suri
   festival({ chave = 'dia', placas = 4, partes = 1, limite = 4500, modo = 'hash', dias = 1, grande = .1 }) {

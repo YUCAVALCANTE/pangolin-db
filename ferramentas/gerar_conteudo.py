@@ -4,12 +4,12 @@ import json, os, sys
 from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
-from conteudo import ATOS, MUNDOS, FALTAM, grava_cache
+from conteudo import ATOS, MUNDOS, FALTAM
 RAIZ = AQUI.parent
 SITE = json.loads((RAIZ / "conteudo" / "site.json").read_text(encoding="utf-8"))
 
 missoes = []
-for n in [int(x) for x in os.environ.get("PCK_ATOS", "1,2,3,4").split(",")]:
+for n in [int(x) for x in os.environ.get("PNG_ATOS", "1,2,3,4").split(",")]:
     try:
         mod = __import__(f"ato{n}")
     except ModuleNotFoundError:
@@ -20,7 +20,6 @@ try:
 except ModuleNotFoundError:
     PROJETO = None
 
-if "--conferir" not in sys.argv: grava_cache(not os.environ.get("PCK_ATOS"))
 if FALTAM: sys.exit("palavras do código sem tradução no glossário (ferramentas/glossario.txt): " + " ".join(sorted(FALTAM)))
 ids = [m["id"] for m in missoes]
 assert len(ids) == len(set(ids)), "ids repetidos"
@@ -39,7 +38,7 @@ dados = {"versao": 1, "atos": ATOS, "mundos": mundos, "ordem": [x for mu in mund
 if PROJETO:
     dados["projeto"] = PROJETO
 texto = json.dumps(dados, ensure_ascii=False, separators=(",", ":"))
-arq = Path(os.environ["PCK_SAIDA"]) if os.environ.get("PCK_SAIDA") else RAIZ / "conteudo" / "jogo.json"
+arq = Path(os.environ["PNG_SAIDA"]) if os.environ.get("PNG_SAIDA") else RAIZ / "conteudo" / "jogo.json"
 if "--conferir" in sys.argv:
     if not arq.exists() or arq.read_text(encoding="utf-8") != texto:
         sys.exit("conteudo/jogo.json desatualizado: rode python3 ferramentas/gerar_conteudo.py")

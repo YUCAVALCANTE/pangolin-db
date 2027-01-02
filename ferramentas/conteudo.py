@@ -1,19 +1,16 @@
-"""Peacock.r: peças para escrever o conteúdo das missões em Python (PT e EN lado a lado).
+"""Pangolin.db: peças para escrever o conteúdo das missões em Python (PT e EN lado a lado).
 Os arquivos ato1.py … ato4.py usam estas funções; gerar_conteudo.py junta tudo em conteudo/jogo.json.
 
-O código em R é escrito uma vez, com nomes em português, dentro de cod(...). A versão em inglês sai do glossário
-(ferramentas/glossario.txt), palavra por palavra (por_dia vira per_day). Comentários e frases vão entre «português|inglês».
-Tabelas, gráficos e saídas mostrados no jogo nunca são digitados: R(...) roda o código nos dois idiomas, no R do computador,
-e guarda a resposta em ferramentas/cache_r.json (o CI usa o cache e não precisa de R para conferir o conteúdo)."""
-import atexit, hashlib, json, os, re, subprocess
+O código das consultas é escrito uma vez, com nomes em português, dentro de cod(...). A versão em inglês sai do glossário
+(ferramentas/glossario.txt), palavra por palavra (banca vira stall). Comentários e frases vão entre «português|inglês».
+Nenhuma resposta de banco é digitada: o jogo roda a consulta na hora, e aqui o mesmo motor (js/motor, pelo Node) confere que cada
+solução passa, que cada código inicial falha e que cada número pedido é o que o motor mede, nos dois idiomas."""
+import atexit, json, re, subprocess
 from pathlib import Path
 AQUI = Path(__file__).resolve().parent; RAIZ = AQUI.parent
 
 GLOSS = dict(x.split("=") for x in (AQUI / "glossario.txt").read_text(encoding="utf-8").split())
-IGUAIS = set((AQUI / "nomes_r.txt").read_text(encoding="utf-8").split()) | set("""csv tsv txt qmd rds html pdf png md r R na rm x y z i j k n f p m d id df aes by drop sd se lm fill colour color size shape alpha linetype dashed bins binwidth width height
-names_to values_to names_from values_from values_fill names_transform names_prefix sep digits decreasing sort wt name method level conf int term estimate std error statistic value low high fitted resid squared nobs decimal_mark grouping_mark encoding latin1 utf UTF col_types show_col_types file format breaks labels limits title subtitle caption label dodge stack identity free free_x free_y none top bottom loess span
-species island bill_len bill_dep flipper_len body_mass sex year female male Adelie Gentoo Chinstrap Biscoe Dream Torgersen Pygoscelis adeliae papua antarctica Penguin penguin Ozone Temp Wind Month Day cyl mpg wt am params data raw select keep groups last too_few too_many error keep_all relationship many one to every each direction down up fun na_rm with_ties prop replace default start end length out along first left right both side pattern replacement string Peacock Ocelo ISBN CPF CEP kg cm mm g A B C D E F Q1 Q2 Q3 Q4
-library tidyverse dplyr ggplot2 readr tidyr stringr lubridate purrr broom testthat forcats renv quarto here Quarto RStudio YAML TRUE FALSE NULL NA Inf NaN function if else for in while repeat next return Date numeric character logical integer double factor list vector dbl chr int lgl fct date""".split())
+IGUAIS = set((AQUI / "nomes_bancos.txt").read_text(encoding="utf-8").split())
 _ID = re.compile(r"\\(?:x[0-9a-f]{2}|[nt])|(?:(?<![\w\])$.])\.)?[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ_0-9]*(?:\.[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ_0-9]*)*")
 FALTAM = set()
 def _palavra(w):
@@ -23,7 +20,6 @@ def _palavra(w):
 def _nome(m, avisa=True):
     w = m.group(0)
     if w[0] == "\\": return w
-    if w == "data" and re.match(r"\s*=\s*[\w.]+\)", m.string[m.end():]): return w   # o argumento data= de lm() e companhia
     if w in GLOSS: return GLOSS[w]
     if w in IGUAIS: return w
     t = _palavra(w)
@@ -49,48 +45,35 @@ def L(pt, en):
     def troca(m): c = next(k for k in ("```", "``", "`") if m.group(0).startswith(k)); return c + traduz(m.group(0)[len(c):-len(c)]) + c
     return {"pt": re.sub(r"«([^|»]*)\|[^»]*»", r"\1", pt), "en": re.sub(r"```\n.+?\n```(?!`)|``.+?``(?!`)|`[^`]+`", troca, en, flags=re.S)}
 
-# ---------- o R do computador, com cache ----------
-_ARQ = AQUI / "cache_r.json"; _CACHE = json.loads(_ARQ.read_text(encoding="utf-8")) if _ARQ.exists() else {}; _USADAS = {}; PEDIDOS = {}; _proc = None
-_MOTOR = hashlib.sha1(b"".join((RAIZ / "r" / f"{f}.R").read_bytes() for f in ("pacotes", "graficos", "preludio"))).hexdigest()[:10]
-_LACO = r'''for (f in c("pacotes", "graficos", "preludio")) source(file.path(Sys.getenv("PCK_RAIZ"), "r", paste0(f, ".R")), encoding = "UTF-8"); con <- file("stdin", "r", encoding = "UTF-8")
-while (length(l <- readLines(con, 1))) { a <- eval(parse(text = l, encoding = "UTF-8")); options(pck.n = a$n); r <- tryCatch(.json(.rodar(a$codigo, a$casos, a$antes)), error = function(e) .json(list(falhou = conditionMessage(e)))); cat("\n@@", r, "\n", sep = ""); flush(stdout()) }'''
-def _pede(codigo, antes, casos, n):
+# ---------- o motor do jogo, no Node ----------
+_proc = None; PEDIDOS = []
+def _pede(o):
     global _proc
-    if _proc is None:
-        _proc = subprocess.Popen([os.environ.get("PCK_RSCRIPT", "Rscript"), "-e", _LACO], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8", env={**os.environ, "LC_ALL": "C.UTF-8", "PCK_RAIZ": str(RAIZ)}); atexit.register(_proc.kill)
-    q = lambda s: json.dumps(s, ensure_ascii=False)
-    cs = ",".join(f"list({'' if c.get('antes') is None else 'antes=' + q(c['antes']) + ','}teste={q(c['teste'])})" for c in casos)
-    _proc.stdin.write(f"list(codigo={q(codigo)},antes={q(antes)},casos=list({cs}),n={n}L)\n"); _proc.stdin.flush()
-    while True:
-        l = _proc.stdout.readline()
-        if not l: raise SystemExit("o R caiu em: " + codigo)
-        if l.startswith("@@"): return json.loads(l[2:])
-def roda(codigo, antes="", casos=(), n=8):
-    k = hashlib.sha1(json.dumps([_MOTOR, codigo, antes, list(casos), n], ensure_ascii=False).encode()).hexdigest()[:16]
-    PEDIDOS[k] = (codigo, antes)
-    if k not in _CACHE: _CACHE[k] = _pede(codigo, antes, casos, n)
-    _USADAS[k] = _CACHE[k]; return _CACHE[k]
-def grava_cache(so_usadas): _ARQ.write_text(json.dumps(dict(sorted((_USADAS if so_usadas else _CACHE).items())), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-def _dois(src, antes, tipo, n=8, qual=-1):
-    s, a, r = cod(src), cod(antes), {}
+    if _proc is None: _proc = subprocess.Popen(["node", str(AQUI / "motor_node.mjs")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8"); atexit.register(_proc.kill)
+    _proc.stdin.write(json.dumps(o, ensure_ascii=False) + "\n"); _proc.stdin.flush(); r = json.loads(_proc.stdout.readline()); assert "falhou" not in r, (o, r); return r
+def roda(motor, codigo, antes="", erro=False):
+    """Roda nos dois idiomas e devolve {pt, en}. Falha se o código der erro (ou se não der, com erro=True)."""
+    c, a = cod(codigo), cod(antes); r = {}
     for l in ("pt", "en"):
-        x = roda(s[l], a[l], n=n); assert not x.get("erro") and "falhou" not in x, (s[l], x); achou = [z for z in x["sai"] if z["t"] == tipo]; assert achou, (s[l], x); r[l] = achou[qual]
-    return r
-def tab(src, antes="", n=8): return _dois(src, antes, "tabela", n)
-def valor(src, antes=""): return float(_dois(f"cat(format({src}, digits = 12))", antes, "texto")["pt"]["txt"])
+        r[l] = _pede({"motor": motor, "antes": a[l], "codigo": c[l]}); assert not r[l]["antesErro"], (a[l], r[l]["antesErro"]); assert erro is None or motor == "kv" or r[l]["erro"] == erro, (c[l], r[l]["sai"][-1:])
+    PEDIDOS.append((motor, a["pt"], c["pt"])); return r
+_MED = {"lidas": lambda r: r["leit"]["docs"] if r["leit"]["tipo"] == "doc" else r["leit"]["lidas"] if r["leit"]["tipo"] == "col" else r["leit"]["nos"] if r["leit"]["tipo"] == "grafo" else r["leit"]["toques"], "chaves": lambda r: r["leit"]["chaves"], "total": lambda r: r["leit"]["total"], "devolvidos": lambda r: r["leit"].get("devolvidos", r["leit"].get("devolvidas")),
+        "parts": lambda r: len(r["leit"]["parts"]), "placas": lambda r: len(r["leit"]["placas"]), "escritas": lambda r: r["esc"]}
+def mede(motor, codigo, antes="", qual="lidas"):
+    """O número que o medidor mostra: serve de resposta de um exercício de número."""
+    r = roda(motor, codigo, antes); v = [_MED[qual](r[l]) for l in ("pt", "en")]; assert v[0] == v[1], (codigo, v); return v[0]
 
 # ---------- contextos ----------
 def codigo(arquivo, src): return {"tipo": "codigo", "arquivo": cod(arquivo), "codigo": cod(src)}
-def saida(src, antes="", titulo=None):
-    """O que o R mostra no console ao rodar src (textos e avisos, na ordem)."""
-    s, a, r = cod(src), cod(antes), {}
-    for l in ("pt", "en"): r[l] = "\n".join(z.get("txt") or ("Warning: " if z["t"] == "aviso" else "Error: " if z["t"] == "erro" else "") + z["msg"] for z in roda(s[l], a[l])["sai"] if z["t"] in ("texto", "aviso", "mensagem", "erro")); assert r[l], s[l]
-    return {"tipo": "saida", "texto": r, **({"titulo": titulo} if titulo else {})}
 def texto(pt, en, titulo=None): return {"tipo": "saida", "texto": {"pt": pt, "en": en}, **({"titulo": titulo} if titulo else {})}
-def dados(nome, src=None, antes="", legenda=None, n=12): return {"tipo": "dados", "nome": cod(nome), "tab": tab(src or nome, antes, n), **({"legenda": legenda} if legenda else {})}
-def grafico(src, antes="", alt=None, legenda=None): return {"tipo": "grafico", "spec": {k: v["spec"] for k, v in _dois("library(tidyverse)\n" + src.strip("\n"), antes, "grafico").items()}, **({"alt": alt} if alt else {}), **({"legenda": legenda} if legenda else {})}
+def rodado(motor, src, antes="", titulo=None, erro=False, so=False, medidor=True):
+    """Código e resposta do motor, calculada na tela. so=True esconde o código (mostra só os dados)."""
+    roda(motor, src, antes, erro); return {"tipo": "rodado", "motor": motor, "codigo": cod(src), **({"antes": cod(antes)} if antes else {}), **({"titulo": titulo} if titulo else {}), **({"so": True} if so else {}), **({} if medidor else {"semMedidor": True})}
+def colecao(nome, antes, n=8, motor="doc"): return rodado(motor, f"db.{nome}.find().limit({n})" if motor == "doc" else f"SELECT * FROM {nome} LIMIT {n};", antes, so=True, titulo=cod(nome), medidor=False)
+def desenho(antes, legenda=None): roda("grafo", "MATCH (n) RETURN count(n)", antes); return {"tipo": "grafo", "antes": cod(antes), **({"legenda": legenda} if legenda else {})}
 def tabela(colunas, linhas, legenda=None): return {"tipo": "tabela", "colunas": colunas, "linhas": linhas, **({"legenda": legenda} if legenda else {})}
 def nota(texto, titulo=None): return {"tipo": "nota", "texto": texto, **({"titulo": titulo} if titulo else {})}
+def real(pt, en): return nota(L(pt, en), L("No banco de verdade", "In the real database"))
 
 # ---------- exercícios ----------
 def _base(tipo, enunciado, explica, pistas, contexto=None, **extra):
@@ -149,25 +132,36 @@ def cacar(enunciado, arquivo, src, alvos, explica, pistas, porques=None, context
                  porques={str(onde(k)): v for k, v in (porques or {}).items()} or None)
 
 # ---------- os exercícios próprios do jogo ----------
-def marcar(enunciado, nome, src, modo, alvos, explica, pistas, antes="", porques=None, contexto=None, apoio=None):
-    """modo: linha, coluna ou celula. alvos: números de linha (de 1), nomes de coluna ou (linha, coluna). porques: {alvo errado: motivo}."""
-    t = tab(src, antes, 14); nomes = _l(t["pt"]["nomes"])
-    ch = lambda a: str(a - 1) if modo == "linha" else str(nomes.index(a)) if modo == "coluna" else f"{a[0] - 1}-{nomes.index(a[1])}"
-    return _base("marcar", enunciado, explica, pistas, contexto, apoio=apoio, nome=cod(nome), tab=t, modo=modo, alvos=[ch(a) for a in alvos], porques={ch(k): v for k, v in (porques or {}).items()} or None)
-_l = lambda v: v if isinstance(v, list) else [v]
-def passos(enunciado, src, pede, explica, pistas, antes="", porques=None, contexto=None, apoio=None):
-    """src: uma corrente com |>. pede: para cada passo (o 1º é a tabela de partida), 'linhas', 'colunas' ou None."""
-    s, a, r = cod("library(tidyverse)\n" + src.strip("\n")), cod(antes), {}
-    for l in ("pt", "en"): x = roda(s[l], a[l]); assert x.get("passos"), (s[l], x); r[l] = x["passos"]
-    assert len(r["pt"]) == len(pede) and any(pede), (len(r["pt"]), pede); assert [p["tab"]["linhas"] for p in r["pt"]] == [p["tab"]["linhas"] for p in r["en"]]
-    return _base("passos", enunciado, explica, pistas, contexto, apoio=apoio, passos=r, pede=pede, porques={str(k): v for k, v in (porques or {}).items()} or None)
-def caso(nome, teste, antes=None, porque=None): return {"nome": nome, "teste": cod(teste), **({"antes": cod(antes)} if antes is not None else {}), **({"porque": porque} if porque else {})}
-def emR(enunciado, arquivo, inicial, casos, solucao, explica, pistas, antes="", mostra=None, fixo=None, contexto=None, apoio=None):
-    """A pessoa escreve R de verdade. mostra = nomes das tabelas de `antes` exibidas acima do editor. O inicial precisa falhar e a solução passar."""
-    i, s, a = cod(inicial), cod(solucao), cod(antes); ex = _base("codigo", enunciado, explica, pistas, contexto, apoio=apoio, arquivo=cod(arquivo), inicial=i, casos=casos, solucao=s, antes=a if antes else None, dados=[{"nome": cod(x), "tab": tab(x, antes, 10)} for x in (mostra or [])] or None, fixo={"arquivo": cod(fixo[0]), "codigo": cod(fixo[1])} if fixo else None)
+def com(ex, prova): ex["prova"] = prova; return ex   # o que aparece depois do acerto: a consulta rodada, com as pedras lidas
+def montar(enunciado, titulo, pecas, explica, pistas, contexto=None, apoio=None):
+    """Montar um documento com peças soltas. pecas = [(campo, valor em código, certa, porquê se sobrar)]"""
+    return _base("montar", enunciado, explica, pistas, contexto, apoio=apoio, titulo=titulo, pecas=[{"c": cod(c), "v": cod(v), "certa": ok, **({"porque": p} if p else {})} for c, v, ok, p in pecas])
+def marcar(enunciado, nome, colunas, linhas, modo, alvos, explica, pistas, porques=None, contexto=None, apoio=None):
+    """modo: linha, coluna ou celula. alvos: número da linha (de 1), número da coluna (de 1) ou (linha, coluna)."""
+    ch = lambda a: f"{a[0] - 1}-{a[1] - 1}" if modo == "celula" else str(a - 1)
+    return _base("marcar", enunciado, explica, pistas, contexto, apoio=apoio, nome=cod(nome), colunas=[cod(c) if isinstance(c, str) else c for c in colunas], linhas=[[cod(v) if isinstance(v, str) else v for v in l] for l in linhas], modo=modo, alvos=[ch(a) for a in alvos], porques={ch(k): v for k, v in (porques or {}).items()} or None)
+def esteira(enunciado, col, etapas, pede, explica, pistas, antes="", porques=None, contexto=None, apoio=None):
+    """aggregate etapa por etapa. pede[i]: True para prever quantos documentos saem da etapa i (a 0 é a coleção)."""
+    assert len(pede) == len(etapas) + 1 and any(pede); es = [cod(e) for e in etapas]; c = cod(col); a = cod(antes); n = {}
     for l in ("pt", "en"):
-        cs = [{"antes": c["antes"][l] if "antes" in c else None, "teste": c["teste"][l]} for c in casos]; r = roda(s[l], a[l], cs); assert r.get("ok"), ("a solução não passa", l, s[l], json.dumps(r, ensure_ascii=False)[-900:]); q = roda(i[l], a[l], cs); assert not q.get("ok"), ("o código inicial já passa", i[l])
-    return ex
+        n[l] = [(_pede({"motor": "doc", "antes": a[l], "codigo": f"db.{c[l]}.aggregate([{', '.join(e[l] for e in es[:i])}])"})["sai"][-1])["n"] for i in range(len(es) + 1)]
+    assert n["pt"] == n["en"], n; PEDIDOS.append(("doc", a["pt"], f"db.{c['pt']}.aggregate([{', '.join(e['pt'] for e in es)}])"))
+    return _base("esteira", enunciado, explica, pistas, contexto, apoio=apoio, col=c, etapas=es, pede=pede, n=n["pt"], antes=a, porques={str(k): v for k, v in (porques or {}).items()} or None)
+def tracar(enunciado, antes, modo, alvos, explica, pistas, porques=None, contexto=None, apoio=None):
+    """Tocar nos nós do grafo. modo: 'rota' (na ordem) ou 'grupo' (qualquer ordem). alvos: nomes em português."""
+    roda("grafo", "MATCH (n) RETURN count(n)", antes)
+    return _base("tracar", enunciado, explica, pistas, contexto, apoio=apoio, antes=cod(antes), modo=modo, alvos=[cod(x) for x in alvos], porques=[{"n": cod(k), "t": v} for k, v in (porques or {}).items()] or None)
+def caso(nome, sonda=None, antes=None, olha="saida", op=None, x=None, solta=False, porque=None): return {"nome": nome, "olha": olha, **({"sonda": cod(sonda)} if sonda else {}), **({"antes": cod(antes)} if antes is not None else {}), **({"op": op} if op else {}), **({"x": cod(x) if isinstance(x, str) else x} if x is not None else {}), **({"solta": True} if solta else {}), **({"porque": porque} if porque else {})}
+def _so(c, l): return {k: (v[l] if isinstance(v, dict) and "pt" in v else v) for k, v in c.items() if k not in ("nome", "porque")}
+def emB(enunciado, motor, inicial, casos, solucao, explica, pistas, antes="", mostra=None, contexto=None, apoio=None, arquivo=None):
+    """A pessoa escreve a consulta de verdade. mostra = contextos exibidos acima do editor. O inicial precisa falhar e a solução passar."""
+    i, s, a = cod(inicial), cod(solucao), cod(antes)
+    for l in ("pt", "en"):
+        cs = [_so(c, l) for c in casos]; p = {"motor": motor, "antes": a[l], "solucao": s[l], "casos": cs}
+        r = _pede({**p, "codigo": s[l]}); assert not r["r"]["antesErro"] and all(c["ok"] for c in r["casos"]), ("a solução não passa", l, s[l], r["r"]["antesErro"], r["r"]["sai"][-1:], r["casos"])
+        q = _pede({**p, "codigo": i[l]}); assert not all(c["ok"] for c in q["casos"]), ("o código inicial já passa", i[l])
+    for c in casos: PEDIDOS.append((motor, c.get("antes", a)["pt"], s["pt"] + ("\n" + c["sonda"]["pt"] if "sonda" in c else "")))
+    return _base("codigo", enunciado, explica, pistas, (contexto or []) + (mostra or []) if isinstance(contexto or [], list) else [contexto] + (mostra or []), apoio=apoio, motor=motor, arquivo=arquivo or {"doc": L("mongosh", "mongosh"), "kv": L("redis-cli", "redis-cli"), "col": L("cqlsh", "cqlsh"), "grafo": L("cypher-shell", "cypher-shell")}[motor], inicial=i, casos=casos, solucao=s, antes=a if antes else None)
 
 def op(v, pt, en=None, c=None): return {"v": v, "t": L(pt, en or pt), **({"c": cod(c)} if c is not None else {})}
 def param(id, rot, ops, ini=None, nota=None, curto=None):
@@ -179,38 +173,34 @@ def param(id, rot, ops, ini=None, nota=None, curto=None):
 def meta(texto, m, op, x, porque=None): return {"t": texto, "m": m, "op": op, "x": x, **({"porque": porque} if porque else {})}
 def prever(q, ops, certa, fim): return {"q": q, "ops": ops, "certa": certa, "fim": fim}
 def med(id, pt, en, casas=0, suf=""): return {"id": id, "rot": L(pt, en), "casas": casas, "suf": suf}
-def bancada(enunciado, src, campos, medidas, solucao, explica, pistas, antes="", mede=None, metas=None, cobrir=None, cobrirTx=None, prever=None, contexto=None, apoio=None, mostra=("grafico", "tabela")):
-    """src: código com {campo}. mede: {medida: expressão em R, que enxerga .ultimo}. Cada combinação é calculada agora, nos dois idiomas."""
+def _tr_id(i): return traduz("{" + i + "}", False)[1:-1]
+
+def bancada(enunciado, campos, medidas, solucao, explica, pistas, sim=None, fixos=None, motor=None, src=None, antes="", mede=None, metas=None, cobrir=None, cobrirTx=None, prever=None, contexto=None, apoio=None):
+    """sim: uma conta de js/motor/sims.js que recebe as escolhas. motor+src: código com {campo}; mede: {medida: lidas|escritas|placas|parts|total}. Tudo é calculado na tela."""
     import itertools
-    assert metas or cobrir; assert not cobrir or cobrirTx; s, a, res = cod(src), cod(antes), {}
-    for ix in itertools.product(*[range(len(c["ops"])) for c in campos]):
-        d = {}
+    assert metas or cobrir; assert not cobrir or cobrirTx; a = cod(antes); s = cod(src) if src else None
+    if s: s = {"pt": s["pt"], "en": __import__("functools").reduce(lambda t, f: t.replace("{" + _tr_id(f["id"]) + "}", "{" + f["id"] + "}"), campos, s["en"])}
+    def faz(vals):
+        if sim: return _pede({"sim": sim, "v": {**(fixos or {}), **vals}})
+        sai = []
         for l in ("pt", "en"):
             c = s[l]
-            for f, i in zip(campos, ix): o = f["ops"][i]; v = o.get("c", o["t"]); c = c.replace("{" + f["id"] + "}", (v if isinstance(v, str) else v[l]).replace("`", ""))
-            fim_ = "".join(f'\ncat("@{k}=", format(as.numeric({cod(e)[l].replace('.ultimo', '.r')}), digits = 12), "\\n", sep = "")' for k, e in (mede or {}).items()); x = roda("library(tidyverse)\n" + c + "\n.r <- .ultimo" + fim_, a[l]); assert not x.get("erro") and "falhou" not in x, (c, x)
-            ms = {}; tx = []
-            for z in x["sai"]:
-                if z["t"] == "texto":
-                    for ln in z["txt"].split("\n"):
-                        m = re.match(r"@(\w+)=\s*(\S+)$", ln)
-                        if m: ms[m.group(1)] = None if m.group(2) in ("NA", "NaN") else float(m.group(2))
-                        else: tx.append(ln)
-                elif z["t"] in ("aviso", "mensagem") and "saida" in mostra: tx.append(("Warning: " if z["t"] == "aviso" else "") + z["msg"])
-                elif z["t"] == "grafico" and "grafico" in mostra: d.setdefault("graf", {})[l] = z["spec"]
-                elif z["t"] == "tabela" and "tabela" in mostra: d.setdefault("tab", {})[l] = z
-            if "".join(tx).strip() and "saida" in mostra: d.setdefault("saida", {})[l] = "\n".join(tx).strip("\n")
-            d["m"] = ms
-        res["-".join(map(str, ix))] = d
-    ex = _base("bancada", enunciado, explica, pistas, contexto, apoio=apoio, codigo=s, campos=campos, medidas=medidas, solucao=solucao, metas=metas or [], cobrir=cobrir, cobrirTx=cobrirTx, prever=prever, res=res)
-    u = res["-".join(str(next(i for i, o in enumerate(c["ops"]) if o["v"] == solucao[-1][c["id"]])) for c in campos)]["m"]
-    for m in metas or []: assert {">=": u[m["m"]] >= m["x"], "<=": u[m["m"]] <= m["x"], "==": abs(u[m["m"]] - m["x"]) < 1e-9}[m["op"]], (enunciado, m, u)
-    return ex
+            for f in campos: o = next(o for o in f["ops"] if o["v"] == vals[f["id"]]); v = o.get("c", o["t"]); c = c.replace("{" + f["id"] + "}", v[l].replace("`", ""))
+            r = _pede({"motor": motor, "antes": a[l], "codigo": c}); assert not r["erro"] and not r["antesErro"], (c, r); sai.append({k: _MED[e](r) for k, e in mede.items()})
+        assert sai[0] == sai[1], (vals, sai); return sai[0]
+    todos = {ix: faz({c["id"]: c["ops"][i]["v"] for c, i in zip(campos, ix)}) for ix in itertools.product(*[range(len(c["ops"])) for c in campos])}
+    for d in todos.values(): assert all(k["id"] in d for k in medidas), (medidas, d)
+    vale = lambda u: all({">=": u[m["m"]] >= m["x"], "<=": u[m["m"]] <= m["x"], "==": u[m["m"]] == m["x"]}[m["op"]] for m in metas or [])
+    if metas:
+        u = todos[tuple(next(i for i, o in enumerate(c["ops"]) if o["v"] == solucao[c["id"]]) for c in campos)]; assert vale(u), (enunciado, u); bons = sum(vale(d) for d in todos.values()); assert bons < len(todos), ("toda escolha cumpre", enunciado)
+        ini = [c.get("ini") for c in campos]
+        if all(x is not None for x in ini): assert not vale(todos[tuple(next(i for i, o in enumerate(c["ops"]) if o["v"] == c["ini"]) for c in campos)]), ("já abre resolvida", enunciado)
+    return _base("bancada", enunciado, explica, pistas, contexto, apoio=apoio, sim=sim, fixos=fixos, motor=motor, codigo=s, antes=a if antes else None, mede=mede, campos=campos, medidas=medidas, solucao=solucao, metas=metas or [], cobrir=cobrir, cobrirTx=cobrirTx, prever=prever)
 
 def termo(t, d): return {"t": t, "d": d}
 
 def missao(id, titulo, quem, abertura, ideia, termos, etapas, transf, regra, revisao, desafio=False):
-    assert quem in ("peacock", "pavoa", "galinhola", "faisao")
+    assert quem in ("pangolin", "suri", "teo", "rejunte")
     assert 2 <= len(etapas) <= 3 and all(r["tipo"] == "escolha" for r in revisao) and revisao, id
     d = {"id": id, "mundo": int(id[1:3]), "titulo": titulo, "quem": quem, "abertura": abertura, "ideia": ideia, "termos": termos,
          "etapas": etapas, "transf": transf, "regra": regra, "revisao": revisao}
@@ -219,22 +209,22 @@ def missao(id, titulo, quem, abertura, ideia, termos, etapas, transf, regra, rev
 
 # ---------- mundos e atos (a ordem e os atos vêm do GDD e de conteudo/site.json) ----------
 ATOS = [
-    {"nome": L("Tinta", "Ink"), "frase": L("A linguagem: vetores, tipos, tabelas e listas.", "The language: vectors, types, tables and lists.")},
-    {"nome": L("Banho", "Bath"), "frase": L("Importar, filtrar, resumir, arrumar e juntar.", "Import, filter, summarise, tidy and join.")},
-    {"nome": L("Pente", "Comb"), "frase": L("Desenhar com ggplot2 e comparar com cautela.", "Draw with ggplot2 and compare with care.")},
-    {"nome": L("Folha", "Leaf"), "frase": L("Automatizar, relatar com Quarto e publicar.", "Automate, report with Quarto and publish.")},
+    {"nome": L("Peça", "Piece"), "frase": L("Documentos: guardar, consultar e dar forma.", "Documents: store, query and shape.")},
+    {"nome": L("Padrão", "Layout"), "frase": L("Índices, chaves e colunas: achar depressa.", "Indexes, keys and columns: find things fast.")},
+    {"nome": L("Desenho", "Drawing"), "frase": L("Caminhos entre coisas e coisas parecidas.", "Paths between things, and things alike.")},
+    {"nome": L("Praça", "Plaza"), "frase": L("Copiar, dividir, falhar, recuperar e escolher.", "Copy, split, fail, recover and choose.")},
 ]
 MUNDOS = [
-    (1, "Drop", L("Vetores, contas e funções", "Vectors, sums and functions")),
-    (2, "Ink", L("Tipos, fator, data e valor ausente", "Types, factors, dates and missing values")),
-    (3, "Drawer", L("Tabelas, listas e seleção", "Tables, lists and selection")),
-    (4, "Ledger", L("Importar com readr: CSV, vírgula e acentos", "Importing with readr: CSV, commas and accents")),
-    (5, "Comb", L("dplyr: filter, mutate, group_by e summarise", "dplyr: filter, mutate, group_by and summarise")),
-    (6, "Tidy", L("tidyr: pivot_longer, separar e tirar repetidos", "tidyr: pivot_longer, splitting and duplicates")),
-    (7, "Join", L("left_join, anti_join e chaves", "left_join, anti_join and keys")),
-    (8, "Plume", L("ggplot2: aes, geoms, escalas e facetas", "ggplot2: aes, geoms, scales and facets")),
-    (9, "Pattern", L("Distribuição, intervalo e regressão com lm", "Distribution, intervals and regression with lm")),
-    (10, "Rhythm", L("Funções próprias, purrr e testthat", "Your own functions, purrr and testthat")),
-    (11, "Binding", L("Quarto, renv, parâmetros e dados pessoais", "Quarto, renv, parameters and personal data")),
-    (12, "Peacock Leaf", L("Da pergunta ao relatório publicado", "From the question to the published report")),
+    (1, "Pebble", L("Documento, tabela e JSON", "Documents, tables and JSON")),
+    (2, "Tray", L("Criar, buscar, alterar e validar documentos", "Create, find, update and validate documents")),
+    (3, "Pattern", L("Embutir ou referenciar", "Embed or reference")),
+    (4, "Index", L("Índices e plano de execução", "Indexes and query plans")),
+    (5, "Pocket", L("Chave-valor: prazo, contador, fila e sessão", "Key-value: expiry, counters, queues and sessions")),
+    (6, "Shelves", L("Colunas largas e séries no tempo", "Wide columns and time series")),
+    (7, "Paths", L("Grafos: relações e caminhos", "Graphs: relationships and paths")),
+    (8, "Likeness", L("Busca por texto e por vetores", "Text and vector search")),
+    (9, "Echo", L("Réplicas, atraso e quórum", "Replicas, lag and quorum")),
+    (10, "Slabs", L("Partições e distribuição de carga", "Partitions and load distribution")),
+    (11, "Crack", L("Cópia, migração, acesso e privacidade", "Backups, migration, access and privacy")),
+    (12, "Plaza", L("Escolher e defender a camada de dados", "Choosing and defending the data layer")),
 ]
