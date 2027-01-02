@@ -289,4 +289,4 @@ select { appearance: none; -webkit-appearance: none; min-height: 40px; max-width
 .bc-cod code > span { white-space: nowrap; }
 .trecho-mapa:is([data-mundo="1"], [data-mundo="3"], [data-mundo="8"], [data-mundo="10"], [data-mundo="12"]) .marco-anda:not(.andando) { visibility: hidden; } /* nestas cenas o pangolim já está desenhado */
 .btn, .btn.azul, .btn.tinta, .volta-casa.aberta, .tr-aqui { background-size: calc(100% - 20px) calc(100% - 20px), calc(100% - 20px) calc(100% - 20px); }
-@media (max-width: 720px) { .sumario .tag { display: block; width: fit-content; margin-top: .35rem; } .saida.kv { font-size: .86rem; letter-spacing: -.02em; } }
+@media (max-width: 720px) { .sumario .tag { display: block; width: fit-content; margin-top: .35rem; } .saida.kv { font-size: .84rem; letter-spacing: -.03em; padding-inline: .6rem; } }

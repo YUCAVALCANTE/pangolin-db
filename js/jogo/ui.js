@@ -35,7 +35,7 @@ export const limpar = el => {
 };
 
 // em código mostrado em linha, o valor não se separa do nome nem a chave do que ela abraça
-export const junto = c => c.replace(/(^|[^\w$])([\w$]{1,12}): (?=\S)/g, '$1$2:\u00a0').replace(/\{ (?=\S)/g, '{\u00a0').replace(/ (?=\})/g, '\u00a0');
+export const junto = c => c.replace(/(^|[^\w$])([\w$]{1,12}): (?=\S)/g, '$1$2:\u00a0').replace(/([{[]) (?=\S)/g, '$1\u00a0').replace(/ (?=[}\]])/g, '\u00a0');
 // Texto do conteúdo com **destaque**, *itálico* e `código` (nada de HTML vindo do JSON)
 export function rico(o, tag = 'p', attrs = {}) {
   const el = h(tag, attrs);
