@@ -39,7 +39,7 @@ def placa_preco(x, y, t, c=CR, r=0):
     return '', g(Pc([(-26,-15,1),(20,-15,1),(32,0,1),(20,15,1),(-26,15,1)], c, 2.8, 2)+el(20,0,3.4,3.4,PR)+t, x, y, 1, r)
 def riscos(n, c=CA3, w=3.4): return ''.join(Lx([(-19,-7+i*7),(6-(i%2)*7,-7+i*7)], c, w, n=2) for i in range(n))
 def c1():  # três produtos que não têm os mesmos campos
-    f = ret(0, 0, W, 332, CE)+''.join(ret(i*62, 0, 31, 332, '#9fcbbd') for i in range(10)); return soma((f, ''), chao(330), toldo(0, 0, W, 8), banca(70, 258, 480), tapete(96, 158, 148, 92), vaso(330, 258, 1.5), sino(462, 256, 1.5), placa_preco(170, 292, riscos(3)), placa_preco(330, 292, riscos(2)), placa_preco(462, 292, riscos(1)), cola(pangolim(OC), 426, 296, .27))
+    f = ret(0, 0, W, 332, CE)+''.join(ret(i*62, 0, 31, 332, '#9fcbbd') for i in range(10)); return soma((f, ''), chao(330, '#cdae7c'), toldo(0, 0, W, 8), banca(70, 258, 480), tapete(96, 158, 148, 92), vaso(330, 258, 1.5), sino(462, 256, 1.5), placa_preco(170, 292, riscos(3)), placa_preco(330, 292, riscos(2)), placa_preco(462, 292, riscos(1)), cola(pangolim(OC, 'normal', cena=True), 388, 268, .33))
 def c2():  # a bandeja em que o preço é ora número, ora texto
     s = ret(0, 0, W, H, CE2)+''.join(anel(310, 223, r, '#e8d8b4', 20) for r in (300, 220, 140)); p = ''
     s += ret(60, 74, 500, 300, CA3); p += pr(48, 62, 524, 20, CA4)+pr(48, 364, 524, 20, CA4)+pr(48, 82, 18, 282, CA4)+pr(554, 82, 18, 282, CA4)+''.join(pr(66+i*163-3+163-6, 82, 10, 282, CA2) for i in range(2))+pr(66, 220, 488, 10, CA2)
@@ -57,7 +57,7 @@ def c3():  # encaixe: o pedido junta as peças; a peça de fora tem endereço
     for x, y, c, c2 in ((148,168,TE,'#cf7355'),(290,168,OC,'#ecc987'),(484,134,AZ,'#6d93ae'),(148,310,'#d9c9a6',CR),(290,310,VAE,'#7cb5a6')): p += q(x, y, c, c2)
     for x, y, c in ((148,166,CR),(290,166,TE),(484,132,OC),(148,308,AZ),(290,308,CR)): p += flor(x+4, y, 32, c, c, 6, PR)[1]
     p += ''.join(Ec(x, y, 6, 6, CR, 2) for x, y in ((378,232),(398,229),(418,224),(438,217)))
-    return soma((s, p), cola(pangolim(OC), 380, 264, .33))
+    return soma((s, p), cola(pangolim(OC, 'normal', cena=True), 380, 264, .33))
 def c4():  # o índice: gavetas com etiqueta, e só uma se abre
     s = ret(0, 0, W, 372, '#c98f72')+ret(0, 0, W, 372, '#cf9c80')+ret(168, 26, 420, 346, CA3); p = ''
     for j in range(5):
@@ -90,7 +90,7 @@ def c8():  # vasos parecidos, um espelho
     s = ret(0, 0, W, 342, '#e3bd9d')+''.join(F([(310,330,1),(310+900*math.cos(a),330-900*math.sin(a),1),(310+900*math.cos(a+.13),330-900*math.sin(a+.13),1)], '#d3a07c', n=2) for a in np.arange(.06, 3.1, .262)); p = pr(40, 322, 540, 18, CA4)
     L = [jarro(108, 322, 1.35, TE), jarro(206, 322, 1.28, '#c9663f'), jarro(304, 322, 1.38, '#a9482f'), vaso(504, 322, 1.5, AZ)]; J = jarro(0, 0, 1.25, TE)
     s += el(409, 176, 84, 98, CA3)+el(409, 176, 78, 92, CA4)+el(409, 176, 66, 80, CA3)+el(409, 176, 62, 76, '#cfe3df')+g(J[0], 409, 226, 1, 0, -1); p += g(J[1], 409, 226, 1, 0, -1)
-    return soma((s, ''), chao(340), ('', p), *L, ('', Lx([(108,206),(150,188),(206,206)], CR, 4)+Lx([(206,206),(250,186),(304,202)], CR, 4)), cola(pangolim(OC), 424, 322, .235))
+    return soma((s, ''), chao(340), ('', p), *L, ('', Lx([(108,206),(150,188),(206,206)], CR, 4)+Lx([(206,206),(250,186),(304,202)], CR, 4)), cola(pangolim(OC, 'normal', cena=True), 424, 322, .235))
 def c9():  # três cidades e a notícia atrasada
     s = ret(0, 0, W, 300, '#7fb0a8')+ret(0, 300, W, 146, MAR)+''.join(Lx([(x,y),(x+26,y-9),(x+52,y),(x+78,y-9),(x+104,y)], '#7fb3c4', 7) for y in (330, 372, 414) for x in range(-20+(y % 3)*18, 640, 120)); L = [sol(560, 62)]
     for k, (x, e) in enumerate(((16, 1), (232, .86), (440, 1))):
@@ -104,7 +104,7 @@ def c10():  # placas com carga desigual
         y = 268+(8 if k == 1 else 0); q = Pc([(0,0,1),(122,0,1),(114,26),(8,26)], ['#d8cfbd','#c8b79a','#d8cfbd','#d8cfbd'][k], 3.6); 
         for i in range(n): a, b = i % 3, i//3; q += g(Pc([(-16,-13),(2,-17),(17,-10),(15,12),(-3,14),(-17,9)], C_[(i+k) % 5], 2.6), 26+a*35+(b % 2)*5, -16-b*29, 1, (i*53) % 50-25)
         p += g(q, x, y, 1, r)
-    p += Lx([(236,300),(246,288),(238,278),(250,268)], PR, 4); return soma((s, ''), chao(290, '#b89a70', CA3), ('', p), cola(pangolim(TE, 'preocupa'), 330, 252, .37))
+    p += Lx([(236,300),(246,288),(238,278),(250,268)], PR, 4); return soma((s, ''), chao(290, '#b89a70', CA3), ('', p), cola(pangolim(TE, 'preocupa', cena=True), 330, 252, .37))
 def c11():  # a rachadura e o rejunte
     s = ret(0, 0, W, H, '#dcc59a')+''.join(anel(400, 190, r, c, 22) for r, c in ((210,'#c9ab78'),(168,'#efe4c9'),(126,'#3f7f74'),(84,'#8fbcae'))); p = flor(400, 190, 104, TE, OC, 10)[1]
     R = [(640,392,1),(560,352,1),(520,362,1),(470,300,1),(430,296,1),(396,236,1),(352,226,1),(318,160,1),(276,148,1),(250,92,1),(206,70,1),(170,-10,1)]; s += Lx(R, PR, 15, n=2); p += Lx(R, PR, 11, n=2)+Lx(R[5:], '#e9dfc9', 8, n=2)
@@ -114,7 +114,7 @@ def c12():  # a praça inteira
     for i, (x, y, w, h) in enumerate(((0,112,80,82),(84,92,66,102),(154,120,84,74),(384,118,78,76),(466,90,64,104),(534,112,90,82))): L.append(casa(x, y, w, h, ['#ead9ae','#d8b98a','#e6e0c8'][i % 3], [TE,'#7d5a44','#b8783f'][i % 3], 2))
     s2 = ''.join(el(310, 322, r, r*.48, c) for r, c in ((262,CA3),(248,'#efe4c9'),(216,VAE),(150,'#8fbcae'))); p = flor(310, 322, 204, TE, OC, 12, CR, .48)[1]
     f = el(310, 318, 74, 30, CA3), Ec(310, 312, 66, 25, MAR)+pr(300, 226, 20, 80, CR)+Pc([(262,232),(310,246),(358,232),(344,214),(276,214)], CR, 3)+Lx([(310,214),(288,196),(272,226),(264,300)], '#cfe3df', 4.4)+Lx([(310,214),(332,196),(348,226),(356,300)], '#cfe3df', 4.4)+Lx([(310,214),(310,186)], '#cfe3df', 4.4)
-    return soma((s, ''), *L, (s2, p), f, cola(suri('feliz'), 16, 214, .50), cola(cagado(), 462, 292, .42), cola(pangolim(TE, 'feliz'), 372, 128, .32), cola(calau(False), 150, 92, .34))
+    return soma((s, ''), *L, (s2, p), f, cola(suri('feliz'), 16, 214, .50), cola(cagado(), 462, 292, .42), cola(pangolim(TE, 'feliz', cena=True), 372, 128, .32), cola(calau(False), 150, 92, .34))
 CENAS = [c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12]
 if __name__ == '__main__':
     import sys; from concurrent.futures import ProcessPoolExecutor

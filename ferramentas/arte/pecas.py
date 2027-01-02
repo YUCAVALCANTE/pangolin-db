@@ -82,7 +82,7 @@ def piso():
         if q == 2: s += ''.join(F([(cx,cy,1),(cx+m*1.1*math.cos(a),cy+m*1.1*math.sin(a),1),(cx+m*1.1*math.cos(a+.131),cy+m*1.1*math.sin(a+.131),1)], c[1+i % 2], n=2) for i, a in enumerate(np.arange(0, 6.28, .2618)))
         if q == 3: s += ''.join(ret(i*104, j*104, 104, 104, c[1+(i+j) % 2])+g(F([(0,-30,1),(30,0,1),(0,30,1),(-30,0,1)], c[0], n=2), i*104+52, j*104+52) for i in range(12) for j in range(6))
         P = ''
-        if q == 2: s += anel(cx, cy, 78, '#5f7f98', 12)+el(cx, cy, 72, 72, '#dfe7ea'); a_, P = flor(cx, cy, 66, '#7f9db3', '#b9cfdc', 10, '#dfe7ea', 1); s += a_
+        if q == 2: s += anel(cx, cy, 54, '#5f7f98', 9)+el(cx, cy, 49, 49, '#dfe7ea'); a_, P = flor(cx, cy, 46, '#7f9db3', '#b9cfdc', 10, '#dfe7ea', 1); s += a_
         r_, _ = mosaico(w, h, s, P, 9, 1.3, 40+q, voltas=7); sai(r_, f'piso-{q+1}', None, 60)
 def feira():
     w, h = 2200, 900; s = ret(-20, -1100, w+40, h+1100, '#86bdae'); p = ''; L = []

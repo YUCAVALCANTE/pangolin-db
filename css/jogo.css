@@ -290,3 +290,5 @@ select { appearance: none; -webkit-appearance: none; min-height: 40px; max-width
 .trecho-mapa:is([data-mundo="1"], [data-mundo="3"], [data-mundo="8"], [data-mundo="10"], [data-mundo="12"]) .marco-anda:not(.andando) { visibility: hidden; } /* nestas cenas o pangolim já está desenhado */
 .btn, .btn.azul, .btn.tinta, .volta-casa.aberta, .tr-aqui { background-size: calc(100% - 20px) calc(100% - 20px), calc(100% - 20px) calc(100% - 20px); }
 @media (max-width: 720px) { .sumario .tag { display: block; width: fit-content; margin-top: .35rem; } .saida.kv { font-size: .84rem; letter-spacing: -.03em; padding-inline: .6rem; } }
+/* a etiqueta vermelha: um fundo entre os cantos, na cor da borda, para a emenda da moldura não aparecer como risco */
+.tr-aqui { background-image: linear-gradient(#93361f, #93361f), linear-gradient(#c4482a, #93361f 40%, #93361f 70%, #6e2716); background-size: calc(100% - 20px) calc(100% - 20px), calc(100% - 22px) calc(100% - 4px); background-position: 50% 50%; background-repeat: no-repeat; }

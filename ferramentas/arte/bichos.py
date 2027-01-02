@@ -3,9 +3,11 @@ from shapely.ops import unary_union
 CA, CA2, CA3, CA4, AR, VA, TE, AZ, CR, PR = '#7c4a2b', '#a5703f', '#5a3420', '#bd8b55', '#dcc59a', '#6fae9e', '#b5482f', '#3d6480', '#efe4c9', '#2a211d'
 VAE, OC = '#3f7f74', '#d9a94e'
 def Cn(pts, w=2.2, n=14): return Lx(pts, VAO, w, fechada=True, n=n)  # só o contorno: por dentro ficam as pedrinhas do chão
-def pangolim(pedra=TE, pose="normal"):
+def pangolim(pedra=TE, pose="normal", cena=False):
     """Pangolim de perfil para a esquerda, nas patas de trás, com a pedrinha entre as mãos. 720 x 520. Devolve (chão, peças).
-    pose: normal, pisca, explica (com a colher de pedreiro), feliz, preocupa e festa (de braços para cima)."""
+    pose: normal, pisca, explica (com a colher de pedreiro), feliz, preocupa e festa (de braços para cima).
+    cena: desenho para quadro pequeno, com rosto e barriga cor de creme e um fio castanho em volta, para não sumir no chão de areia."""
+    clara = '#f8efd8' if cena else AR; fio = lambda pts: Lx(pts, CA3, 15, fechada=True) if cena else ''
     s = p = ''
     CAU = [(420,300),(500,322),(580,366),(650,414),(712,440,1),(704,470),(640,482),(560,474),(480,452),(410,420)]
     COR = [(196,206),(214,150),(262,116),(330,110),(400,140),(452,200),(478,280),(476,360),(440,420),(380,436),(330,420),(292,380),(256,330),(216,270)]
@@ -24,12 +26,12 @@ def pangolim(pedra=TE, pose="normal"):
     # o corpo termina no contorno: barriga clara, coxa, garras
     BAR = [(222,250),(262,270),(300,318),(336,372),(362,428),(324,438),(280,396),(254,336),(216,280)]
     COX = [(376,346),(428,350),(452,404),(436,452),(418,480),(424,500,1),(326,500,1),(334,482),(368,470),(364,420),(350,384)]
-    s += F(BAR, AR) + F(COX, CA); p += F(BAR, '#010203') + F(COX, '#010203')
+    s += F(BAR, clara) + F(COX, CA); p += F(BAR, '#010203') + fio(BAR) + F(COX, '#010203')
     for q, c in (([(392,368),(424,376),(432,404),(408,410),(384,394)], CA2), ([(376,414),(412,420),(418,446),(392,452),(376,440)], CA4), ([(386,458),(412,456),(408,480),(384,482)], CA2)): p += Pc(q, c)
     for i in range(4): p += Pc([(324+i*25,501,1),(318+i*25,493),(326+i*25,486),(337+i*25,491),(340+i*25,501,1)], CR, 2.4)
     # cabeça
     CAB = [(206,214),(168,216),(126,232),(82,258),(46,282),(38,298),(54,306),(100,302),(146,302),(192,292),(222,268),(236,226)]
-    cs, cp = F(CAB, AR), F(CAB, '#010203')
+    cs, cp = F(CAB, clara), F(CAB, '#010203') + fio(CAB)
     for q, c in (([(236,196),(208,204),(192,222),(214,236),(240,228)], CA2), ([(188,212),(158,218),(150,232),(178,240),(194,228)], CA4), ([(146,224),(118,236),(116,246),(142,246),(152,236)], CA2), ([(110,242),(86,256),(92,262),(112,256)], CA4)): cp += Pc(q, c, 3)
     if pose in ('normal', 'explica'): cp += Ec(140,262,13,13,CR) + el(138,262,8.6,8.6,PR) + el(134.5,258.5,3.2,3.2,'#ffffff')
     elif pose == 'pisca': cp += Lx([(126,263),(140,268),(154,262)], PR, 5)
