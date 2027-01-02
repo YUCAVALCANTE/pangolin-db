@@ -44,4 +44,5 @@ jobs:
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1
           partes=(); for n in 1 2 3; do node testes/jogo.mjs http://localhost:8765/ $n & partes+=($!); done; for p in "${partes[@]}"; do wait "$p"; done
-          partes=(); for t in conta nuvem porta espera aparelhos acessibilidade; do node testes/$t.mjs http://localhost:8765/ & partes+=($!); done; for p in "${partes[@]}"; do wait "$p"; done
+          partes=(); for t in conta nuvem porta espera acessibilidade; do node testes/$t.mjs http://localhost:8765/ & partes+=($!); done; for p in "${partes[@]}"; do wait "$p"; done
+          node testes/aparelhos.mjs http://localhost:8765/  # sozinho: as medidas de toque são sensíveis a máquina ocupada
