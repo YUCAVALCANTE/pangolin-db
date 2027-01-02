@@ -14,7 +14,7 @@ import { idsGanhas, novasDesde, avisoNovas } from './conquistas.js';
 const XP_ETAPA = 10, XP_TRANSF = 20, XP_MISSAO = 25;
 // quem erra duas vezes não ouve a mesma frase
 const FALAS_NAO = [
-  () => L('Esta pedra ainda não encaixou. O motivo está logo acima.', 'This stone doesn\'t fit yet. The reason is just above.'),
+  () => L('Esta pedra ainda não encaixou. Leia o motivo e tente de novo.', 'This stone doesn\'t fit yet. Read the reason and try again.'),
   () => L('Já coloquei pedra de cabeça para baixo e inaugurei assim mesmo. Você ainda pode trocar.', 'I once laid a stone upside down and opened the floor anyway. You can still swap yours.'),
   () => L('Sem pressa: o cimento daqui só seca quando a gente acerta.', 'No rush: our cement only dries when we get it right.'),
   () => L('Errar aqui custa uma pedrinha. No mercado, custa a feira toda.', 'A mistake here costs one pebble. At the market, it costs the whole fair.')];
@@ -108,7 +108,7 @@ export function telaMissao(C, raiz, id) {
     focarTitulo();
 
     // Enter no campo de número vale o botão Verificar
-    x.el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('.num-campo')) { e.preventDefault(); conferir(); } });
+    x.el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('.num-campo')) { e.preventDefault(); if (!e.repeat) conferir(); } });
     let conferindo = false;
     async function conferir() {
       if (resolvido || conferindo) return;
@@ -130,7 +130,8 @@ export function telaMissao(C, raiz, id) {
         limpar(retorno).append(h('p', { class: 'retorno-tit' }, t('certo')), certeza === 3 ? h('p', { class: 'calibra' }, t('calibrou')) : null, r.porque ? rico(r.porque) : null, ricoBlocos(ex.explica));
         dizer(FALAS_OK[((Number(indice) || 0) + (transf ? 2 : 0)) % 3]()); reagir('feliz'); som.certo();
         limpar(F.botoes).append(botao(t('seguir'), 'tinta', () => ir(passo + 1)));
-        F.botoes.querySelector('button').focus({ preventScroll: true });
+        const bSeguir = F.botoes.querySelector('button'); bSeguir.addEventListener('keydown', e => { if (e.repeat) e.preventDefault(); }); // segurar Enter não pula a explicação
+        bSeguir.focus({ preventScroll: true });
       } else {
         E.registrarErro(id, r.detalhe || '');
         retorno.className = 'retorno nao';
