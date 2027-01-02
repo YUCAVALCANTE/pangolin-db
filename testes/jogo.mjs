@@ -79,6 +79,14 @@ await p.goto(`${BASE}#/diario`); await p.locator('.regra-mundo').first().waitFor
 ok(await p.locator('.regra-mundo').count() === 12, 'caderno com as regras dos 12 mundos');
 
 // projeto final e certificado
+// quem erra um passo essencial corrige só ele: semeia os outros onze certos e erra o da exclusão
+{ const D = C.projeto.decisoes, k = D.findIndex(d => /pull/.test(JSON.stringify(d.lab?.solucao || ''))), melhor = d => d.opcoes.reduce((m, o, i) => o.pontos > d.opcoes[m].pontos ? i : m, 0);
+  await p.evaluate(([K, e]) => { const o = JSON.parse(localStorage.getItem(K)); o.rascunho = { em: Date.now(), escolhas: e }; localStorage.setItem(K, JSON.stringify(o)); }, [CHAVE, D.map((d, i) => i === k ? null : d.lab ? { ok: true } : melhor(d))]);
+  await p.goto(`${BASE}?r=1#/projeto`); await botao(p, `Continuar do passo ${k + 1}`).click(); await p.locator('.editor, .cm-editor, textarea').first().waitFor(); await botao(p, 'Registrar').click(); await p.locator('.parecer').waitFor();
+  ok((await p.locator('.foco-corpo h1').textContent()).includes('Quase'), 'errar a exclusão do dado pessoal não abre a praça');
+  await botao(p, 'Corrigir 1 passo').click(); await responder(p, { ...D[k].lab, enunciado: D[k].enunciado }); await botao(p, 'Registrar').click(); await p.locator('.parecer').waitFor();
+  ok((await p.locator('.foco-corpo h1').textContent()).includes('está aberta'), 'corrigir só o passo errado abre a praça');
+  await semear(C.ordem); await p.goto(`${BASE}?r=2`); }
 await fazerProjeto(p, BASE);
 ok((await p.locator('.foco-corpo h1').textContent()).includes('está aberta'), 'projeto final aprovado com as melhores decisões');
 { const [d] = await Promise.all([p.waitForEvent('download'), p.locator('button', { hasText: 'Baixar para rodar no MongoDB' }).click()]), txt = fs.readFileSync(await d.path(), 'utf8'); ok(/insertMany/.test(txt) && !/@gera/.test(txt), 'o projeto sai num arquivo para o mongosh, com os dados por extenso'); }

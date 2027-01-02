@@ -217,20 +217,22 @@ M.append(missao("m02b", L("Mexer sem quebrar", "Changing without breaking"), "su
     L("""Mudar um documento pede dois argumentos: **quem** e **o quê**.
 - `updateOne({ _id: 4 }, { $set: { preco: 320 } })` troca só o preço da mesa.
 - `$inc: { estoque: -2 }` soma ou tira de um número, sem você precisar ler antes.
-- `$push` põe um item no fim de uma lista, e `$unset` remove um campo.
+- `$push` põe um item no fim de uma lista, e `$pull` tira dela os itens que combinam.
+- `$unset` remove um campo.
 `replaceOne` troca o documento inteiro pelo que você mandar. O que não estiver lá some. Foi o que aconteceu com a mesa.
 Antes de um `updateMany` ou `deleteMany`, rode o mesmo filtro com `find` e veja quem vai ser atingido. Filtro vazio atinge todo mundo.""",
       """Changing a document takes two arguments: **who** and **what**.
 - `updateOne({ _id: 4 }, { $set: { preco: 320 } })` changes only the table's price.
 - `$inc: { estoque: -2 }` adds to or takes from a number, without you having to read it first.
-- `$push` adds an item to the end of a list, and `$unset` removes a field.
+- `$push` adds an item to the end of a list, and `$pull` takes out of it the items that match.
+- `$unset` removes a field.
 `replaceOne` swaps the whole document for the one you send. Whatever isn't in it is gone. That's what happened to the table.
 Before an `updateMany` or `deleteMany`, run the same filter with `find` and see who will be hit. An empty filter hits everyone."""),
     [termo("`$set`", L("Troca ou cria os campos citados e deixa os outros em paz.", "Changes or creates the fields you name and leaves the others alone.")), termo("`$inc`", L("Soma um número ao campo, positivo ou negativo, num passo só dentro do banco.", "Adds a number to the field, positive or negative, in a single step inside the database.")),
      termo(L("upsert", "upsert"), L("Muda se existir, cria se não existir. Liga-se com `{ upsert: true }`.", "Updates it if it exists, creates it if it doesn't. Turned on with `{ upsert: true }`."))],
     [escolha(L("Qual comando apagou os outros campos da mesa?", "Which command wiped the table's other fields?"),
         [(L("`replaceOne({ _id: 4 }, { preco: 320 })`", "`replaceOne({ _id: 4 }, { preco: 320 })`"), True, L("Isso. O documento novo só tinha o preço, e foi isso que ficou.", "Right. The new document only had the price, and that's what remained.")),
-         (L("`updateOne({ _id: 4 }, { $set: { preco: 320 } })`", "`updateOne({ _id: 4 }, { $set: { preco: 320 } })`"), False, L("Este é o certo: `$set` mexe só no que foi citado.", "This is the right one: `$set` only touches what you name.")),
+         (L("`updateOne({ _id: 4 }, { $set: { preco: 320 } })`", "`updateOne({ _id: 4 }, { $set: { preco: 320 } })`"), False, L("Este não apaga nada: `$set` mexe só no que foi citado.", "This one wipes nothing: `$set` only touches what you name.")),
          (L("`updateOne({ _id: 4 }, { $inc: { preco: 20 } })`", "`updateOne({ _id: 4 }, { $inc: { preco: 20 } })`"), False, L("`$inc` soma ao número e não toca no resto.", "`$inc` adds to the number and leaves the rest alone."))],
         L("`replaceOne` serve quando você tem o documento completo na mão. Para mudar um pedaço, use `updateOne` com um operador.", "`replaceOne` is for when you have the complete document in hand. To change one part, use `updateOne` with an operator."),
         [L("Procure o comando que recebe um documento sem nenhum `$`.", "Look for the command that takes a document with no `$` in it."), L("O nome dele já diz: trocar.", "Its name says it: replace.")], contexto=rodado("doc", "db.pecas.replaceOne({ _id: 4 }, { preco: 320 })\ndb.pecas.findOne({ _id: 4 })", BAND, medidor=False, so=True, titulo=L("a ficha da mesa agora", "the table's record now"))),

@@ -12,6 +12,27 @@ import { dominio, liberada } from './progresso.js';
 import { idsGanhas, novasDesde, avisoNovas } from './conquistas.js';
 
 const XP_ETAPA = 10, XP_TRANSF = 20, XP_MISSAO = 25;
+// quem erra duas vezes não ouve a mesma frase
+const FALAS_NAO = [
+  () => L('Esta pedra ainda não encaixou. O motivo está logo acima.', 'This stone doesn\'t fit yet. The reason is just above.'),
+  () => L('Já coloquei pedra de cabeça para baixo e inaugurei assim mesmo. Você ainda pode trocar.', 'I once laid a stone upside down and opened the floor anyway. You can still swap yours.'),
+  () => L('Sem pressa: o cimento daqui só seca quando a gente acerta.', 'No rush: our cement only dries when we get it right.'),
+  () => L('Errar aqui custa uma pedrinha. No mercado, custa a feira toda.', 'A mistake here costs one pebble. At the market, it costs the whole fair.')];
+let erros = 0;
+// da metade em diante, o companheiro abre cada missão com uma frase só dela
+const FALA_MISSAO = {
+  m09a: () => L('Copiei o mosaico três vezes. Uma das cópias ainda está secando.', 'I copied the mosaic three times. One of the copies is still drying.'),
+  m09b: () => L('Dois votos contra um. Foi assim que o almoço virou sopa.', 'Two votes to one. That\'s how lunch became soup.'),
+  m09c: () => L('A ponte caiu, e eu não sei nadar. Ainda bem que sei juntar listas.', 'The bridge is down and I can\'t swim. Good thing I can merge lists.'),
+  m10a: () => L('Carregar tudo num burro só: o burro já tem opinião sobre isso.', 'Loading it all on one donkey: the donkey has views on that.'),
+  m10b: () => L('Placa torta não cai na hora. Espera o dia do festival.', 'A crooked slab doesn\'t fall right away. It waits for festival day.'),
+  m10c: () => L('Mudei a casa inteira de lugar uma vez. Esqueci a porta.', 'I once moved a whole house. I forgot the door.'),
+  m11a: () => L('Tenho uma cópia guardada! Dentro do mesmo baú que pegou fogo.', 'I have a backup! Inside the same chest that caught fire.'),
+  m11b: () => L('Trocar o piso com gente em cima: levante um pé de cada vez.', 'Changing the floor with people on it: lift one foot at a time.'),
+  m11c: () => L('Dei a chave do depósito a todo mundo. Foi mais prático, até terça.', 'I gave everyone the warehouse key. Very handy, until Tuesday.'),
+  m12a: () => L('O prefeito quer o mais moderno. Eu quero saber onde fica a água.', 'The mayor wants the most modern one. I want to know where the water is.'),
+  m12b: () => L('Anote o porquê. Eu do ano que vem não lembro nem do almoço de hoje.', 'Write down why. Next year\'s me won\'t even remember today\'s lunch.'),
+  m12c: () => L('Pergunta nova chega sempre na hora de fechar a banca.', 'A new question always arrives at closing time.') };
 const FALAS_OK = [
   () => L('Isso. E você sabe dizer por quê, que é a parte que conta.', 'That\'s it. And you can say why, which is the part that counts.'),
   () => L('Boa! Encaixou, e ainda ficou barato de ler.', 'Nice! It fits, and it stays cheap to read.'),
@@ -70,7 +91,7 @@ export function telaMissao(C, raiz, id) {
     // a pergunta de certeza só aparece depois que a pessoa mexe na resposta (uma coisa de cada vez)
     if (certezaEl) ['change', 'input', 'click'].forEach(e => x.el.addEventListener(e, () => { if (!resolvido) certezaEl.hidden = false; }));
     reagir(null);
-    dizer(transf ? L('Situação nova, mesma ideia. Você consegue.', 'New situation, same idea. You can do it.') : ({
+    dizer(!transf && Number(indice) === 0 && FALA_MISSAO[id] ? FALA_MISSAO[id]() : transf ? L('Situação nova, mesma ideia. Você consegue.', 'New situation, same idea. You can do it.') : ({
       codigo: L('Rode quantas vezes quiser. Olhe a resposta e quantas pedras ela virou.', 'Run it as many times as you like. Look at the answer and at how many stones it turned over.'), bancada: L('Preveja, rode e compare. A praça aguenta.', 'Predict, run and compare. The plaza can take it.'),
       esteira: L('Uma etapa por vez. Quantas pedras entram e quantas saem?', 'One step at a time. How many stones go in and how many come out?'), montar: L('Quem vai procurar isto, e como?', 'Who is going to look for this, and how?'), tracar: L('Siga as linhas com o dedo.', 'Follow the lines with your finger.'), marcar: L('Olhe tudo antes de tocar.', 'Look at all of it before you touch.'), numero: L('Pode fazer a conta no papel. Eu espero.', 'Feel free to do the sum on paper. I\'ll wait.') })[ex.tipo] || L('Sem pressa. Dá para tentar de novo.', 'No rush. You can try again.'));
 
@@ -86,6 +107,8 @@ export function telaMissao(C, raiz, id) {
     limpar(F.botoes).append(bDica, x.recomecar || null, bVer);
     focarTitulo();
 
+    // Enter no campo de número vale o botão Verificar
+    x.el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('.num-campo')) { e.preventDefault(); conferir(); } });
     let conferindo = false;
     async function conferir() {
       if (resolvido || conferindo) return;
@@ -115,7 +138,7 @@ export function telaMissao(C, raiz, id) {
         limpar(retorno).append(h('p', { class: 'retorno-tit' }, r.quase ? t('quase') : t('ainda')), certeza === 3 ? h('p', { class: 'calibra' }, t('surpresa')) : null,
           r.porque ? rico(r.porque) : null, r.msg ? h('p', {}, r.msg) : null, dar ? dica(0) : null);
         if (dar) { pista = 1; bDica.textContent = rotDica(); }
-        dizer(L('Esta pedra ainda não encaixou. Leia o motivo e tente outra posição.', 'This stone doesn\'t fit yet. Read the reason and try another position.')); reagir('preocupa'); som.erro();
+        dizer(FALAS_NAO[erros++ % FALAS_NAO.length]()); reagir('preocupa'); som.erro();
       }
       mostrar(retorno); anunciar(retorno.textContent);
     }

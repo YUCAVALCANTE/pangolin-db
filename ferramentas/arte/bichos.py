@@ -7,7 +7,7 @@ def pangolim(pedra=TE, pose="normal", cena=False):
     """Pangolim de perfil para a esquerda, nas patas de trás, com a pedrinha entre as mãos. 720 x 520. Devolve (chão, peças).
     pose: normal, pisca, explica (com a colher de pedreiro), feliz, preocupa e festa (de braços para cima).
     cena: desenho para quadro pequeno, com rosto e barriga cor de creme e um fio castanho em volta, para não sumir no chão de areia."""
-    clara = '#f8efd8' if cena else AR; fio = lambda pts: Lx(pts, CA3, 15, fechada=True) if cena else ''
+    clara = '#f8efd8' if cena else AR; fio = lambda pts, w=15: Lx(pts, CA3, w, fechada=True) if cena else ''
     s = p = ''
     CAU = [(420,300),(500,322),(580,366),(650,414),(712,440,1),(704,470),(640,482),(560,474),(480,452),(410,420)]
     COR = [(196,206),(214,150),(262,116),(330,110),(400,140),(452,200),(478,280),(476,360),(440,420),(380,436),(330,420),(292,380),(256,330),(216,270)]
@@ -26,7 +26,7 @@ def pangolim(pedra=TE, pose="normal", cena=False):
     # o corpo termina no contorno: barriga clara, coxa, garras
     BAR = [(222,250),(262,270),(300,318),(336,372),(362,428),(324,438),(280,396),(254,336),(216,280)]
     COX = [(376,346),(428,350),(452,404),(436,452),(418,480),(424,500,1),(326,500,1),(334,482),(368,470),(364,420),(350,384)]
-    s += F(BAR, clara) + F(COX, CA); p += F(BAR, '#010203') + fio(BAR) + F(COX, '#010203')
+    s += F(BAR, clara) + F(COX, CA); p += F(BAR, '#010203') + fio(BAR, 7) + F(COX, '#010203')
     for q, c in (([(392,368),(424,376),(432,404),(408,410),(384,394)], CA2), ([(376,414),(412,420),(418,446),(392,452),(376,440)], CA4), ([(386,458),(412,456),(408,480),(384,482)], CA2)): p += Pc(q, c)
     for i in range(4): p += Pc([(324+i*25,501,1),(318+i*25,493),(326+i*25,486),(337+i*25,491),(340+i*25,501,1)], CR, 2.4)
     # cabeça

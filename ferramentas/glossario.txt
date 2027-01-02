@@ -21,3 +21,4 @@ copia=backup soma=sum mar=sea BRL=BRL discard=discard received=received
 artesao=maker compradores=buyers outras_pecas=other_pieces ultimas=latest vendida=sold avaliacoes=reviews media=average
 vezes=times
 contatos=contacts criadoEm=createdAt saldo=balance
+recados=messages origem=source destino=destination

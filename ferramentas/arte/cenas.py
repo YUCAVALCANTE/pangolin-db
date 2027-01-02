@@ -39,7 +39,7 @@ def placa_preco(x, y, t, c=CR, r=0):
     return '', g(Pc([(-26,-15,1),(20,-15,1),(32,0,1),(20,15,1),(-26,15,1)], c, 2.8, 2)+el(20,0,3.4,3.4,PR)+t, x, y, 1, r)
 def riscos(n, c=CA3, w=3.4): return ''.join(Lx([(-19,-7+i*7),(6-(i%2)*7,-7+i*7)], c, w, n=2) for i in range(n))
 def c1():  # três produtos que não têm os mesmos campos
-    f = ret(0, 0, W, 332, CE)+''.join(ret(i*62, 0, 31, 332, '#9fcbbd') for i in range(10)); return soma((f, ''), chao(330, '#cdae7c'), toldo(0, 0, W, 8), banca(70, 258, 480), tapete(96, 158, 148, 92), vaso(330, 258, 1.5), sino(462, 256, 1.5), placa_preco(170, 292, riscos(3)), placa_preco(330, 292, riscos(2)), placa_preco(462, 292, riscos(1)), cola(pangolim(OC, 'normal', cena=True), 388, 268, .33))
+    f = ret(0, 0, W, 332, CE)+''.join(ret(i*62, 0, 31, 332, '#9fcbbd') for i in range(10)); return soma((f, ''), chao(330, '#cdae7c'), toldo(0, 0, W, 8), banca(70, 258, 480), tapete(96, 158, 148, 92), vaso(330, 258, 1.5), sino(462, 256, 1.5), placa_preco(170, 292, riscos(3)), placa_preco(330, 292, riscos(2)), placa_preco(462, 292, riscos(1)), cola(pangolim(OC, 'normal', cena=True), 378, 268, .33))
 def c2():  # a bandeja em que o preço é ora número, ora texto
     s = ret(0, 0, W, H, CE2)+''.join(anel(310, 223, r, '#e8d8b4', 20) for r in (300, 220, 140)); p = ''
     s += ret(60, 74, 500, 300, CA3); p += pr(48, 62, 524, 20, CA4)+pr(48, 364, 524, 20, CA4)+pr(48, 82, 18, 282, CA4)+pr(554, 82, 18, 282, CA4)+''.join(pr(66+i*163-3+163-6, 82, 10, 282, CA2) for i in range(2))+pr(66, 220, 488, 10, CA2)

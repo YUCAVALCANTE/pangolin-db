@@ -19,11 +19,17 @@ const la = o => (o && typeof o === 'object' ? o[getLang()] ?? o.pt : o);
 export const quadroSaida = (txt, titulo) => h('div', { class: 'quadro q-saida' }, h('p', { class: 'q-tit' }, titulo ? tx(titulo) : L('Resposta', 'Reply')), h('pre', { class: 'saida', tabindex: '0', role: 'region', 'aria-label': L('Resposta', 'Reply') }, tx(txt)));
 export const quadroCodigo = c => h('figure', { class: 'quadro q-codigo' }, h('figcaption', {}, h('code', {}, tx(c.arquivo))), trecho(tx(c.codigo), L(`Código: ${tx(c.arquivo)}`, `Code: ${tx(c.arquivo)}`), /cqlsh/.test(tx(c.arquivo)) ? 'cql' : /redis/.test(tx(c.arquivo)) ? 'kv' : /cypher/.test(tx(c.arquivo)) ? 'cy' : 'js'));
 const TIT = { doc: 'mongosh', kv: 'redis-cli', col: 'cqlsh', grafo: 'cypher-shell' };
+// quando o quadro mostra só o começo de uma coleção grande, diz de quantos documentos ela é
+function amostra(c, cod, antes) {
+  const [, col, n] = /^db\.(\w+)\.find\(\)\.limit\((\d+)\)$/.exec(cod) || []; if (!col || c.motor !== 'doc') return null;
+  const total = executar({ motor: 'doc', antes, codigo: `db.${col}.find()` }).sai.at(-1)?.docs?.length || 0;
+  return total > +n ? h('span', {}, L(` (amostra: ${n} de ${total.toLocaleString('pt-BR')})`, ` (sample: ${n} of ${total.toLocaleString('en-GB')})`)) : null;
+}
 // um resultado de verdade: o motor roda na hora, com os dados da missão
 export function quadroRodado(c) {
   const cod = la(c.codigo), antes = la(c.antes) || '', r = executar({ motor: c.motor, antes, codigo: cod });
   const g = c.motor === 'grafo' && !c.semMedidor ? quadroGrafo(r.banco.foto?.() || fotoDe(antes), { acesos: r.leit?.acesos }).el : null, tit = c.titulo ? tx(c.titulo) : TIT[c.motor];
-  if (c.so) return h('div', { class: 'rodado so' }, h('p', { class: 'q-tit' }, L('Os dados: ', 'The data: '), h('code', {}, tit)), mostraSaida(r, cod));
+  if (c.so) return h('div', { class: 'rodado so' }, h('p', { class: 'q-tit' }, L('Os dados: ', 'The data: '), h('code', {}, tit), amostra(c, cod, antes)), mostraSaida(r, cod));
   return h('div', { class: 'rodado' }, h('figure', { class: 'quadro q-codigo' }, h('figcaption', {}, h('code', {}, tit)), trecho(cod, L('Consulta', 'Query'), lingua(c.motor))), mostraSaida(r, cod), c.semMedidor ? null : medidor(r.leit, g));
 }
 export const quadroDesenho = c => quadroGrafo(fotoDe(la(c.antes)), { legenda: c.legenda }).el;
