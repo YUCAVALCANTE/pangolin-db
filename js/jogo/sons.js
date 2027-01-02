@@ -1,4 +1,4 @@
-// Pangolin.db: os sons do jogo, calculados na hora com Web Audio, sem nenhum arquivo. Cítara, com a corda que entorta.
+// Pangolin.db: os sons do jogo, calculados na hora com Web Audio, sem nenhum arquivo. Pedra: a tessela que encaixa, a que escorrega e a fileira assentada até o fim.
 // Dois controles nos ajustes: os sons do jogo e a voz do bicho. Nada toca antes do primeiro toque da pessoa.
 let ligado = true, voz = true, a = null, ultimo = 0;
 export const somLigado = () => ligado;
@@ -37,13 +37,16 @@ const mesa = (a, saida) => {
   };
   return { tom, sopro, corda, voz, a, saida };
 };
-const VOLUME = {certo: 0.29, erro: 0.22, pagina: 0.5, fim: 0.34, bicho: 0.25};
+// uma pedrinha batendo na argamassa: o estalo e três modos de pedra, que morrem depressa
+const pedra = ({ tom, sopro }, t, f, v = 1, d = .16) => { sopro(t, .018, .5 * v, f * 1.6, { q: .8, ataque: .001 }); tom(f, t, d, .55 * v, 'sine', { ataque: .001 }); tom(f * 2.71, t, d * .5, .24 * v, 'sine', { ataque: .001 }); tom(f * 5.15, t, d * .22, .12 * v, 'sine', { ataque: .001 }); };
+const VOLUME = { certo: 0.34, erro: 0.5, pagina: 0.55, fim: 0.34, bicho: 0.75 };
 const SONS = {
-  pagina: ({ sopro }, t) => { vezes(9, i => sopro(t + i * .024, .035, .2 + i * .04, 2400 + i * 260, { q: 1.4 })); return .28; },
-  certo: ({ corda, tom }, t) => { const s = corda(440, t, 1.1, .5, .95); s.playbackRate.setValueAtTime(.89, t); s.playbackRate.linearRampToValueAtTime(1.0, t + .14); corda(660, t + .2, 1, .4, .95); tom(220, t, 1, .12, 'triangle', { ataque: .05 }); return 1.3; },
-  erro: ({ corda }, t) => { const s = corda(370, t, .8, .6, .95, .994); s.playbackRate.setValueAtTime(1, t + .05); s.playbackRate.linearRampToValueAtTime(.8, t + .5); return .8; },
-  fim: ({ corda, tom }, t) => { tom(220, t, 2.4, .14, 'triangle', { ataque: .2 }); tom(330, t, 2.4, .08, 'triangle', { ataque: .2 }); [440, 466, 554, 587, 660, 698, 831, 880].forEach((f, i) => corda(f, t + i * .13, i > 6 ? 1.5 : .5, .38, .95)); return 2.6; },
-  bicho: ({ voz }, t) => { [0, .85].forEach(d => voz(t + d, .65, .7, [620, 1050, 980, 560], [[[900, 1700, 1300, 700], 1], [[2600, 3000, 2100], .6]], { q: 2.2, ataque: .05 })); return 1.6; } 
+  pagina: (m, t) => { m.sopro(t, .16, .22, 1500, { ate: 3200, q: .7, ataque: .05 }); pedra(m, t + .13, 900, .5, .09); return .3; },
+  certo: (m, t) => { pedra(m, t, 784, .9, .22); pedra(m, t + .11, 1175, 1, .5); m.tom(392, t + .11, .6, .12, 'triangle', { ataque: .01 }); return .8; },
+  erro: (m, t) => { pedra(m, t, 330, .9, .14); vezes(4, i => m.sopro(t + .1 + i * .05, .045, .3 - i * .05, 900 - i * 130, { q: 1.1, ataque: .004 })); pedra(m, t + .34, 247, .8, .2); return .6; },
+  fim: (m, t) => { [523, 587, 659, 784, 880, 1047, 1175, 1319].forEach((f, i) => pedra(m, t + i * .085, f, .55 + i * .05, .2 + i * .03)); [523, 784, 1047].forEach(f => m.tom(f, t + .78, 1.3, .13, 'triangle', { ataque: .02 })); pedra(m, t + .78, 1568, .8, .9); return 2.1; },
+  // o pangolim fareja, fareja, acha e dá um guincho curto
+  bicho: ({ sopro, voz }, t) => { [0, .13, .26].forEach((d, i) => sopro(t + d, .09, .55 + i * .1, 1100 + i * 180, { ate: 2100 + i * 200, q: 1.3, ataque: .03 })); voz(t + .48, .3, .55, [430, 700, 640, 520], [[[900, 1500, 1200], 1], [[2400, 2900, 2500], .5]], { q: 3, ataque: .03, tipo: 'triangle', ar: .25 }); return .9; },
 };
 function tocar(nome) {
   if (document.hidden || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return;
