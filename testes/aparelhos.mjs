@@ -5,7 +5,7 @@
 // Uso: node testes/aparelhos.mjs http://localhost:8765/   (servidor na raiz do repositório)
 import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const BASE = (process.argv[2] || 'http://localhost:8765/').replace(/\/?$/, '/'), SB = 'https://mssudkzjvzbbdnlwnxso.supabase.co', CHAVE = 'peacock-r:v1', ESTADO = new URL('js/jogo/estado.js', BASE).href;
+const BASE = (process.argv[2] || 'http://localhost:8765/').replace(/\/?$/, '/'), SB = 'https://mssudkzjvzbbdnlwnxso.supabase.co', CHAVE = 'pangolin-db:v1', ESTADO = new URL('js/jogo/estado.js', BASE).href;
 let falhas = 0, oks = 0;
 const ok = (cond, msg) => { if (cond) oks++; else { falhas++; console.log('  FALHOU:', msg); } };
 const espera = async (cond, ms = 6000) => { for (let i = 0; i < ms; i += 100) { if (await cond()) return true; await new Promise(r => setTimeout(r, 100)); } return false; };

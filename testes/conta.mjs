@@ -131,8 +131,8 @@ const sessao = { access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub
   await ctx.close();
 }
 
-const guardado = p => p.evaluate(() => JSON.parse(localStorage.getItem('peacock-r:v1')));
-const entrarCom = (dados, extra = {}) => [([k, s, d]) => { if (sessionStorage.semeado) return; sessionStorage.semeado = 1; localStorage.setItem(k, s); localStorage.setItem('peacock-r:v1', d); }, [SESSAO, JSON.stringify(sessao), JSON.stringify({ v: 1, ajustes: {}, licoes: {}, dias: [], meta: { porSemana: 0 }, revisao: {}, revisoes: [], xp: 0, ...extra, missoes: dados })]];
+const guardado = p => p.evaluate(() => JSON.parse(localStorage.getItem('pangolin-db:v1')));
+const entrarCom = (dados, extra = {}) => [([k, s, d]) => { if (sessionStorage.semeado) return; sessionStorage.semeado = 1; localStorage.setItem(k, s); localStorage.setItem('pangolin-db:v1', d); }, [SESSAO, JSON.stringify(sessao), JSON.stringify({ v: 1, ajustes: {}, licoes: {}, dias: [], meta: { porSemana: 0 }, revisao: {}, revisoes: [], xp: 0, ...extra, missoes: dados })]];
 const espera = async (cond, ms = 8000) => { for (let t = 0; t < ms; t += 100) { if (await cond()) return true; await new Promise(r => setTimeout(r, 100)); } return false; };
 const feita = em => ({ etapas: { 0: { pista: 0, demo: false, em }, 1: { pista: 0, demo: false, em } }, transf: { pista: 0, demo: false, em }, concluida: true, concluidaEm: em, passo: 0, previsoes: {}, erros: [] });
 const DIA = Date.UTC(2026, 11, 30, 12);

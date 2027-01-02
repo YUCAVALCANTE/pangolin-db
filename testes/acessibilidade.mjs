@@ -1,8 +1,8 @@
-// Auditoria de acessibilidade do Peacock.r: axe-core (WCAG 2.0, 2.1 e 2.2, A e AA, mais boas práticas) em todas
-// as telas (início, mundo, caderno, selos, certificado, revisão, diagnóstico, projeto final, cada tipo de pergunta: tabela, corrente, bancada
-// e código em R incluídos), no computador (1280 × 900), no iPhone 13 e em 320 px, em português e inglês; também confere
+// Auditoria de acessibilidade do Pangolin.db: axe-core (WCAG 2.0, 2.1 e 2.2, A e AA, mais boas práticas) em todas
+// as telas (início, mundo, caderno, selos, certificado, revisão, diagnóstico, projeto final, cada tipo de pergunta: montar, esteira, grafo, bancada
+// e código incluídos), no computador (1280 × 900), no iPhone 13 e em 320 px, em português e inglês; também confere
 // rolagem lateral, alvos de toque de pelo menos 24 px e o modo sem movimento. O jogo só entra com zero problemas.
-// Uso: node testes/acessibilidade.mjs http://localhost:8765/ [0, 1 ou 2: só computador, iPhone ou 320 px]
+// Uso: node testes/acessibilidade.mjs http://localhost:8765/ [0, 1 ou 2: só computador, iPhone ou 320 px] [pt ou en]
 import fs from 'fs';
 import { createRequire } from 'module';
 import { C, CHAVE, responder, botao } from './ajudante.mjs';
@@ -19,7 +19,7 @@ const SEMENTE = { v: 1, ajustes: { textoMaior: false, contraste: false, animacoe
 
 // uma missão por tipo de exercício, para auditar cada tela de pergunta
 const alvos = [];
-for (const tipo of ['escolha', 'multipla', 'classificar', 'ordenar', 'numero', 'cacar', 'marcar', 'passos', 'bancada', 'codigo']) {
+for (const tipo of ['escolha', 'multipla', 'classificar', 'ordenar', 'numero', 'cacar', 'marcar', 'montar', 'esteira', 'tracar', 'bancada', 'codigo']) {
   for (const id of C.ordem) {
     const k = C.missoes[id].etapas.findIndex(e => e.tipo === tipo);
     if (k >= 0) { alvos.push({ tipo, id, k }); break; }
@@ -51,10 +51,10 @@ async function auditar(p, nome) {
 const b = await chromium.launch();
 const telas = [['computador', { viewport: { width: 1280, height: 900 } }], ['iPhone 13', devices['iPhone 13']], ['320 px', { viewport: { width: 320, height: 640 } }]].filter((_, i) => process.argv[3] == null || +process.argv[3] === i);
 for (const [rot, disp] of telas) {
-  for (const lang of ['pt', 'en']) {
+  for (const lang of ['pt', 'en'].filter(l => !process.argv[4] || l === process.argv[4])) {
     const ctx = await b.newContext({ ...disp, bypassCSP: true, locale: lang === 'pt' ? 'pt-BR' : 'en-GB', reducedMotion: lang === 'pt' ? 'reduce' : 'no-preference' });
-    // a 404 usa caminhos absolutos (/peacock-r/...), como no GitHub Pages; aqui o servidor serve o repositório na raiz
-    await ctx.route(/\/peacock-r\//, r => r.continue({ url: r.request().url().replace('/peacock-r/', '/') }));
+    // a 404 usa caminhos absolutos (/pangolin-db/...), como no GitHub Pages; aqui o servidor serve o repositório na raiz
+    await ctx.route(/\/pangolin-db\//, r => r.continue({ url: r.request().url().replace('/pangolin-db/', '/') }));
     const p = await ctx.newPage(); p.setDefaultTimeout(8000);
     await p.addInitScript(([s, l, k]) => { if (!localStorage.getItem(k)) { localStorage.setItem(k, s); localStorage.setItem('code-fauna-idioma', l); } }, [JSON.stringify(SEMENTE), lang, CHAVE]);
     const n = t => `${rot} ${lang} · ${t}`;
@@ -66,7 +66,7 @@ for (const [rot, disp] of telas) {
     await ir('#/mundo/7'); await auditar(p, n('mundo aberto'));
     await ir('#/diario'); await auditar(p, n('caderno'));
     await ir('#/conquistas'); await auditar(p, n('selos'));
-    await ir('#/oficina'); await p.locator('.of-mesa .cd-rodar').click(); await p.locator('.cd-painel table').first().waitFor({ timeout: 60000 }); await auditar(p, n('oficina'));
+    await ir('#/oficina'); for (const [i, x] of ['documentos', 'chave-valor', 'colunas largas', 'grafo'].entries()) { await p.locator('.of-abas button').nth(i).click(); await p.locator('.of-mesa .cd-rodar').click(); await p.locator('.cd-painel .medidor').waitFor(); await auditar(p, n(`oficina, ${x}`)); }
     await ir('#/fontes'); await auditar(p, n('fontes'));
     await ir('#/certificado'); await auditar(p, n('certificado'));
     await ir('#/revisao'); await auditar(p, n('revisão'));
@@ -92,7 +92,7 @@ for (const [rot, disp] of telas) {
         await auditar(p, n(`pergunta (${nome})`));
         // "Verificar" antes de responder: diz o que ainda falta
         await botao(p, 'Verificar').click(); await auditar(p, n(`aviso (${nome})`));
-        if (a.tipo === 'codigo') { await p.locator('.foco-corpo .ed-area').fill('x <- 1\nx'); await p.locator('.foco-corpo .cd-rodar').click(); await p.locator('.foco-corpo .cd-painel > *').first().waitFor({ timeout: 60000 }); }
+        if (a.tipo === 'codigo') { await p.locator('.foco-corpo .ed-area').fill("db.pecas.find()"); await p.locator('.foco-corpo .cd-rodar').click(); await p.locator('.foco-corpo .cd-painel > *').first().waitFor({ timeout: 60000 }); }
         await botao(p, 'Dica').click();
         await responder(p, mi.etapas[a.k]);
         await botao(p, 'Verificar').click();

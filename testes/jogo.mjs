@@ -1,9 +1,9 @@
-// Joga o Peacock.r inteiro pela interface, no Chromium: as 36 missões em ordem (cada tipo de exercício, com o
-// R rodando de verdade), erra de propósito para ver o retorno, usa as dicas,
+// Joga o Pangolin.db inteiro pela interface, no Chromium: as 37 missões em ordem (cada tipo de exercício, com os
+// quatro bancos rodando de verdade), erra de propósito para ver o retorno, usa as dicas,
 // confere o mapa, o caderno, a oficina livre, os selos, a revisão, o "Já sei um pouco", o projeto final e o certificado; também PT/EN e celular. Uso: node testes/jogo.mjs http://localhost:8765/ [1, 2 ou 3: mundos 1 a 6, mundos 7 a 12, o resto; as três podem rodar ao mesmo tempo]
 import fs from 'fs';
 import { createRequire } from 'module';
-import { C, CHAVE, jogarMissao, fazerProjeto, responder, botao, semR } from './ajudante.mjs';
+import { C, CHAVE, jogarMissao, fazerProjeto, responder, botao } from './ajudante.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const BASE = (process.argv[2] || 'http://localhost:8765/').replace(/\/?$/, '/');
 const PARTE = +process.argv[3] || 0;
@@ -27,7 +27,7 @@ ok(await p.locator('.trecho-mapa').count() === 12, 'o mapa tem os 12 trechos');
 ok(await p.locator('.trecho-mapa.fechado').count() === 11, 'só o primeiro trecho aberto no começo');
 ok(await p.locator('.volta-casa:not(.aberta)').count() === 1, 'projeto final fechado no começo');
 await p.goto(`${BASE}#/projeto`); await p.locator('main .papel h1').waitFor();
-ok(/36/.test(await p.locator('main .papel').textContent()), 'o projeto fechado diz quanto falta');
+ok(/37/.test(await p.locator('main .papel').textContent()), 'o projeto fechado diz quanto falta');
 await p.goto(`${BASE}#/`); await p.locator('.entrada h1').waitFor();
 ok(await p.locator('.voltar-cf[href="/code-fauna/"]').count() === 1, 'botão de voltar à Code Fauna no topo');
 ok(await p.locator('a[href="/code-fauna/privacidade/"]').count() === 1, 'link de privacidade no rodapé');
@@ -42,10 +42,10 @@ ok(await p.locator('.retorno.aviso').count() === 1, 'verificar sem escolher avis
 await responder(p, m1.etapas[0], false);
 await botao(p, 'Verificar').click();
 ok(await p.locator('.retorno.nao').count() === 1, 'resposta errada mostra o retorno de erro');
-ok((await p.locator('.balao').textContent()).length > 10, 'o Peacock dá a primeira dica sozinha depois do erro');
+ok((await p.locator('.balao').textContent()).length > 10, 'o Pangolin dá a primeira dica sozinha depois do erro');
 await p.locator('.piso-botoes .btn').first().click();
 await p.locator('.piso-botoes .btn').first().click();
-ok(await p.locator('.foco-corpo .raciocinio .rac-tit').count() === 1 && (await p.locator('.raciocinio').textContent()).length > 40, 'a última dica mostra o raciocínio inteiro na folha');
+ok(await p.locator('.foco-corpo .raciocinio .rac-tit').count() === 1 && (await p.locator('.raciocinio').textContent()).length > 40, 'a última dica mostra o raciocínio inteiro na página');
 // sair no meio da missão pede confirmação; "continuar" fica na missão
 await p.locator('.foco-fechar').click();
 ok(await p.locator('dialog.sair-dialogo[open]').count() === 1, 'o ✕ no meio da missão pede confirmação');
@@ -55,23 +55,23 @@ ok(await p.locator('dialog.sair-dialogo[open]').count() === 0 && /#\/missao\/m01
 }
 
 // todas as missões, em ordem
-const tipos = new Set(), jogar = C.ordem.filter((_, i) => !PARTE || (PARTE === 1 ? i < 18 : PARTE === 2 && i >= 18));
-if (PARTE > 1) { await semear(PARTE === 2 ? C.ordem.slice(0, 18) : C.ordem); await p.reload(); }
+const tipos = new Set(), jogar = C.ordem.filter((_, i) => !PARTE || (PARTE === 1 ? i < 19 : PARTE === 2 && i >= 19));
+if (PARTE > 1) { await semear(PARTE === 2 ? C.ordem.slice(0, 19) : C.ordem); await p.reload(); }
 for (const id of jogar) {
   await jogarMissao(p, BASE, id, { aoExercicio: ex => tipos.add(ex.tipo) });
   const t1 = await p.locator('.fim h1').textContent();
   ok(t1.length > 4, `${id} concluída (${t1})`);
   ok(await botao(p, id === C.ordem.at(-1) ? 'Projeto final' : 'Próxima missão').count() === 1, `${id}: botão para seguir`);
 }
-if (!PARTE) ok(['escolha', 'multipla', 'classificar', 'ordenar', 'cacar', 'marcar', 'passos', 'bancada', 'codigo', 'numero'].every(t => tipos.has(t)), `todos os tipos jogados (${[...tipos].join(', ')})`);
+if (!PARTE) ok(['escolha', 'multipla', 'classificar', 'ordenar', 'cacar', 'marcar', 'montar', 'esteira', 'tracar', 'bancada', 'codigo', 'numero'].every(t => tipos.has(t)), `todos os tipos jogados (${[...tipos].join(', ')})`);
 if (PARTE === 1 || PARTE === 2) await fim();
 const st = await p.evaluate(k => JSON.parse(localStorage.getItem(k)), CHAVE);
-ok(C.ordem.length === 36 && C.ordem.every(id => st.missoes[id]?.concluida), 'progresso salvo com as 36 missões');
+ok(C.ordem.length === 37 && C.ordem.every(id => st.missoes[id]?.concluida), 'progresso salvo com as 37 missões');
 ok(st.xp > 1000, `XP acumulado (${st.xp})`);
 
 // mapa pronto, mundo, caderno
 await p.goto(BASE); await p.locator('.entrada h1').waitFor();
-ok(await p.locator('.trecho-mapa.pronto').count() === 12, 'as 12 folhas prontas');
+ok(await p.locator('.trecho-mapa.pronto').count() === 12, 'os 12 mosaicos prontos');
 ok(await p.locator('.volta-casa.aberta').count() === 1, 'projeto final aberto');
 await p.goto(`${BASE}#/mundo/5`); await p.locator('.sumario li').first().waitFor();
 ok(await p.locator('.sumario li.concluida').count() === 3, 'mundo 5 com as 3 missões concluídas');
@@ -80,39 +80,24 @@ ok(await p.locator('.regra-mundo').count() === 12, 'caderno com as regras dos 12
 
 // projeto final e certificado
 await fazerProjeto(p, BASE);
-ok((await p.locator('.foco-corpo h1').textContent()).includes('está pronta'), 'projeto final aprovado com as melhores decisões');
+ok((await p.locator('.foco-corpo h1').textContent()).includes('está aberta'), 'projeto final aprovado com as melhores decisões');
+{ const [d] = await Promise.all([p.waitForEvent('download'), p.locator('button', { hasText: 'Baixar para rodar no MongoDB' }).click()]), txt = fs.readFileSync(await d.path(), 'utf8'); ok(/insertMany/.test(txt) && !/@gera/.test(txt), 'o projeto sai num arquivo para o mongosh, com os dados por extenso'); }
 await p.goto(`${BASE}#/conquistas`);
 ok(await p.locator('.selos li.ganho').count() >= 6, 'selos ganhos');
 await p.goto(`${BASE}#/certificado`);
 await p.locator('.certificado').waitFor();
-ok((await p.locator('.cert-texto').textContent()).includes('36 missões'), 'certificado com as 36 missões');
+ok((await p.locator('.cert-texto').textContent()).includes('37 missões'), 'certificado com as 37 missões');
 
-// oficina livre: pingar, pentear, desfazer, levar o desenho em R e rodar o R sem nota
-await p.goto(`${BASE}#/oficina`); await p.locator('#of-tela').waitFor();
-const of = nome => p.locator('.oficina button', { hasText: nome }), gotas = async () => parseInt(await p.locator('.of-tanque [role=status]').textContent(), 10);
-await of(/^Limpar a água$/).click(); await of(/^Na horizontal$/).click(); ok(/Pingue/.test(await p.locator('.of-tanque [role=status]').textContent()), 'pentear a água vazia avisa');
-await of(/^No meio$/).click(); await p.locator('#of-tela').click({ position: { x: 60, y: 60 } }); ok(await gotas() === 2, 'pingar por botão e por toque');
-await of(/^Caracol$/).click(); await of(/^Na vertical$/).click();
-{ const [d] = await Promise.all([p.waitForEvent('download'), of(/^Baixar a folha em R$/).click()]); ok(/\.R$/.test(d.suggestedFilename()) && /polygon/.test(fs.readFileSync(await d.path(), 'utf8')), 'baixa a folha em R'); }
-{ const [d] = await Promise.all([p.waitForEvent('download'), of(/\(PNG\)$/).click()]); ok(fs.statSync(await d.path()).size > 5000, 'baixa a folha em PNG'); }
-await p.locator('.of-mesa .cd-rodar').click(); await p.locator('.cd-painel table').first().waitFor({ timeout: 60000 }); ok(/Gentoo/.test(await p.locator('.cd-painel').textContent()), 'a mesa de R resume os pinguins');
-await p.locator('#of-rec').selectOption('1'); await p.locator('.of-mesa .cd-rodar').click(); ok(await p.locator('.cd-painel svg').first().waitFor({ timeout: 60000 }).then(() => true, () => false), 'a mesa de R desenha um gráfico');
+// oficina: assentar pedras, desfazer, levar o mosaico e mexer nos quatro bancos sem nota
+await p.goto(`${BASE}#/oficina`); await p.locator('.of-tela').waitFor();
+const of = nome => p.locator('.oficina button', { hasText: nome }), pedras = async () => parseInt(await p.locator('.of-tanque [role=status]').textContent(), 10);
+await p.locator('.of-tela').click({ position: { x: 60, y: 60 } }); await p.locator('.of-tela').click({ position: { x: 160, y: 60 } }); ok(await pedras() === 2, 'assentar pedras no toque');
+await of(/^Desfazer$/).click(); ok(await pedras() === 1, 'desfazer tira a última pedra');
+{ const [d] = await Promise.all([p.waitForEvent('download'), of(/\(PNG\)$/).click()]); ok(fs.statSync(await d.path()).size > 3000, 'baixa o mosaico em PNG'); }
+for (const [nome, quer] of [['Documentos', /Medidor/], ['Chave-valor', /O bolso agora/], ['Colunas largas', /prateleira/], ['Grafo', /nós/]]) {
+  await of(nome).first().click(); await p.locator('.of-mesa .cd-rodar').click(); ok(quer.test(await p.locator('.of-mesa .cd-painel').textContent()), `oficina, ${nome}: roda e mostra o medidor`);
+}
 await p.goto(`${BASE}#/fontes`); await p.locator('.papel h1').waitFor(); ok(await p.locator('.papel a[href^="https://"]').count() >= 5, 'página de fontes e limites');
-
-// mexer no código enquanto o R ainda roda: vale o que está escrito, não o resultado velho
-{ const c5 = await b.newContext({ locale: 'pt-BR' }); const g = await c5.newPage(); g.setDefaultTimeout(60000);
-  const k = C.missoes.m01b.etapas.findIndex(x => x.tipo === 'codigo') + 1;
-  await g.addInitScript(([c, passo]) => localStorage.setItem(c, JSON.stringify({ v: 1, missoes: { m01a: { etapas: {}, previsoes: {}, erros: [], concluida: true }, m01b: { etapas: {}, previsoes: {}, erros: [], passo } } })), [CHAVE, k]);
-  await g.goto(`${BASE}#/missao/m01b`); await g.locator('.cd-rodar').waitFor(); await g.locator('.foco-corpo .ed-area').fill('folhas <- c(1, 2)\ntotal <- 1'); await botao(g, 'Verificar').click();
-  await responder(g, C.missoes.m01b.etapas[k - 1]);
-  ok(await g.locator('.retorno.ok').waitFor().then(() => true, () => false), 'código mudado durante a execução: confere o texto de agora'); await c5.close(); }
-
-// sem internet para o R: avisa, guarda o código e deixa tentar de novo
-{ const c4 = await b.newContext({ locale: 'pt-BR' }); await semR(c4); const g = await c4.newPage(); g.setDefaultTimeout(30000);
-  const k = C.missoes.m01b.etapas.findIndex(x => x.tipo === 'codigo') + 1;
-  await g.addInitScript(([c, passo]) => localStorage.setItem(c, JSON.stringify({ v: 1, missoes: { m01a: { etapas: {}, previsoes: {}, erros: [], concluida: true }, m01b: { etapas: {}, previsoes: {}, erros: [], passo } } })), [CHAVE, k]);
-  await g.goto(`${BASE}#/missao/m01b`); await responder(g, C.missoes.m01b.etapas[k - 1]); await g.locator('.cd-rodar').click();
-  ok(await g.locator('.cd-estado button').waitFor().then(() => true, () => false), 'sem o R, avisa e oferece tentar de novo'); await c4.close(); }
 
 // falha ao baixar o conteúdo: avisa e deixa tentar de novo
 { const c3 = await b.newContext({ locale: 'pt-BR' }), f = await c3.newPage(); p.setDefaultTimeout(6000); let cai = true;

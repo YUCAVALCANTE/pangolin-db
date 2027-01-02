@@ -5,7 +5,7 @@ import { gestoDeEspera } from './espera.js';
 
 const [W, H] = BICHOS.pangolin;
 export function pangolinVivo(classe = '') {
-  const cara = n => h('img', { class: `gv-${n}`, src: `img/pangolin${n === 'normal' ? '' : `-${n}`}.webp`, alt: '', width: W, height: H, decoding: 'async' });
+  const cara = n => h('img', { class: `gv-${n}`, src: `img/pangolin${n === 'normal' ? '' : `-${n}`}.webp`, alt: '', width: W, height: H, decoding: 'sync' });
   const el = h('div', { class: `pangolin-vivo ${classe}`, 'aria-hidden': 'true' }, ['normal', 'pisca', 'explica', 'feliz', 'preocupa'].map(cara));
   let tempo = null;
   return { el, reagir(tipo) {

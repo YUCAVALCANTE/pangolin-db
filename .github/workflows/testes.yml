@@ -1,7 +1,7 @@
 name: Testes
 
-# Roda em todo pull request e na main: arquivos gerados em dia, todo o R do conteúdo, sintaxe, e o jogo inteiro no Chromium
-# (36 missões com o R rodando, projeto, conta com Supabase simulado e acessibilidade no computador, no iPhone e em 320 px).
+# Roda em todo pull request e na main: arquivos gerados em dia, respostas, sintaxe, e o jogo inteiro no Chromium
+# (37 missões com os quatro bancos rodando, projeto, conta com Supabase simulado e acessibilidade no computador, no iPhone e em 320 px).
 on:
   push:
     branches: [main]
@@ -20,15 +20,15 @@ jobs:
           persist-credentials: false
       - name: Arquivos gerados em dia, respostas bem distribuídas, código e exercícios que se resolvem
         run: |
-          # a saída do R vem de ferramentas/cache_r.json; se alguém mudar código sem rodar o gerador, esta conferência falha
+          # toda consulta do conteúdo roda no motor do jogo ao gerar; a comparação com os bancos de verdade é ferramentas/conferir_bancos.py
           python3 ferramentas/gerar_conteudo.py --conferir
           python3 ferramentas/gerar_paginas.py --conferir
           python3 ferramentas/conferir_respostas.py
           node testes/niveis.mjs
       - name: Sintaxe do JavaScript
-        run: for f in js/*.js js/jogo/*.js testes/*.mjs; do node --experimental-default-type=module --check "$f"; done
+        run: for f in js/*.js js/jogo/*.js js/motor/*.js testes/*.mjs; do node --experimental-default-type=module --check "$f"; done
       - name: Manifest, ruleset e conteúdo são JSON válido
-        run: for f in manifest.webmanifest docs/github/ruleset-peacock-r.json conteudo/jogo.json conteudo/site.json; do python3 -m json.tool "$f" > /dev/null; done
+        run: for f in manifest.webmanifest docs/github/ruleset-pangolin-db.json conteudo/jogo.json conteudo/site.json; do python3 -m json.tool "$f" > /dev/null; done
       - name: Textos nos dois idiomas
         run: node --experimental-default-type=module testes/textos.mjs
       - name: Tabela, código e certificado iguais aos do esquema.sql
@@ -43,11 +43,5 @@ jobs:
           npx playwright install --with-deps chromium
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1
-          node testes/webr.mjs http://localhost:8765/
           partes=(); for n in 1 2 3; do node testes/jogo.mjs http://localhost:8765/ $n & partes+=($!); done; for p in "${partes[@]}"; do wait "$p"; done
-          node testes/conta.mjs http://localhost:8765/
-          node testes/nuvem.mjs http://localhost:8765/
-          node testes/porta.mjs http://localhost:8765/
-          node testes/espera.mjs http://localhost:8765/
-          node testes/aparelhos.mjs http://localhost:8765/
-          node testes/acessibilidade.mjs http://localhost:8765/
+          partes=(); for t in conta nuvem porta espera aparelhos acessibilidade; do node testes/$t.mjs http://localhost:8765/ & partes+=($!); done; for p in "${partes[@]}"; do wait "$p"; done

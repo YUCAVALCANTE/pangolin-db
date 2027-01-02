@@ -85,7 +85,8 @@ function placa(w, a, i, c) { const x = w / 2, y = a / 2, j = k => (sorteio(i * 5
 
 // ---------- respostas ----------
 const MAXD = 12;
-const docs = ds => { const ds1 = ds.slice(0, MAXD); return h('div', { class: 'docs', tabindex: '0', role: 'region', 'aria-label': L('Documentos', 'Documents') }, ds1.map(d => h('pre', { class: 'doc' }, h('code', {}, colorir(curto(d), 'js')))), ds.length > MAXD ? h('p', { class: 'small' }, L(`e mais ${pl(ds.length - MAXD, 'documento', 'documentos')}`, `and ${pl(ds.length - MAXD, 'more document', 'more documents')}`)) : null, ds.length ? null : h('p', { class: 'small' }, L('Nenhum documento.', 'No documents.'))); };
+let quadro = 0;
+const docs = ds => { const ds1 = ds.slice(0, MAXD); return h('div', { class: 'docs', tabindex: '0', role: 'region', 'aria-label': L(`Documentos, quadro ${++quadro}`, `Documents, panel ${quadro}`) }, ds1.map(d => h('pre', { class: 'doc' }, h('code', {}, colorir(curto(d), 'js')))), ds.length > MAXD ? h('p', { class: 'small' }, L(`e mais ${pl(ds.length - MAXD, 'documento', 'documentos')}`, `and ${pl(ds.length - MAXD, 'more document', 'more documents')}`)) : null, ds.length ? null : h('p', { class: 'small' }, L('Nenhum documento.', 'No documents.'))); };
 // documento que cabe numa linha fica numa linha: dá para comparar um com o outro
 function curto(d) { const t = mostra(d), u = t.replace(/\n\s*/g, ' '); return u.length <= 74 ? u : t; }
 const celula = v => (v === null || v === undefined ? h('span', { class: 'na' }, 'null') : typeof v === 'object' ? mostraG(v) : String(v));

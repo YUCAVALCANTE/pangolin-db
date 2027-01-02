@@ -41,12 +41,12 @@ await Promise.all([
     const p = await (await b.newContext({ locale: 'pt-BR', viewport: { width: 1280, height: 800 }, ...opcoes })).newPage();
     p.erros = []; p.on('pageerror', e => p.erros.push(e.message));
     await p.addInitScript(() => { window.TOQUES = 0; for (const c of [OscillatorNode, AudioBufferSourceNode]) { const o = c.prototype.start; c.prototype.start = function (...x) { window.TOQUES++; return o.apply(this, x); }; } });
-    await p.goto(BASE); await p.locator('.peacock-vivo').first().waitFor(); if (preparar) await preparar(p); return p;
+    await p.goto(BASE); await p.locator('.pangolin-vivo').first().waitFor(); if (preparar) await preparar(p); return p;
   };
   const { mundos } = await (await fetch(`${BASE}conteudo/jogo.json`)).json();
   const ids = mundos[0].missoes ? mundos[0].missoes.map(x => x.id || x) : [...mundos[0].licoes, mundos[0].desafio], de = String(mundos[0].numero), ate = String(mundos[1].numero);
-  const chegou = async p => { await p.evaluate(async ([ids, de]) => { const E = await import('./js/jogo/estado.js'); ids.forEach(i => (E.concluirMissao || E.concluirLicao)(i)); localStorage.setItem('peacock-r-caminho', de); }, [ids, de]); await p.reload(); await p.locator('.mapa .marco-anda').waitFor({ state: 'attached' }); };
-  const guardado = p => p.evaluate(() => localStorage.getItem('peacock-r-caminho')), ver = p => p.locator('.mapa .marco-anda').evaluate(e => e.parentElement.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  const chegou = async p => { await p.evaluate(async ([ids, de]) => { const E = await import('./js/jogo/estado.js'); ids.forEach(i => (E.concluirMissao || E.concluirLicao)(i)); localStorage.setItem('pangolin-db-caminho', de); }, [ids, de]); await p.reload(); await p.locator('.mapa .marco-anda').waitFor({ state: 'attached' }); };
+  const guardado = p => p.evaluate(() => localStorage.getItem('pangolin-db-caminho')), ver = p => p.locator('.mapa .marco-anda').evaluate(e => e.parentElement.scrollIntoView({ block: 'start', behavior: 'instant' }));
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     const p = await abre({ viewport }, chegou);
     await ver(p); await p.locator('.andando').waitFor({ state: 'attached', timeout: 3000 });
@@ -60,13 +60,13 @@ await Promise.all([
 
   const p = await abre(); const toques = () => p.evaluate(() => window.TOQUES);
   ok(await toques() === 0, 'nada toca antes do primeiro toque');
-  const fala = async () => { await p.waitForTimeout(950); await p.evaluate(() => { window.TOQUES = 0; }); await p.locator('.peacock-vivo').first().click({ force: true }); return toques(); };
+  const fala = async () => { await p.waitForTimeout(950); await p.evaluate(() => { window.TOQUES = 0; }); await p.locator('.pangolin-vivo').first().click({ force: true }); return toques(); };
   const acerta = () => p.evaluate(async () => { window.TOQUES = 0; (await import('./js/jogo/sons.js')).som.certo(); return window.TOQUES; });
   const ajusta = async (nome, v) => { await p.getByRole('button', { name: 'Ajustes' }).first().click(); await p.getByLabel(nome).setChecked(v); await p.keyboard.press('Escape'); };
   ok(await fala() > 0 && await acerta() > 0, 'clicar no bicho faz ele falar, e o acerto toca');
   await ajusta('Sons do jogo', false); ok(await fala() > 0 && await acerta() === 0, 'só o som do bicho ligado');
   await ajusta('Som do bicho', false); ok(await fala() === 0, 'os dois desligados: silêncio');
-  await p.reload(); await p.locator('.peacock-vivo').first().waitFor(); ok(await fala() === 0 && await acerta() === 0, 'a escolha fica guardada');
+  await p.reload(); await p.locator('.pangolin-vivo').first().waitFor(); ok(await fala() === 0 && await acerta() === 0, 'a escolha fica guardada');
   ok(!p.erros.length, `sem erro na página ${p.erros}`);
 }
 // o bicho olha para a opção marcada, trabalha enquanto o código roda, e a conquista nova entra com o gesto do jogo
