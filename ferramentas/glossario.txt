@@ -14,3 +14,7 @@ Sitio=Quarry Oficina=Workshop Deposito=Warehouse Banca=Stall lago=lake serra=rid
 Conta=Account Telefone=Phone USA=USES PAGOU=PAID contas=accounts quantas=howMany rui=rui leo=leo eva=eva ivo=ivo gil=gil noa=noa
 moringa=moringa fundo=deep quadro=picture sopa=soup flores=flowers nota=score vetor=vector manta=blanket assinada=signed
 AZ=AZ
+carrinhos=carts praca=plaza costa=coast vale=valley juntos=merged pedidos_partes=orders_parts parte=part mensagens=messages
+ONE=ONE QUORUM=QUORUM hash=hash pt=pt en=en
+pecas_copia=pieces_backup entregas=deliveries retirada=pickup fone=phone avisos=notices aviso=notice vendeu=sold removido=removed recebido=received versao=version moeda=currency valor=value
+copia=backup soma=sum mar=sea BRL=BRL discard=discard received=received
