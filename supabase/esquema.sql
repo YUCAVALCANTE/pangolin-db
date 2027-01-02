@@ -1,6 +1,7 @@
 -- Pangolin.db: tabela do progresso na nuvem, no mesmo projeto Supabase dos outros jogos da Code Fauna
 -- (a conta é a mesma; cada jogo guarda o próprio progresso numa tabela).
--- Pressupõe o code-fauna-tudo.sql do hub já rodado (tabelas eventos, certificados e certificado_cursos).
+-- Pressupõe a base da Code Fauna já rodada (tabelas eventos, certificados e certificado_cursos, e o tempo mínimo do certificado).
+-- Não mexe na função emitir_certificado nem nas regras de tempo e de prova: só cadastra o curso.
 -- Rode no SQL Editor do Supabase (New query -> cole -> Run). Pode rodar de novo sem problema.
 
 ------------------------------------------------------------------------------------------
@@ -71,6 +72,8 @@ on conflict (jogo) do update set sigla = excluded.sigla, curso_pt = excluded.cur
   tabela = excluded.tabela, chave = excluded.chave, campo_ok = excluded.campo_ok,
   -- rodar de novo nunca rebaixa um mínimo que já tenha subido
   minimo = greatest(public.certificado_cursos.minimo, excluded.minimo);
+-- tempo mínimo entre a primeira gravação e o certificado: carga de 16 horas x 15 = 240 minutos (docs/certificados.md)
+update public.certificado_cursos set minutos_minimos = 240 where jogo = 'nosql';
 
 ------------------------------------------------------------------------------------------
 -- 4. Métricas anônimas: a tabela eventos (code-fauna-tudo.sql) passa a aceitar jogo = 'nosql', sem perder os
@@ -82,7 +85,7 @@ begin
   select string_agg(quote_literal(j), ', ' order by j) into lista from (
     select 'nosql' as j
     union select unnest(array['py', 'web', 'lab', 'rs', 'sql', 'flow', 'sec', 'net', 'sh', 'math', 'ux', 'stat', 'alg', 'sys', 'money', 'fin', 'sheet', 'bi',
-                              'cicd', 'cloud', 'ino', 'chain', 'gov', 'geo', 'ml', 'digital', 'price', 'hub', 'ts', 'bot', 'app', 'koala-app', 'arch', 'test', 'api', 'mlops', 'product', 'ai', 'ops', 'dev', 'grid', 'vec', 'viz', 'auto', 'q', 'invest', 'bio', 'risk', 'r', 'cast'])
+                              'cicd', 'cloud', 'ino', 'chain', 'gov', 'geo', 'ml', 'digital', 'price', 'hub', 'ts', 'bot', 'app', 'koala-app', 'arch', 'test', 'api', 'mlops', 'product', 'ai', 'ops', 'dev', 'grid', 'vec', 'viz', 'auto', 'bio', 'invest', 'q', 'r', 'risk'])
     -- e todos os jogos que a trava atual já aceita, mesmo sem eventos gravados
     union select (regexp_matches(coalesce((select pg_get_constraintdef(oid) from pg_constraint where conname = 'eventos_jogo' and conrelid = 'public.eventos'::regclass), ''), '''([a-z0-9_-]+)''', 'g'))[1]
     union select distinct jogo from public.eventos) x;
@@ -90,3 +93,6 @@ begin
   alter table public.eventos drop constraint if exists eventos_jogo_check;
   execute format('alter table public.eventos add constraint eventos_jogo check (jogo in (%s))', lista);
 end $$;
+
+-- Conferência: uma linha, com nosql, PNG, 38 e 240
+select jogo, sigla, minimo, minutos_minimos from public.certificado_cursos where jogo = 'nosql';
