@@ -1,9 +1,9 @@
-// Peacock.r: abertura do jogo, rotas e telas (o livro de amostras, com uma folha por mundo, o livro de receitas e os selos).
-// Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/diario  #/conquistas  #/certificado  #/oficina  #/pavao  #/fontes
+// Pangolin.db: abertura do jogo, rotas e telas (o piso do mercado, com um mosaico por mundo, o caderno de decisões e os selos).
+// Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/diario  #/conquistas  #/certificado  #/oficina  #/pangolim  #/fontes
 import { t, tx, L, getLang, setLang, idiomaInicial, nomeMundo } from './i18n.js';
-import { h, rico, fala, anunciar, limpar, rodape, cena, bicho } from './ui.js';
+import { h, rico, fala, anunciar, limpar, rodape, cena } from './ui.js';
 import * as E from './estado.js';
-import { peacockVivo } from './mascote.js';
+import { pangolinVivo } from './mascote.js';
 import { icone } from './icones.js';
 import { ligarSons, vozLigada, vozDoBicho } from './sons.js';
 import { andarNoMapa } from './caminho.js';
@@ -12,7 +12,7 @@ import { telaRevisao, itensDevidos } from './revisao.js';
 import { telaDiagnostico } from './diagnostico.js';
 import { telaProjeto } from './projeto.js';
 import { telaCertificado } from './certificado.js';
-import { telaPavao, telaFontes } from './paginas.js';
+import { telaPangolim, telaFontes } from './paginas.js';
 import { telaOficina } from './oficina.js';
 import { calcularConquistas, selo } from './conquistas.js';
 import { fecharFoco } from './foco.js';
@@ -26,13 +26,13 @@ let C = null, aviso = null;
 
 // clicar no bicho, em qualquer tela: ele dá um pulinho e fala
 document.addEventListener('click', e => {
-  const b = e.target.closest?.('.peacock-vivo');
+  const b = e.target.closest?.('.pangolin-vivo');
   if (!b) return;
   if (!document.documentElement.classList.contains('sem-movimento')) b.animate?.([{ transform: 'translateY(0)' }, { transform: 'translateY(-7%)' }, { transform: 'translateY(0)' }], { duration: 420, easing: 'ease-out', composite: 'add' });
   vozDoBicho();
 });
 
-const viajante = () => h('span', { class: 'marco-anda', 'aria-hidden': 'true' }, h('img', { src: 'img/peacock.webp', alt: '', width: 1100, height: 714 })); // quem anda pelo mapa até o mundo da vez
+const viajante = () => h('span', { class: 'marco-anda', 'aria-hidden': 'true' }, h('img', { src: 'img/pangolin.webp', alt: '', width: 900, height: 900 })); // quem anda pelo mapa até o mundo da vez
 // ---------- ajustes visuais ----------
 function aplicarAjustes() {
   const a = E.estado().ajustes;
@@ -80,31 +80,31 @@ function trocarIdioma(l) {
 function montarTopo() {
   limpar(topo).append(h('div', { class: 'topo-in' },
     h('a', { class: 'voltar-cf', href: '/code-fauna/', 'aria-label': t('voltarCf') }, h('span', { 'aria-hidden': 'true' }, '‹'), h('span', { class: 'vt', 'aria-hidden': 'true' }, ' Code Fauna')),
-    h('a', { class: 'marca', href: '#/' }, 'Peacock.r'),
+    h('a', { class: 'marca', href: '#/' }, 'Pangolin.db'),
     h('nav', { class: 'topo-acoes', 'aria-label': L('Atalhos', 'Shortcuts') },
       h('div', { class: 'lang', role: 'group', 'aria-label': L('Idioma', 'Language') }, ['pt', 'en'].map(l => h('button', { type: 'button', lang: l, 'aria-pressed': String(getLang() === l), 'aria-label': l === 'pt' ? 'PT, Português' : 'EN, English', onclick: () => { if (getLang() !== l) trocarIdioma(l); } }, l.toUpperCase()))),
       h('button', { type: 'button', class: 'botao-icone', 'aria-label': t('ajustes'), onclick: abrirAjustes }, icone('engrenagem')),
       botaoConta())));
 }
 
-// ---------- início: o ateliê, o Peacock na bancada e o livro de amostras, com uma folha por mundo ----------
+// ---------- início: o mercado, o Pangolin na praça e o piso visto de cima, com um mosaico por mundo ----------
 function telaInicio() {
-  const st = E.estado(), prox = proximaMissao(C), novo = !Object.keys(st.missoes).length, vivo = peacockVivo('na-bancada');
+  const st = E.estado(), prox = proximaMissao(C), novo = !Object.keys(st.missoes).length, vivo = pangolinVivo('na-praca');
   setTimeout(() => vivo.reagir(novo ? 'explica' : 'feliz'), 500);
   const destino = prox ? [`#/missao/${prox}`, novo ? t('comecar') : t('continuar')] : st.missoes[C.projeto.id]?.concluida ? ['#/certificado', t('certificado')] : ['#/projeto', t('projeto')];
   const entrada = h('section', { class: 'entrada', 'aria-labelledby': 'titulo' },
     h('div', { class: 'entrada-tx' },
-      h('h1', { id: 'titulo', tabindex: '-1' }, h('img', { src: 'img/logo.webp', alt: 'Peacock.r', width: 1591, height: 393, fetchpriority: 'high' })),
+      h('h1', { id: 'titulo', tabindex: '-1' }, h('img', { src: 'img/logo.webp', alt: 'Pangolin.db', width: 1500, height: 360, fetchpriority: 'high' })),
       h('p', { class: 'slogan' }, t('slogan')), h('p', { class: 'lead' }, t('lead')),
       prox && !novo ? h('p', { class: 'proxima' }, t('proximaMissao'), ' ', h('b', {}, tx(C.missoes[prox].titulo))) : null,
       h('p', { class: 'acoes' }, h('a', { class: 'btn tinta grande', href: destino[0] }, destino[1])),
-      novo ? h('p', { class: 'small' }, t('primeiraVez'), ' ', h('a', { href: '#/diagnostico' }, t('jaSei')), '. ', t('entrada'), ' ', h('a', { href: '/coral-py/' }, 'Coral.py'), '.') : null),
-    h('div', { class: 'entrada-bichos' }, h('img', { class: 'atelie', src: 'img/atelie.webp', alt: '', width: 1920, height: 730, fetchpriority: 'high' }), vivo.el));
-  limpar(raiz).append(h('div', { class: 'inicio' }, aviso ? h('p', { class: 'aviso-rota', role: 'status' }, aviso) : null, entrada, livro(), totalFeitas(C) ? placar() : null, prateleira(), rodape()));
+      novo ? h('p', { class: 'small' }, t('primeiraVez'), ' ', h('a', { href: '#/diagnostico' }, t('jaSei')), '. ', t('entrada'), ' ', h('a', { href: '/mole-sql/' }, 'Mole.sql'), '.') : null),
+    h('div', { class: 'entrada-bichos' }, h('img', { class: 'feira', src: 'img/feira.webp', alt: '', width: 2200, height: 900, fetchpriority: 'high' }), vivo.el));
+  limpar(raiz).append(h('div', { class: 'inicio' }, aviso ? h('p', { class: 'aviso-rota', role: 'status' }, aviso) : null, entrada, piso(), totalFeitas(C) ? placar() : null, prateleira(), rodape()));
   andarNoMapa(raiz.querySelector('.marco-anda'), [...raiz.querySelectorAll('.mapa [data-mundo]')].map(el => ({ id: el.dataset.mundo, el })), String(prox ? C.missoes[prox].mundo : ''), { olha: -1 });
 }
 
-function livro() {
+function piso() {
   const prox = proximaMissao(C), tudo = totalFeitas(C) >= C.ordem.length, comecou = Object.keys(E.estado().missoes).length;
   const ato = k => h('li', { class: `ato ato-${k}` }, h('div', { class: 'ato-frente' }, h('h3', { class: 'ato-nome' }, h('span', {}, t('ato', { n: k })), ' ', tx(C.atos[k - 1].nome), h('small', {}, tx(C.atos[k - 1].frase)))),
     h('ol', { class: 'trechos' }, C.mundos.filter(m => m.ato === k).map(m => {
@@ -137,13 +137,13 @@ function prateleira() {
     item('#/diagnostico', 'mesa/ja-sei', t('jaSei'), t('jaSeiTx')), item('#/certificado', 'mesa/certificado', t('certificado'), t('certificadoTx', { a: totalFeitas(C), b: C.ordem.length }))));
 }
 
-// ---------- um mundo: a pintura com as três missões ----------
+// ---------- um mundo: o mosaico e as missões ----------
 function telaMundo(n) {
   const m = C.mundos[n - 1];
   if (!m || !mundoLiberado(C, m)) { location.hash = '#/'; return; }
   const pronto = feitasNoMundo(m) === m.missoes.length;
   limpar(raiz).append(h('div', { class: 'pagina larga' }, h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
-    h('article', { class: 'papel mundo' }, h('div', { class: 'mundo-topo' }, h('figure', { class: 'mundo-fig', 'aria-hidden': 'true' }, cena(m.numero, pronto ? 'pronto' : 'meio'), bicho(C.missoes[m.missoes[m.missoes.length - 1]].quem)),
+    h('article', { class: 'papel mundo' }, h('div', { class: 'mundo-topo' }, h('figure', { class: 'mundo-fig', 'aria-hidden': 'true' }, cena(m.numero, pronto ? 'pronto' : 'meio')),
       h('div', {}, h('p', { class: 'kicker' }, `${t('ato', { n: m.ato })} · ${tx(C.atos[m.ato - 1].nome)} · ${t('mundo', { n: String(m.numero).padStart(2, '0') })}`), h('h1', { tabindex: '-1' }, nomeMundo(m.numero)), h('p', { class: 'mundo-tema' }, tx(m.tema)), rico(m.missao, 'p', { class: 'lead' }))),
       h('ol', { class: 'sumario' }, m.missoes.map((id, i) => { const mi = C.missoes[id], sit = situacao(C, id), d = dominio(C, id), rot = t(sit === 'concluida' ? 'jogarDeNovo' : sit === 'emAndamento' ? 'retomar' : 'jogar');
         return h('li', { class: sit }, h('span', { class: 'cap-n', 'aria-hidden': 'true' }, String(i + 1)), h('div', { class: 'cap-tx' }, h('p', { class: 'cap-tit' }, tx(mi.titulo), mi.desafio ? h('span', { class: 'tag' }, t('desafioAto')) : null), h('p', { class: 'small' }, sit === 'travada' ? L('Abre depois da anterior', 'Opens after the previous one') : t(sit), d ? ` · ${t(`nivel${d}`)}` : '')),
@@ -157,7 +157,7 @@ function telaDiario() {
   const feita = id => E.estado().missoes[id]?.concluida, mundos = C.mundos.filter(m => m.missoes.some(feita));
   limpar(raiz).append(h('div', { class: 'pagina' }, h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')), h('article', { class: 'papel' }, h('h1', { tabindex: '-1' }, t('diario')),
     mundos.length ? mundos.map(m => h('section', { class: 'regra-mundo' }, h('h2', {}, cena(m.numero, 'pronto', 'cena-mini'), `${String(m.numero).padStart(2, '0')} · ${nomeMundo(m.numero)}`), h('ul', {}, m.missoes.filter(feita).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra), h('details', {}, h('summary', {}, t('termos')), h('dl', {}, C.missoes[id].termos.map(x => h('div', {}, rico(x.t, 'dt'), h('dd', {}, rico(x.d, 'span')))))))))))
-      : fala('peacock', h('p', {}, L('O livro de receitas ainda está em branco. Cada missão concluída deixa aqui uma regra.', 'The recipe book is still blank. Each mission you complete leaves a rule here.')))), rodape()));
+      : fala('pangolin', h('p', {}, L('O caderno ainda está em branco. Cada missão concluída deixa aqui uma decisão e o motivo dela.', 'The notebook is still blank. Each mission you complete leaves a decision here, with its reason.')))), rodape()));
   raiz.querySelector('h1').focus();
 }
 
@@ -177,9 +177,9 @@ function rota() {
   fecharFoco();
   montarTopo();
   document.title = t('titulo');
-  // cada parte do livro tem o seu papel de capa; as outras telas usam uma das quatro
+  // cada parte do piso tem a sua borda de pedras; as outras telas usam uma das quatro
   const mun = tela === 'mundo' ? C.mundos[+arg - 1] : tela === 'missao' ? C.mundos.find(m => m.missoes.includes(arg)) : null;
-  document.body.dataset.parte = mun?.ato || { oficina: 3, pavao: 2, diario: 2, projeto: 4, fontes: 4, revisao: 3 }[tela] || 1;
+  document.body.dataset.parte = mun?.ato || { oficina: 3, pangolim: 2, diario: 2, projeto: 4, fontes: 4, revisao: 3 }[tela] || 1;
   if (tela === 'missao') {
     const falta = C.missoes[arg] && !liberada(C, arg) ? proximaMissao(C) : null;
     if (falta) rota.aviso = L(`“${tx(C.missoes[arg].titulo)}” abre quando as missões anteriores estiverem feitas. A sua próxima é “${tx(C.missoes[falta].titulo)}”.`, `“${tx(C.missoes[arg].titulo)}” opens once the earlier missions are done. Your next one is “${tx(C.missoes[falta].titulo)}”.`);
@@ -191,8 +191,8 @@ function rota() {
   else if (tela === 'projeto') telaProjeto(C, raiz);
   else if (tela === 'diario') telaDiario();
   else if (tela === 'conquistas') telaConquistas();
-  else if (tela === 'oficina') telaOficina(raiz);
-  else if (tela === 'pavao') telaPavao(raiz);
+  else if (tela === 'oficina') telaOficina(raiz, C);
+  else if (tela === 'pangolim') telaPangolim(raiz);
   else if (tela === 'fontes') telaFontes(raiz);
   else if (tela === 'certificado') { limpar(raiz); telaCertificado(C, raiz); raiz.querySelector('h1')?.focus(); }
   else { telaInicio(); if (rota.vezes++) raiz.querySelector('h1')?.focus(); else scrollTo(0, 0); }
@@ -215,7 +215,7 @@ async function baixar() {
     } catch {
       montarTopo();
       await new Promise(ok => {
-        limpar(raiz).append(h('div', { class: 'pagina' }, h('section', { class: 'papel erro-carga', role: 'alert' }, h('img', { src: 'img/retrato-peacock-preocupa.webp', alt: '', width: 200, height: 200 }), h('h1', { tabindex: '-1' }, t('erroCarregar')), h('p', {}, L('Seu progresso está guardado neste aparelho. Confira a conexão e tente de novo.', 'Your progress is saved on this device. Check your connection and try again.')),
+        limpar(raiz).append(h('div', { class: 'pagina' }, h('section', { class: 'papel erro-carga', role: 'alert' }, h('img', { src: 'img/retrato-pangolin-preocupa.webp', alt: '', width: 200, height: 200 }), h('h1', { tabindex: '-1' }, t('erroCarregar')), h('p', {}, L('Seu progresso está guardado neste aparelho. Confira a conexão e tente de novo.', 'Your progress is saved on this device. Check your connection and try again.')),
           h('p', { class: 'acoes' }, h('button', { type: 'button', class: 'btn tinta', onclick: e => { e.currentTarget.disabled = true; ok(); } }, t('tentarDeNovo'))))));
         raiz.querySelector('button').focus();
       });

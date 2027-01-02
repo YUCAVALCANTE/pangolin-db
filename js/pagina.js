@@ -1,4 +1,4 @@
-// Peacock.r: idioma das páginas de leitura (ementa, aulas e 404) e a pergunta da ementa.
+// Pangolin.db: idioma das páginas de leitura (ementa, aulas e 404) e a pergunta da ementa.
 import { idiomaInicial, setLang, getLang, L } from './jogo/i18n.js';
 const prova = document.querySelector('[data-prova]');
 // a pergunta da capa da ementa: escolher uma linha do código e ver por que
@@ -14,7 +14,7 @@ function pintar() {
   document.querySelectorAll('[data-l]').forEach(el => { el.hidden = el.dataset.l !== l; });
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
   // em português fica o título completo da página (é o que a busca mostra); em inglês, o do topo da página
-  const h = document.querySelector('h1'); document.title = l === 'pt' || !h ? TITULO : `${[...h.querySelectorAll(`[data-l=${l}]`)].map(x => x.textContent).join(' ')} · Peacock.r`;
+  const h = document.querySelector('h1'); document.title = l === 'pt' || !h ? TITULO : `${[...h.querySelectorAll(`[data-l=${l}]`)].map(x => x.textContent).join(' ')} · Pangolin.db`;
   pintarProva();
 }
 setLang(idiomaInicial());

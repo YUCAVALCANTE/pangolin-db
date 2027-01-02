@@ -1,4 +1,4 @@
-// Peacock.r: os sons do jogo, calculados na hora com Web Audio, sem nenhum arquivo. Cítara, com a corda que entorta.
+// Pangolin.db: os sons do jogo, calculados na hora com Web Audio, sem nenhum arquivo. Cítara, com a corda que entorta.
 // Dois controles nos ajustes: os sons do jogo e a voz do bicho. Nada toca antes do primeiro toque da pessoa.
 let ligado = true, voz = true, a = null, ultimo = 0;
 export const somLigado = () => ligado;

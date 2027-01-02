@@ -1,4 +1,4 @@
-// Peacock.r: conta da Code Fauna (a mesma dos outros jogos), pelo Supabase.
+// Pangolin.db: conta da Code Fauna (a mesma dos outros jogos), pelo Supabase.
 // A primeira missão é livre; para continuar, a pessoa entra. Quem entra com Google, GitHub ou Microsoft tem o progresso salvo na nuvem,
 // continua em outro aparelho e pode emitir o certificado com código de validação.
 //
@@ -18,8 +18,8 @@ const NUVEM = {
   provedores: ['google', 'github', 'azure'],
 };
 // Tabela e código deste jogo no banco. Têm de ser os do supabase/esquema.sql (testes/esquema.mjs confere).
-const TABELA = 'progresso_r';
-const JOGO = 'r';
+const TABELA = 'progresso_nosql';
+const JOGO = 'nosql';
 // Mesma chave de sessão dos outros jogos (mesmo domínio): quem entrou lá já chega conectado aqui.
 const CHAVE_SESSAO = 'sb-mssudkzjvzbbdnlwnxso-auth-token';
 
@@ -94,8 +94,8 @@ function avisarErroDaVolta() { if (erroDaVolta && !U) abrirConta(textoDoErro(err
 // passa mesmo sem internet. Depois do login, a pessoa vai direto para a tela que tinha pedido.
 // Em localhost a porta fica aberta, para os testes e para quem contribui; testes/porta.mjs a fecha com window.PORTA_FECHADA.
 const LIVRE = ['m01a'];
-const ABERTAS = ['mapa', 'mundo', 'diario', 'conquistas', 'caderno', 'certificado', 'fontes', 'pavao'];
-const CHAVE_PEDIDA = 'peacock-r:pedida';
+const ABERTAS = ['mapa', 'mundo', 'diario', 'conquistas', 'caderno', 'certificado', 'fontes', 'pangolim'];
+const CHAVE_PEDIDA = 'pangolin-db:pedida';
 const portaAberta = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !window.PORTA_FECHADA;
 const precisaEntrar = () => {
   const [, tela, id] = /^#\/([\w-]+)(?:\/([\w-]+))?/.exec(location.hash) || [];
@@ -218,11 +218,11 @@ async function sair(ficar = false) {
 
 function baixarDados() {
   const dados = {
-    jogo: 'Peacock.r', exportado: new Date().toISOString(),
+    jogo: 'Pangolin.db', exportado: new Date().toISOString(),
     conta: U ? { id: U.id, email: U.email || null, nome: nomeUsuario() || null, provedor: U.app_metadata?.provider || null, criada: U.created_at || null } : null,
     progresso: E.progresso(),
   };
-  const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' })), download: 'peacock-r-meus-dados.json' });
+  const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' })), download: 'pangolin-db-meus-dados.json' });
   document.body.append(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }

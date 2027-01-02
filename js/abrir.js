@@ -1,4 +1,4 @@
-// Peacock.r: abre o jogo. Se algum arquivo não chegar (internet caiu no meio), mostra o que houve e um botão, em vez de ficar parado.
+// Pangolin.db: abre o jogo. Se algum arquivo não chegar (internet caiu no meio), mostra o que houve e um botão, em vez de ficar parado.
 (() => {
   const falhou = () => {
     const app = document.getElementById('app'); if (!app || !app.querySelector('.carregando')) return;

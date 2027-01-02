@@ -1,4 +1,4 @@
-// Peacock.r: "Já sei um pouco". Quatro fichas de um ato; com 3 certas, as missões do ato ficam liberadas
+// Pangolin.db: "Já sei um pouco". Quatro perguntas de um ato; com 3 certas, as missões do ato ficam liberadas
 // (não contam como concluídas: o certificado continua pedindo cada missão).
 import { t, tx, L, nomeMundo } from './i18n.js';
 import { h, rico, anunciar, limpar, cena } from './ui.js';
@@ -20,6 +20,7 @@ export function telaDiagnostico(C, raiz, ato) {
         h('span', { class: 'ato-vinhetas', 'aria-hidden': 'true' }, ms.map(m => h('img', { src: `img/cena-${String(m.numero).padStart(2, '0')}-pronto.webp`, alt: '', width: 120, height: 86 }))),
         h('span', { class: 'ato-tx' }, h('b', {}, `${t('ato', { n: i + 1 })} · ${tx(a.nome)}`), h('small', {}, ms.map(m => nomeMundo(m.numero)).join(' · '))),
         h('span', { class: 'ato-seta', 'aria-hidden': 'true' }, '›'))); })));
+    F.corpo.append(h('p', { class: 'nota-papel' }, L('E se eu ainda não sei SQL? Dá para jogar do mesmo jeito. Se tabela, linha e consulta forem novidade, o ', 'And if I don\'t know SQL yet? You can play all the same. If table, row and query are new to you, '), h('a', { href: '/mole-sql/' }, 'Mole.sql'), L(' ensina do zero.', ' teaches them from scratch.')));
     dizer(L('Ninguém precisa recomeçar do zero.', 'Nobody needs to start from scratch.'));
     { F.corpo.querySelector('h1').focus({ preventScroll: true }); scrollTo({ top: 0 }); }
     return;

@@ -1,5 +1,5 @@
-// Peacock.r: progresso e ajustes no localStorage, com versão. Junta o progresso local com o da conta.
-const CHAVE = 'peacock-r:v1';
+// Pangolin.db: progresso e ajustes no localStorage, com versão. Junta o progresso local com o da conta.
+const CHAVE = 'pangolin-db:v1';
 const VERSAO = 1;
 
 const novo = () => ({

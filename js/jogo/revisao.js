@@ -1,4 +1,4 @@
-// Peacock.r: revisão espaçada (caixas de Leitner) com os cartões das missões já concluídas.
+// Pangolin.db: revisão espaçada (caixas de Leitner) com os cartões das missões já concluídas.
 // Acertar de primeira empurra o cartão para mais longe (1, 3, 7, 16 e 35 dias); errar a traz de volta para amanhã.
 import { t, tx, L } from './i18n.js';
 import { h, rico, anunciar, limpar, cena } from './ui.js';

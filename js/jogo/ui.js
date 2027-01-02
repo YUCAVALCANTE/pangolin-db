@@ -1,4 +1,4 @@
-// Peacock.r: peças de tela (HTML e SVG sem innerHTML; o texto do conteúdo nunca vira HTML).
+// Pangolin.db: peças de tela (HTML e SVG sem innerHTML; o texto do conteúdo nunca vira HTML).
 import { t, tx, L } from './i18n.js';
 
 export function h(tag, attrs = {}, ...filhos) {
@@ -57,7 +57,7 @@ export function ricoBlocos(o, attrs = {}) {
   const linhas = String(tx(o)).split('\n'), el = h('div', attrs);
   let ul = null, cod = null;
   for (const ln of linhas) {
-    if (ln === '```') { if (cod) { el.append(h('pre', { class: 'trecho', tabindex: '0', role: 'region', 'aria-label': L('Trecho de código R', 'R code snippet') }, h('code', {}, cod.join('\n')))); cod = null; } else { cod = []; ul = null; } continue; }
+    if (ln === '```') { if (cod) { el.append(h('pre', { class: 'trecho', tabindex: '0', role: 'region', 'aria-label': L('Trecho de código', 'Code snippet') }, h('code', {}, cod.join('\n')))); cod = null; } else { cod = []; ul = null; } continue; }
     if (cod) { cod.push(ln); continue; }
     const m = ln.match(/^(- |\d+\. )/), tipo = m && (m[1] === '- ' ? 'UL' : 'OL');
     if (m) { if (!ul || ul.tagName !== tipo) el.append(ul = h(tipo.toLowerCase(), { class: 'lista-ideia' })); ul.append(rico(ln.slice(m[1].length), 'li')); }
@@ -66,13 +66,13 @@ export function ricoBlocos(o, attrs = {}) {
   return el;
 }
 
-const QUEM = { peacock: 'quemPeacock', pavoa: 'quemPavoa', galinhola: 'quemGalinhola', faisao: 'quemFaisao' };
-export const nomeQuem = q => t(QUEM[q] || 'quemPeacock');
-export const BICHOS = { peacock: [1100, 714], pavoa: [646, 700], galinhola: [700, 488], faisao: [860, 565], 'peacock-explica': [1100, 714], leque: [900, 700] };
+const QUEM = { pangolin: 'quemPangolin', suri: 'quemSuri', teo: 'quemTeo', rejunte: 'quemRejunte' };
+export const nomeQuem = q => t(QUEM[q] || 'quemPangolin');
+export const BICHOS = { pangolin: [900, 900], suri: [640, 640], teo: [640, 640], rejunte: [640, 640], 'pangolin-explica': [900, 900] };
 export const bicho = (q, classe = '') => h('img', { class: `bicho ${classe}`, src: `img/${q}.webp`, alt: '', width: BICHOS[q][0], height: BICHOS[q][1] });
-// Fala de um personagem: o retrato recortado em papel e a fala escrita ao lado
+// Fala de um personagem: o retrato em mosaico e a fala escrita ao lado
 export function fala(quem, ...conteudo) {
-  const q = QUEM[quem] ? quem : 'peacock';
+  const q = QUEM[quem] ? quem : 'pangolin';
   return h('div', { class: `fala fala-${q}` }, h('img', { class: 'fala-ret', src: `img/retrato-${q}.webp`, alt: '', width: 200, height: 200 }), h('div', { class: 'fala-papel' }, h('p', { class: 'fala-quem' }, nomeQuem(q)), ...conteudo));
 }
 export const numeroBR = n => String(n).replace('.', L(',', '.'));
@@ -80,5 +80,5 @@ export const cena = (n, estado = 'pronto', classe = '') => h('img', { class: `ce
 
 export const rodape = () => h('footer', { class: 'rodape' }, h('p', {}, t('rodape')),
   h('p', { class: 'links' }, h('a', { href: '/code-fauna/' }, L('Todos os jogos da Code Fauna', 'All Code Fauna games')), h('a', { href: L('ementa/', 'ementa/?lang=en') }, t('ementa')),
-    h('a', { href: '#/pavao' }, t('pavao')), h('a', { href: '#/fontes' }, t('fontes')), h('a', { href: 'https://github.com/YUCAVALCANTE/peacock-r' }, t('codigo')),
+    h('a', { href: '#/pangolim' }, t('pangolim')), h('a', { href: '#/fontes' }, t('fontes')), h('a', { href: 'https://github.com/YUCAVALCANTE/pangolin-db' }, t('codigo')),
     h('a', { href: '/code-fauna/privacidade/' }, t('privacidade')), h('a', { href: '/code-fauna/termos/' }, t('termosUso'))));

@@ -1,6 +1,6 @@
-// Peacock.r: o Peacock vai até o lugar da vez no mapa, saindo do lugar em que a pessoa estava da última vez e passando pelos do meio.
+// Pangolin.db: o Pangolin vai até o lugar da vez no mapa, saindo do lugar em que a pessoa estava da última vez e passando pelos do meio.
 // Toca uma vez, só quando o lugar aparece na tela; com "reduzir animações", já aparece no lugar certo.
-const CHAVE = 'peacock-r-caminho'; // só para saber de onde ele vem; não é progresso e não vai para a conta
+const CHAVE = 'pangolin-db-caminho'; // só para saber de onde ele vem; não é progresso e não vai para a conta
 const ler = () => { try { return localStorage.getItem(CHAVE); } catch { return null; } };
 const guardar = id => { try { localStorage.setItem(CHAVE, id); } catch { /* sem armazenamento */ } };
 const VELOCIDADE = 230; // px por segundo

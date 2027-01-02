@@ -1,17 +1,17 @@
-// Peacock.r: tela focada das missões, da revisão e do teste "Já sei um pouco" (o mesmo jeito do Coral.py e do Silk.web):
+// Pangolin.db: tela focada das missões, da revisão e do teste "Já sei um pouco" (o mesmo jeito do Coral.py e do Silk.web):
 // topo com "‹ Code Fauna", a marca, a barra de progresso e o ✕; conteúdo no centro; botões fixos na barra de baixo.
 import { L } from './i18n.js';
 import { h, limpar } from './ui.js';
 
 export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, projeto } = {}) {
   document.body.classList.add('em-foco');
-  // um só indicador de progresso: a régua de passos com o rótulo "PASSO n/N" (ou a fita contínua, quando não há passos)
+  // um só indicador de progresso: a régua de passos com o rótulo "PASSO n/N" (ou a barra contínua, quando não há passos)
   const barra = h('i');
   const rotulo = h('span', { class: 'fb-rot', 'aria-hidden': 'true' });
   const trilho = h('span', { class: 'fb-trilho' }, barra);
   const caixa = h('div', { class: 'foco-barra vazia', role: 'progressbar', 'aria-label': L('Progresso da missão', 'Mission progress'), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, rotulo, trilho);
   const corpo = h('div', { class: 'foco-corpo' });
-  const lado = h('aside', { class: 'foco-lado', 'aria-label': L('O Peacock e as palavras novas', 'Peacock and the new words') });
+  const lado = h('aside', { class: 'foco-lado', 'aria-label': L('O Pangolin e as palavras novas', 'Pangolin and the new words') });
   const botoes = h('div', { class: 'piso-botoes' });
   const piso = h('div', { class: 'piso-dentro' }, botoes);
   // sair no meio da missão pede confirmação num diálogo próprio (nada de window.confirm); o progresso fica salvo
@@ -39,7 +39,7 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, projeto } = {}) {
   limpar(raiz).append(h('div', { class: 'foco' },
     h('header', { class: 'foco-topo' },
       cf,
-      h('span', { class: 'marca' }, 'Peacock.r'),
+      h('span', { class: 'marca' }, 'Pangolin.db'),
       caixa,
       x),
     h('div', { class: 'palco' }, h('div', { class: 'caderno' }, corpo), lado),
@@ -50,10 +50,10 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, projeto } = {}) {
     pedirConfirmacao(sim) { document.body.classList.toggle('pede-confirmacao', !!sim); },
     progresso(frac, passos) {
       caixa.classList.remove('vazia');
-      const p = Math.max(0.03, Math.min(1, frac)); // uma ponta de fita já no começo: a barra nunca parece um campo vazio
+      const p = Math.max(0.03, Math.min(1, frac)); // um pedaço cheio já no começo: a barra nunca parece um campo vazio
       caixa.setAttribute('aria-valuenow', String(Math.round(p * 100)));
       if (passos && passos.total) {
-        // uma gota de corante por passo; atual 0 = ainda na abertura do projeto
+        // uma pedra por passo; atual 0 = ainda na abertura do projeto
         const { atual, total, fim, concluido } = passos;
         caixa.classList.add('por-passos');
         caixa.classList.toggle('concluida', !!fim);

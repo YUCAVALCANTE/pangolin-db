@@ -1,4 +1,4 @@
-// Peacock.r: selos. Celebram o que o próprio jogo consegue observar (fechar uma parte, resolver situações novas
+// Pangolin.db: selos. Celebram o que o próprio jogo consegue observar (fechar uma parte, resolver situações novas
 // sem ajuda, revisar, ter certeza e acertar). Não liberam nada: XP não substitui domínio (GDD).
 import { L } from './i18n.js';
 import { h } from './ui.js';
@@ -15,14 +15,14 @@ const doAto = (n, nome) => ({
 export const CONQUISTAS = [
   { id: 'primeira', nome: { pt: 'Primeiro passo', en: 'First step' }, desc: { pt: 'Concluir a primeira missão.', en: 'Complete the first mission.' },
     medir: (C, st) => [Math.min(1, feitas(st, C.ordem)), 1] },
-  doAto(1, { pt: 'Primeira tinta', en: 'First ink' }),
-  doAto(2, { pt: 'Tabela limpa', en: 'Clean table' }),
-  doAto(3, { pt: 'Desenho honesto', en: 'Honest drawing' }),
-  doAto(4, { pt: 'Roda do zero', en: 'Runs from scratch' }),
-  { id: 'cacador', nome: { pt: 'Olho de tabela', en: 'Table eye' }, desc: { pt: 'Resolver 6 exercícios de prever passos, marcar na tabela, bancada ou caçar no código, sem ver o raciocínio.', en: 'Solve 6 step-prediction, table-marking, bench or code-hunting exercises without seeing the reasoning.' },
-    medir: (C, st) => [Math.min(6, ['passos', 'marcar', 'bancada', 'cacar'].reduce((n, x) => n + resolvidas(C, st, x), 0)), 6] },
-  { id: 'provas', nome: { pt: 'Código conferido', en: 'Checked code' }, desc: { pt: 'Passar em 6 exercícios de R, sem ver o raciocínio.', en: 'Pass 6 R exercises without seeing the reasoning.' },
-    medir: (C, st) => [Math.min(6, resolvidas(C, st, 'codigo')), 6] },
+  doAto(1, { pt: 'Peça por peça', en: 'Piece by piece' }),
+  doAto(2, { pt: 'Achou depressa', en: 'Found it fast' }),
+  doAto(3, { pt: 'Caminho desenhado', en: 'Path drawn' }),
+  doAto(4, { pt: 'Praça de pé', en: 'Plaza standing' }),
+  { id: 'cacador', nome: { pt: 'Mão na pedra', en: 'Hands on stone' }, desc: { pt: 'Resolver 6 exercícios de bancada, montar, traçar, marcar ou caçar no código, sem ver o raciocínio.', en: 'Solve 6 bench, building, tracing, marking or code-hunting exercises without seeing the reasoning.' },
+    medir: (C, st) => [Math.min(6, ['montar', 'esteira', 'tracar', 'marcar', 'bancada', 'cacar'].reduce((n, x) => n + resolvidas(C, st, x), 0)), 6] },
+  { id: 'provas', nome: { pt: 'Consulta conferida', en: 'Checked query' }, desc: { pt: 'Passar em 12 exercícios de código, sem ver o raciocínio.', en: 'Pass 12 code exercises without seeing the reasoning.' },
+    medir: (C, st) => [Math.min(12, resolvidas(C, st, 'codigo')), 12] },
   { id: 'transferir', nome: { pt: 'Situação nova, sem ajuda', en: 'New situation, no help' }, desc: { pt: 'Resolver 6 situações novas sem pedir dica.', en: 'Solve 6 new situations without a hint.' },
     medir: (C, st) => [Math.min(6, Object.values(st.missoes).filter(m => m.transf && !m.transf.demo && !m.transf.pista).length), 6] },
   { id: 'calibrado', nome: { pt: 'Certeza calibrada', en: 'Calibrated confidence' }, desc: { pt: 'Marcar “Tenho certeza” e acertar 5 vezes.', en: 'Pick “I\'m sure” and be right 5 times.' },
@@ -31,9 +31,9 @@ export const CONQUISTAS = [
     medir: (C, st) => [Math.min(5, (st.revisoes || []).length), 5] },
   { id: 'sequencia', nome: { pt: 'Três dias seguidos', en: 'Three days in a row' }, desc: { pt: 'Jogar em 3 dias seguidos.', en: 'Play on 3 days in a row.' },
     medir: (C, st) => { let m = 0, run = 0, ant = null; for (const d of st.dias) { run = ant === d - 1 ? run + 1 : 1; ant = d; m = Math.max(m, run); } return [Math.min(3, m), 3]; } },
-  { id: 'projeto', nome: { pt: 'Projeto final aprovado', en: 'Final project passed' }, desc: { pt: 'Entregar a folha do pavão.', en: 'Deliver the peacock leaf.' },
+  { id: 'projeto', nome: { pt: 'Projeto final aprovado', en: 'Final project passed' }, desc: { pt: 'Abrir a praça nova.', en: 'Open the new plaza.' },
     medir: (C, st) => [st.missoes['projeto-final']?.concluida ? 1 : 0, 1] },
-  { id: 'oficina', nome: { pt: 'Curiosidade solta', en: 'Loose curiosity' }, desc: { pt: 'Baixar uma folha ou um código da oficina livre.', en: 'Download a sheet or a script from the open workshop.' },
+  { id: 'oficina', nome: { pt: 'Curiosidade solta', en: 'Loose curiosity' }, desc: { pt: 'Baixar o seu mosaico ou uma consulta da oficina.', en: 'Download your mosaic or a query from the workshop.' },
     medir: (C, st) => [Math.min(1, st.ajustes.oficina || 0), 1] },
 ];
 
@@ -43,7 +43,7 @@ export function calcularConquistas(C, st) {
 export const idsGanhas = (C, st) => new Set(calcularConquistas(C, st).filter(c => c.ganha).map(c => c.id));
 export const novasDesde = (C, st, antes) => calcularConquistas(C, st).filter(c => c.ganha && !antes.has(c.id));
 
-// cada selo é um recorte de papel marmorizado (img/selos, de ferramentas/arte/pecas.py); o que falta aparece apagado
+// cada selo é uma pastilha de mosaico (img/selos, de ferramentas/arte/pecas.py); o que falta aparece apagado
 export const selo = (c, ganha = true) => h('img', { class: `selo${ganha ? ' ganho' : ''}`, src: `img/selos/${c.id}.webp`, alt: '', width: 160, height: 160, loading: 'lazy' });
 export function avisoNovas(novas) {
   if (!novas.length) return null;

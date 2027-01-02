@@ -1,4 +1,4 @@
-// Peacock.r: regras de liberação e de domínio, num lugar só (o livro, o sumário e a missão usam as mesmas).
+// Pangolin.db: regras de liberação e de domínio, num lugar só (o mapa, o sumário e a missão usam as mesmas).
 import * as E from './estado.js';
 
 export const feita = id => !!E.estado().missoes[id]?.concluida;

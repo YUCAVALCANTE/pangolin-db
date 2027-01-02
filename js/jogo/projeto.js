@@ -1,4 +1,4 @@
-// Peacock.r: projeto final, "A folha do pavão". Dez passos sem dica: importar, arrumar, juntar, desenhar, comparar e relatar.
+// Pangolin.db: projeto final, "A praça nova". Doze passos sem dica: perguntas, modelo, consulta, distribuição, falha, exclusão e defesa.
 // No fim, o parecer por dimensão da rubrica e a nota de entrega.
 // Aprovado, entra em missoes['projeto-final'] = { concluida, nota } (o banco confere no certificado).
 import { t, tx, L } from './i18n.js';
@@ -10,9 +10,10 @@ import { guia } from './mascote.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
 import { totalFeitas, proximaMissao } from './progresso.js';
+import { baixar, roteiroDoProjeto } from './baixar.js';
 import { idsGanhas, novasDesde, avisoNovas } from './conquistas.js';
 
-const DIM = () => ({ limpeza: L('Limpeza, tipos e junções', 'Cleaning, types and joins'), analise: L('Análise e interpretação', 'Analysis and interpretation'), grafico: L('Gráficos claros e honestos', 'Clear and honest charts'), entrega: L('Reprodução e texto', 'Reproduction and writing') });
+const DIM = () => ({ modelo: L('Modelo e consultas corretas', 'Model and correct queries'), medidas: L('Medidas de leitura e distribuição', 'Read and distribution measurements'), falha: L('Falha, recuperação e privacidade', 'Failure, recovery and privacy'), defesa: L('Defesa da escolha', 'Defending the choice') });
 const BANCADA = () => L('na mesa', 'hands-on');
 
 export function telaProjeto(C, raiz) {
@@ -25,9 +26,9 @@ export function telaProjeto(C, raiz) {
   const foco = () => { F.corpo.querySelector('h1').focus({ preventScroll: true }); scrollTo({ top: 0 }); };
   function abertura() {
     F.progresso(0, { atual: 0, total: N });
-    limpar(F.corpo).append(h('p', { class: 'kicker' }, t('projeto')), h('h1', { tabindex: '-1' }, tx(P.titulo)), fala('peacock', rico(P.cenario)),
+    limpar(F.corpo).append(h('p', { class: 'kicker' }, t('projeto')), h('h1', { tabindex: '-1' }, tx(P.titulo)), fala('pangolin', rico(P.cenario)),
       h('section', { class: 'ideia' }, h('h2', {}, L('Como funciona', 'How it works')), ricoBlocos(P.como), h('ol', { class: 'pf-passos' }, P.decisoes.map(d => h('li', {}, tx(d.tema), d.lab ? h('small', {}, BANCADA()) : null)))));
-    dizer(L('Hoje a folha é sua. Eu fico de cauda fechada até o fim.', 'Today the leaf is yours. My tail stays shut until the end.')); G.reagir('feliz');
+    dizer(L('Hoje a praça é sua. Eu só seguro a pedrinha.', 'Today the plaza is yours. I\'ll just hold the pebble.')); G.reagir('feliz');
     limpar(F.botoes).append(h('button', { type: 'button', class: 'btn tinta', onclick: () => { i = escolhas.length; passo(); } }, escolhas.length ? L(`Continuar do passo ${escolhas.length + 1}`, `Resume at step ${escolhas.length + 1}`) : L('Começar o projeto', 'Start the project')));
     if (escolhas.length) F.botoes.prepend(h('button', { type: 'button', class: 'btn vazado', onclick: () => { escolhas.length = 0; E.guardarRascunho(null); i = 0; passo(); } }, L('Começar de novo', 'Start over'))); foco();
   }
@@ -36,7 +37,7 @@ export function telaProjeto(C, raiz) {
     const d = P.decisoes[i], x = montarExercicio(d.lab || { tipo: 'escolha', enunciado: d.enunciado, opcoes: d.opcoes });
     const aviso = h('p', { class: 'retorno aviso', hidden: true, role: 'status' });
     limpar(F.corpo).append(h('p', { class: 'kicker' }, `${t('projeto')} · ${tx(d.tema)}`), rico(d.enunciado, 'h1', { tabindex: '-1' }), (d.contexto || []).map(contexto), x.el, aviso);
-    dizer(d.lab ? L('Aqui não tem dica. Registre quando achar que está pronto.', 'No hints here. Record it when you think it\'s ready.') : L('Pense em quem vai decidir com base nesta folha.', 'Think about who will decide based on this leaf.'));
+    dizer(d.lab ? L('Aqui não tem dica. Registre quando achar que está pronto.', 'No hints here. Record it when you think it\'s ready.') : L('Pense em quem vai comprar e vender nesta praça.', 'Think about who will buy and sell in this plaza.'));
     limpar(F.botoes).append(d.lab ? x.recomecar : null, h('button', { type: 'button', class: 'btn tinta', onclick: async e => {
       const bt = e.currentTarget; if (bt.getAttribute('aria-disabled')) return; bt.setAttribute('aria-disabled', 'true'); const r = await x.conferir(); bt.removeAttribute('aria-disabled'); if (!x.el.isConnected) return;
       if (r.vazio) { aviso.hidden = false; aviso.textContent = r.vazio; anunciar(r.vazio); return; }
@@ -45,20 +46,20 @@ export function telaProjeto(C, raiz) {
     } }, L('Registrar', 'Record'))); foco();
   }
   function parecer() {
-    F.progresso(1, { atual: N, total: N, fim: true, concluido: L('Folha pronta', 'Leaf finished') }); F.pedirConfirmacao(false);
+    F.progresso(1, { atual: N, total: N, fim: true, concluido: L('Praça pronta', 'Plaza finished') }); F.pedirConfirmacao(false);
     const max = d => d.pontos || Math.max(...d.opcoes.map(o => o.pontos)), pts = (d, k) => (d.lab ? (escolhas[k].ok ? d.pontos : 0) : d.opcoes[escolhas[k]].pontos);
     const nota = P.decisoes.reduce((s, d, k) => s + pts(d, k), 0), essenciais = P.decisoes.every((d, k) => !d.essencial || pts(d, k) === max(d)), ok = nota >= P.minimo && essenciais;
     ev('resposta', { licao: 'projeto-final', acertou: ok, detalhe: `nota ${nota}` });
     if (ok) { const m = E.missao('projeto-final'); m.nota = Math.max(m.nota || 0, nota); E.concluirMissao('projeto-final'); E.registrarAtividade(); E.salvar(); som.fim(); }
     G.reagir(ok ? 'feliz' : 'preocupa');
     const novas = novasDesde(C, E.estado(), antes), D = DIM();
-    limpar(F.corpo).append(h('p', { class: 'kicker' }, t('projeto')), h('h1', { tabindex: '-1' }, ok ? L('A folha do pavão está pronta!', 'The peacock leaf is ready!') : L('Quase: a folha volta para o banho', 'Almost: the leaf goes back to the bath')),
-      ok ? h('img', { class: 'pf-leque', src: 'img/leque.webp', alt: '', width: 900, height: 700 }) : null, h('p', { class: 'fim-xp' }, L(`Nota: ${nota} de 100 (mínimo ${P.minimo})`, `Score: ${nota} out of 100 (minimum ${P.minimo})`)),
-      essenciais ? null : h('p', { class: 'retorno aviso' }, L('Um dos passos essenciais ficou com problema. Eles não se compensam com outros acertos: um número errado, sem aviso, vira decisão errada.', 'One of the essential steps has a problem. Other right answers don\'t offset it: a wrong number with no warning becomes a wrong decision.')), avisoNovas(novas),
+    limpar(F.corpo).append(h('p', { class: 'kicker' }, t('projeto')), h('h1', { tabindex: '-1' }, ok ? L('A praça nova está aberta!', 'The new plaza is open!') : L('Quase: a praça ainda não abre', 'Almost: the plaza can\'t open yet')),
+      ok ? h('img', { class: 'pf-praca', src: 'img/projeto.webp', alt: '', width: 1200, height: 760 }) : null, h('p', { class: 'fim-xp' }, L(`Nota: ${nota} de 100 (mínimo ${P.minimo})`, `Score: ${nota} out of 100 (minimum ${P.minimo})`)),
+      essenciais ? null : h('p', { class: 'retorno aviso' }, L('Um dos passos essenciais ficou com problema. Eles não se compensam com outros acertos: vender duas vezes, ler a praça inteira, não saber o que fazer na falha ou não apagar um dado pessoal impede a abertura.', 'One of the essential steps has a problem. Other right answers don\'t offset it: selling twice, reading the whole plaza, having no plan for a failure or not deleting personal data stops the opening.')), avisoNovas(novas),
       h('ul', { class: 'rubrica' }, Object.keys(D).map(dim => { const ds = P.decisoes.map((d, k) => [d, k]).filter(([d]) => d.dimensao === dim); return h('li', {}, h('span', {}, D[dim]), h('b', {}, `${ds.reduce((s, [d, k]) => s + pts(d, k), 0)}/${ds.reduce((s, [d]) => s + max(d), 0)}`)); })),
-      ok ? h('section', { class: 'nota-final' }, h('p', { class: 'q-tit' }, L('O relatório entregue', 'The delivered report')), h('pre', { tabindex: '0', role: 'region', 'aria-label': L('Relatório', 'Report') }, tx(P.entrega))) : null,
+      ok ? h('section', { class: 'nota-final' }, h('p', { class: 'q-tit' }, L('O registro entregue', 'The delivered record')), h('pre', { tabindex: '0', role: 'region', 'aria-label': L('Registro de decisão', 'Decision record') }, tx(P.entrega)), h('p', { class: 'acoes' }, h('button', { type: 'button', class: 'btn vazado', onclick: () => baixar(L('praca-nova.js', 'new-plaza.js'), roteiroDoProjeto(P), 'text/javascript;charset=utf-8') }, L('Baixar para rodar no MongoDB', 'Download to run on MongoDB')), h('button', { type: 'button', class: 'btn vazado', onclick: () => baixar(L('registro-de-decisao.md', 'decision-record.md'), tx(P.entrega)) }, L('Baixar o registro', 'Download the record')))) : null,
       h('ol', { class: 'parecer' }, P.decisoes.map((d, k) => { const p = pts(d, k), m = max(d); return h('li', { class: p === m ? 'cheio' : 'parcial' }, h('p', { class: 'par-tit' }, h('b', {}, tx(d.tema)), h('span', {}, `${p === m ? '✓ ' : ''}${p}/${m}`)), rico(d.lab ? (p === m ? d.porque_ok : d.porque_nao) : d.opcoes[escolhas[k]].porque)); })));
-    dizer(ok ? L('Você carregou, arrumou e contou. Na oficina livre dá para continuar.', 'You loaded, tidied and told. The open workshop lets you keep going.') : L('Leia o parecer de cada passo e tente de novo. Vale a melhor nota.', 'Read the verdict on each step and try again. Your best score counts.'));
+    dizer(ok ? L('Você desenhou, mediu, quebrou e defendeu. Leve o arquivo e repita num banco de verdade.', 'You designed, measured, broke and defended it. Take the file and repeat it on a real database.') : L('Leia o parecer de cada passo e tente de novo. Vale a melhor nota.', 'Read the verdict on each step and try again. Your best score counts.'));
     limpar(F.botoes).append(h('button', { type: 'button', class: 'btn vazado', onclick: () => { escolhas.length = 0; abertura(); } }, L('Refazer', 'Redo')), ok ? h('a', { class: 'btn vazado', href: '#/oficina' }, t('oficina')) : null, ok ? h('a', { class: 'btn tinta', href: '#/certificado' }, t('certificado')) : null);
     foco(); anunciar(F.corpo.querySelector('h1').textContent);
   }
@@ -68,7 +69,7 @@ export function telaProjeto(C, raiz) {
 function fechado(C, raiz) {
   const P = C.projeto, falta = C.ordem.length - totalFeitas(C), prox = proximaMissao(C);
   limpar(raiz).append(h('div', { class: 'pagina' }, h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')), h('section', { class: 'papel' }, h('div', { class: 'cena-topo' }, cena(12, 'meio')), h('p', { class: 'kicker' }, t('projeto')), h('h1', { tabindex: '-1' }, tx(P.titulo)),
-    h('p', { class: 'lead' }, L(`Abre quando as ${C.ordem.length} missões estiverem prontas. ${falta === 1 ? 'Falta 1' : `Faltam ${falta}`}.`, `Opens when all ${C.ordem.length} missions are done. ${falta} to go.`)), fala('peacock', rico(P.cenario)),
+    h('p', { class: 'lead' }, L(`Abre quando as ${C.ordem.length} missões estiverem prontas. ${falta === 1 ? 'Falta 1' : `Faltam ${falta}`}.`, `Opens when all ${C.ordem.length} missions are done. ${falta} to go.`)), fala('pangolin', rico(P.cenario)),
     h('ol', { class: 'pf-passos' }, P.decisoes.map(d => h('li', {}, tx(d.tema), d.lab ? h('small', {}, BANCADA()) : null))),
     prox ? h('p', { class: 'acoes' }, h('a', { class: 'btn tinta', href: `#/missao/${prox}` }, L('Ir para a próxima missão', 'Go to the next mission'))) : null), rodape()));
   raiz.querySelector('h1').focus();

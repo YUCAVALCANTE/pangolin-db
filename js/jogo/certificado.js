@@ -1,4 +1,4 @@
-// Peacock.r: certificado do curso (todas as missões jogáveis), com código de validação e QR pela base comum do hub
+// Pangolin.db: certificado do curso (todas as missões jogáveis), com código de validação e QR pela base comum do hub
 // (docs/certificados.md da Code Fauna: sigla PLT, emissão só para quem entrou e concluiu, conferida no banco).
 // Sem conta, o certificado aparece sem código, com o aviso de que só o emitido pela conta é validável.
 import { t, L, getLang } from './i18n.js';
@@ -31,7 +31,7 @@ export function telaCertificado(C, raiz) {
     limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
       h('h1', { tabindex: '-1' }, titulo),
       bloqueado(L('Falta o projeto final', 'Only the final project left')),
-      h('p', { class: 'lead' }, L(`Você concluiu as ${total} missões. Falta o projeto final, aprovado com ${C.projeto.minimo} de 100 pontos. No fim, o Peacock confere e assina.`, `You've completed all ${total} missions. The final project is left, passed with ${C.projeto.minimo} out of 100 points. At the end, Peacock checks it and signs it.`)),
+      h('p', { class: 'lead' }, L(`Você concluiu as ${total} missões. Falta o projeto final, aprovado com ${C.projeto.minimo} de 100 pontos. No fim, o Pangolin confere e assina.`, `You've completed all ${total} missions. The final project is left, passed with ${C.projeto.minimo} out of 100 points. At the end, Pangolin checks it and signs it.`)),
       h('div', { class: 'acoes esq' }, h('a', { class: 'btn tinta', href: '#/projeto' }, L('Fazer o projeto final', 'Do the final project')))));
     return;
   }
@@ -105,27 +105,27 @@ export function telaCertificado(C, raiz) {
 
   const conquistas = calcularConquistas(C, st).filter(c => c.ganha);
   const certificado = h('section', { class: 'certificado', 'aria-labelledby': 'cert-h' },
-    h('p', { class: 'cert-marca' }, 'Code Fauna · Peacock.r'),
+    h('p', { class: 'cert-marca' }, 'Code Fauna · Pangolin.db'),
     h('h2', { id: 'cert-h' }, L('Certificado de conclusão', 'Certificate of completion')),
     h('p', { class: 'cert-texto' }, L('Certificamos que', 'This certifies that'), ' ', nomeTxt, ' ',
-      L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Peacock.r · Linguagem R e análise de dados, com o projeto final “${C.projeto ? C.projeto.titulo.pt : ''}”${notaProjeto ? ` (${notaProjeto} de 100 pontos)` : ''}.`,
-        `completed all ${total} missions across the ${C.mundos.length} worlds of Peacock.r · The R language and data analysis, with the final project “${C.projeto ? C.projeto.titulo.en : ''}”${notaProjeto ? ` (${notaProjeto} out of 100 points)` : ''}.`)),
-    h('p', { class: 'cert-temas' }, L('R e RStudio · vetores, tipos, fatores e datas · data frames · readr, codificação e projetos · dplyr · tidyr e dados arrumados · junções · ggplot2 · resumo, intervalo de confiança e regressão com lm · funções, purrr e testthat · Quarto, renv e Git · LGPD e licenças de dados · relatório reproduzível', 'R and RStudio · vectors, types, factors and dates · data frames · readr, encoding and projects · dplyr · tidyr and tidy data · joins · ggplot2 · summaries, confidence intervals and regression with lm · functions, purrr and testthat · Quarto, renv and Git · data protection and data licences · reproducible reporting')),
+      L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Pangolin.db · Bancos de dados NoSQL, com o projeto final “${C.projeto ? C.projeto.titulo.pt : ''}”${notaProjeto ? ` (${notaProjeto} de 100 pontos)` : ''}.`,
+        `completed all ${total} missions across the ${C.mundos.length} worlds of Pangolin.db · NoSQL databases, with the final project “${C.projeto ? C.projeto.titulo.en : ''}”${notaProjeto ? ` (${notaProjeto} out of 100 points)` : ''}.`)),
+    h('p', { class: 'cert-temas' }, L('documentos e JSON · consultas, validação e agregação · embutir e referenciar · índices e plano de execução · chave-valor, prazo e operação atômica · colunas largas e partições · grafos e caminhos · busca por texto e por vetores · réplicas, atraso e quórum · distribuição de carga · cópia, migração, acesso e LGPD · escolha e defesa do banco', 'documents and JSON · queries, validation and aggregation · embedding and referencing · indexes and query plans · key-value, expiry and atomic operations · wide columns and partitions · graphs and paths · text and vector search · replicas, lag and quorum · load distribution · backups, migration, access and data protection · choosing and defending a database')),
     carga, h('p', { class: 'cert-data' }, dataLonga(quando)), validacao,
-    h('div', { class: 'cert-pe' }, h('img', { src: 'img/retrato-peacock-feliz.webp', alt: '', width: 200, height: 200 }), h('p', { class: 'cert-assina' }, h('b', {}, 'Peacock'), h('small', {}, L('pavão do Ateliê Ocelo', 'peacock of the Ocelo Workshop'))), h('img', { src: 'img/selos/projeto.webp', alt: '', width: 160, height: 160 })));
+    h('div', { class: 'cert-pe' }, h('img', { src: 'img/retrato-pangolin-feliz.webp', alt: '', width: 200, height: 200 }), h('p', { class: 'cert-assina' }, h('b', {}, 'Pangolin'), h('small', {}, L('pangolim do Mercado das Pedras', 'pangolin of the Stone Market'))), h('img', { src: 'img/selos/projeto.webp', alt: '', width: 160, height: 160 })));
 
   pintarNome();
   if (st.certificado?.codigo) mostrarCodigo(st.certificado);
   // carga horária: a mesma tabela de todos os jogos, no ajudante do hub (só aparece se ele responder)
   carregarAjudanteCert().then(CF => {
-    const hrs = CF?.cargaHoraria?.('r');
+    const hrs = CF?.cargaHoraria?.('nosql');
     if (hrs) { carga.textContent = L(`Carga horária: ${hrs} h`, `Workload: ${hrs} h`); carga.hidden = false; }
   }).catch(() => {});
 
   limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
     h('h1', { tabindex: '-1' }, titulo),
     blocoNome, certificado,
-    h('p', { class: 'cert-nota' }, L('Peacock.r é um jogo gratuito e de código aberto da Code Fauna. Este certificado registra a conclusão das atividades; não é um diploma nem acreditação profissional.', 'Peacock.r is a free, open-source Code Fauna game. This certificate records completion of the activities; it is not a diploma or professional accreditation.')),
+    h('p', { class: 'cert-nota' }, L('Pangolin.db é um jogo gratuito e de código aberto da Code Fauna. Este certificado registra a conclusão das atividades; não é um diploma nem acreditação profissional.', 'Pangolin.db is a free, open-source Code Fauna game. This certificate records completion of the activities; it is not a diploma or professional accreditation.')),
     blocoEmitir,
     conquistas.length ? h('div', { class: 'cert-selos' }, h('p', { class: 'kicker' }, L('Selos ganhos', 'Badges earned')), conquistas.map(c => h('span', { class: 'cert-selo' }, selo(c, true), h('small', {}, L(c.nome.pt, c.nome.en))))) : null,
     h('div', { class: 'acoes esq' }, h('button', { class: 'btn vazado', type: 'button', onclick: () => print() }, L('Imprimir ou salvar em PDF', 'Print or save as PDF')))), rodape());
