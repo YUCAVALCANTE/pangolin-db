@@ -1,46 +1,46 @@
-// Peacock.r: os quadros da mesa. Código, saída, tabela e gráfico, para ler; e os exercícios próprios do jogo:
-//   codigo   escrever R que roda no navegador (js/jogo/r.js), conferido também com outros dados
-//   passos   prever o tamanho da tabela depois de cada linha da corrente (|>) e ver a tabela de verdade
-//   marcar   marcar linhas, colunas ou células de uma tabela
-//   cacar    marcar no código as linhas que respondem à pergunta
-// Nada depende só de cor: prova tem ✓ ou ✕ e a palavra.
-import { t, tx, L, getLang } from './i18n.js';
+// Pangolin.db: os quadros da oficina do mosaico. Código e respostas para ler, e os exercícios próprios do jogo:
+//   codigo    escrever a consulta de verdade; roda no aparelho (js/motor) e é conferida também com outros dados
+//   montar    montar um documento com peças soltas
+//   esteira   prever quantos documentos saem de cada etapa da agregação
+//   tracar    tocar os nós do grafo, em ordem ou em grupo
+//   marcar    marcar linhas, colunas ou células de uma tabela
+//   cacar     marcar no texto as linhas que respondem à pergunta
+// Nada depende só de cor: certo tem ✓, errado tem ✕, e a palavra vem junto.
+import { tx, L, getLang } from './i18n.js';
 import { h, rico, limpar, anunciar } from './ui.js';
 import { trecho, colorir, criarEditor } from './editor.js';
-import { preparar, rodar, parar } from './r.js';
-import { grafico } from './grafico.js';
+import { executar, conferir as confereMotor } from '../motor/rodar.js';
+import { mostraSaida, medidor, quadroGrafo, fotoDe, lingua, msgErro } from './resultado.js';
+import { mostraKv } from '../motor/kv.js';
 
 let serie = 0;
 const oculto = s => h('span', { class: 'visualmente-oculto' }, s);
-export const lg = o => (o && typeof o === 'object' && ('pt' in o) ? o[getLang()] ?? o.pt : o); // tabelas e gráficos feitos nos dois idiomas
-const lista = v => (v == null ? [] : Array.isArray(v) ? v : [v]);
-export const quadroSaida = (txt, titulo) => h('div', { class: 'quadro q-saida' }, h('p', { class: 'q-tit' }, titulo ? tx(titulo) : L('Saída', 'Output')), h('pre', { class: 'saida', tabindex: '0', role: 'region', 'aria-label': L('Saída do programa', 'Program output') }, tx(txt)));
-export const quadroCodigo = c => h('figure', { class: 'quadro q-codigo' }, h('figcaption', {}, h('code', {}, tx(c.arquivo))), trecho(tx(c.codigo), L(`Código: ${tx(c.arquivo)}`, `Code: ${tx(c.arquivo)}`)));
-const TIPO = { chr: ['texto', 'text'], dbl: ['número', 'number'], int: ['número inteiro', 'whole number'], fct: ['fator', 'factor'], ord: ['fator em ordem', 'ordered factor'], date: ['data', 'date'], lgl: ['lógico', 'logical'], list: ['lista', 'list'] };
-const num = x => x === 'int' || x === 'dbl';
+const la = o => (o && typeof o === 'object' ? o[getLang()] ?? o.pt : o);
+export const quadroSaida = (txt, titulo) => h('div', { class: 'quadro q-saida' }, h('p', { class: 'q-tit' }, titulo ? tx(titulo) : L('Resposta', 'Reply')), h('pre', { class: 'saida', tabindex: '0', role: 'region', 'aria-label': L('Resposta', 'Reply') }, tx(txt)));
+export const quadroCodigo = c => h('figure', { class: 'quadro q-codigo' }, h('figcaption', {}, h('code', {}, tx(c.arquivo))), trecho(tx(c.codigo), L(`Código: ${tx(c.arquivo)}`, `Code: ${tx(c.arquivo)}`), /cqlsh/.test(tx(c.arquivo)) ? 'cql' : /redis/.test(tx(c.arquivo)) ? 'kv' : /cypher/.test(tx(c.arquivo)) ? 'cy' : 'js'));
+const TIT = { doc: 'mongosh', kv: 'redis-cli', col: 'cqlsh', grafo: 'cypher-shell' };
+// um resultado de verdade: o motor roda na hora, com os dados da missão
+export function quadroRodado(c) {
+  const cod = la(c.codigo), antes = la(c.antes) || '', r = executar({ motor: c.motor, antes, codigo: cod });
+  const g = c.motor === 'grafo' && !c.semMedidor ? quadroGrafo(r.banco.foto?.() || fotoDe(antes), { acesos: r.leit?.acesos }).el : null, tit = c.titulo ? tx(c.titulo) : TIT[c.motor];
+  if (c.so) return h('div', { class: 'rodado so' }, h('p', { class: 'q-tit' }, L('Os dados: ', 'The data: '), h('code', {}, tit)), mostraSaida(r, cod));
+  return h('div', { class: 'rodado' }, h('figure', { class: 'quadro q-codigo' }, h('figcaption', {}, h('code', {}, tit)), trecho(cod, L('Consulta', 'Query'), lingua(c.motor))), mostraSaida(r, cod), c.semMedidor ? null : medidor(r.leit, g));
+}
+export const quadroDesenho = c => quadroGrafo(fotoDe(la(c.antes)), { legenda: c.legenda }).el;
+
 // tabela mais larga que a tela avisa que tem mais coluna ao lado, para ninguém ler um número cortado
 const olho = 'ResizeObserver' in window ? new ResizeObserver(l => l.forEach(({ target: t }) => t.classList.toggle('tem-mais', t.scrollWidth > t.clientWidth + 2))) : null;
-const vigiar = el => { olho?.observe(el); return el; };
-export function quadroTabela(tab0, { nome, legenda, compara, marcar, rotulo } = {}) {
-  const T = lg(tab0), nomes = lista(T.nomes), tipos = lista(T.tipos), dados = T.dados.map ? T.dados : [], C = compara && lg(compara), velhas = C ? new Set(lista(C.nomes)) : null, extra = T.linhas - dados.length;
-  const tam = L(`${T.linhas} ${T.linhas === 1 ? 'linha' : 'linhas'} × ${nomes.length} ${nomes.length === 1 ? 'coluna' : 'colunas'}`, `${T.linhas} ${T.linhas === 1 ? 'row' : 'rows'} × ${nomes.length} ${nomes.length === 1 ? 'column' : 'columns'}`);
-  return vigiar(h('div', { class: 'tab-rolagem', tabindex: '0', role: 'region', 'aria-label': `${rotulo ? `${rotulo}, ` : ''}${nome ? `${tx(nome)}: ` : ''}${tam}` }, h('table', { class: 'tab-papel tab-r' },
-    h('caption', {}, nome ? h('code', {}, tx(nome)) : null, nome ? ' ' : null, h('span', { class: 'tab-tam' }, tam, T.grupos ? L(`, em grupos por ${lista(T.grupos).join(', ')}`, `, grouped by ${lista(T.grupos).join(', ')}`) : ''), legenda ? h('span', { class: 'tab-leg' }, tx(legenda)) : null, h('span', { class: 'tab-mais', 'aria-hidden': 'true' }, L('Há mais colunas: role para o lado ›', 'More columns: scroll sideways ›'))),
-    h('thead', {}, h('tr', {}, nomes.map((n, j) => h('th', { scope: 'col', class: [num(tipos[j]) ? 'num' : '', velhas && !velhas.has(n) ? 'nova' : ''].join(' ').trim() || null }, marcar?.modo === 'coluna' ? marcar.botao(n, j, n) : n, h('small', {}, h('span', { 'aria-hidden': 'true' }, `<${tipos[j]}>`), oculto(` ${L(...(TIPO[tipos[j]] || [tipos[j], tipos[j]]))}`), velhas && !velhas.has(n) ? L(' nova', ' new') : ''))))),
-    h('tbody', {}, dados.map((l, i) => h('tr', {}, lista(l).map((v, j) => { const x = v == null ? h('span', { class: 'na' }, 'NA') : v === '' ? h('span', { class: 'na' }, '""') : v; return h('td', { class: num(tipos[j]) ? 'num' : null }, marcar && (marcar.modo === 'celula' || (marcar.modo === 'linha' && j === 0)) ? marcar.botao(x, marcar.modo === 'linha' ? i : `${i}-${j}`, marcar.modo === 'linha' ? L(`linha ${i + 1}: ${lista(l).join(', ')}`, `row ${i + 1}: ${lista(l).join(', ')}`) : L(`linha ${i + 1}, ${nomes[j]}: ${v ?? 'NA'}`, `row ${i + 1}, ${nomes[j]}: ${v ?? 'NA'}`)) : x); }))),
-      extra > 0 ? h('tr', { class: 'mais' }, h('td', { colspan: nomes.length }, L(`e mais ${extra} ${extra === 1 ? 'linha' : 'linhas'}`, `and ${extra} more ${extra === 1 ? 'row' : 'rows'}`))) : null))));
-}
-export const quadroGrafico = c => { const g = lg(c.spec); return h('div', { class: 'quadro q-graf' }, grafico(g, { alt: c.alt ? tx(c.alt) : null, legenda: c.legenda ? tx(c.legenda) : null })); };
-const varal = itens => h('div', { class: 'quadro q-varal' }, h('p', { class: 'q-tit' }, L('A conferência', 'The checks')), h('ul', { class: 'varal' }, itens.map(([x, ok, extra]) => h('li', { class: ok ? 'passou' : 'nao' }, h('span', { class: 'vr-m', 'aria-hidden': 'true' }, ok ? '✓' : '✕'), h('span', {}, oculto(ok ? L('Certo: ', 'OK: ') : L('Problema: ', 'Problem: ')), rico(x, 'span'), extra ? h('small', {}, extra) : null)))));
+export const vigiar = el => { olho?.observe(el); return el; };
+const varal = itens => h('div', { class: 'quadro q-varal' }, h('p', { class: 'q-tit' }, L('A conferência', 'The checks')), h('ul', { class: 'varal' }, itens.map(([x, ok, extra]) => h('li', { class: ok ? 'passou' : 'nao' }, h('span', { class: 'vr-m', 'aria-hidden': 'true' }, ok ? '✓' : '✕'), h('span', {}, oculto(ok ? L('Certo: ', 'OK: ') : L('Problema: ', 'Problem: ')), rico(x, 'span'), extra ? rico(extra, 'small') : null)))));
 
-// ---------- caçar no código ----------
+// ---------- caçar no texto ----------
 export function cacar(ex) {
   const n = ++serie, caixas = {}, arq = tx(ex.arquivo), certo = new Set(ex.alvos);
   const caixa = h('div', { class: 'df df-cacar', role: 'group', 'aria-label': L(`Linhas de ${arq}: marque`, `Lines of ${arq}: mark`) }, ex.linhas.map((o, i) => {
-    const l = tx(o), corpo = h('code', {}, colorir(l || ' '));
+    const l = tx(o), corpo = h('code', {}, /\.txt$/.test(arq) ? l : colorir(l || ' ', 'js'));
     if (!l.trim()) return h('div', { class: 'df-l' }, h('span', { class: 'df-c' }), corpo);
     const id = `dl${n}-${i}`, c = h('input', { type: 'checkbox', id, onchange: () => caixa.querySelectorAll('.certa,.errada').forEach(x => x.classList.remove('certa', 'errada')) }); caixas[i] = c;
-    corpo.style.setProperty('--recuo', `${l.search(/\S/) + 4}ch`); // a linha que quebra no celular continua para dentro, não parece comando novo
+    corpo.style.setProperty('--recuo', `${l.search(/\S/) + (/\.txt$/.test(arq) ? 0 : 4)}ch`); // a linha que quebra no celular continua para dentro, não parece comando novo
     return h('div', { class: 'df-l df-m' }, h('span', { class: 'df-c' }, c), h('label', { for: id }, corpo));
   }));
   return {
@@ -60,10 +60,12 @@ const contaErro = (s, f) => [s ? L(`${s === 1 ? 'Uma marcada não é' : `${s} ma
 
 // ---------- marcar na tabela ----------
 export function marcar(ex) {
-  const sel = new Map(), certo = new Set(ex.alvos.map(String)); let travado = false;
-  const botao = (x, chave, rotulo) => { const k = String(chave), b = h('button', { type: 'button', class: 'mk', 'data-k': k, 'aria-pressed': 'false', 'aria-label': rotulo, onclick: () => { if (travado) return; el.querySelectorAll('.certa,.errada').forEach(z => z.classList.remove('certa', 'errada')); if (sel.has(k)) sel.delete(k); else sel.set(k, b); b.setAttribute('aria-pressed', String(sel.has(k))); b.closest('tr')?.classList.toggle('mk-linha', ex.modo === 'linha' && sel.has(k)); } }, h('span', { class: 'mk-c', 'aria-hidden': 'true' }), x); return b; };
+  const sel = new Map(), certo = new Set(ex.alvos.map(String)), cols = ex.colunas.map(c => tx(c)); let travado = false;
+  const botao = (x, chave, rotulo) => { const k = String(chave), b = h('button', { type: 'button', class: 'mk', 'data-k': k, 'aria-pressed': 'false', 'aria-label': rotulo, onclick: () => { if (travado) return; el.querySelectorAll('.certa,.errada').forEach(z => z.classList.remove('certa', 'errada')); if (sel.has(k)) sel.delete(k); else sel.set(k, b); b.setAttribute('aria-pressed', String(sel.has(k))); if (ex.modo === 'linha') b.closest('tr')?.classList.toggle('mk-linha', sel.has(k)); } }, h('span', { class: 'mk-c', 'aria-hidden': 'true' }), x); return b; };
   const n = ex.alvos.length, q = { linha: [L('uma linha', 'one row'), L(`${n} linhas`, `${n} rows`)], coluna: [L('uma coluna', 'one column'), L(`${n} colunas`, `${n} columns`)], celula: [L('uma célula', 'one cell'), L(`${n} células`, `${n} cells`)] }[ex.modo][n === 1 ? 0 : 1];
-  const el = h('div', { class: 'marcar' }, h('p', { class: 'instrucao' }, L(`Marque ${q}.`, `Mark ${q}.`)), quadroTabela(ex.tab, { nome: ex.nome, marcar: { modo: ex.modo, botao } }));
+  const el = h('div', { class: 'marcar' }, h('p', { class: 'instrucao' }, L(`Marque ${q}.`, `Mark ${q}.`)), vigiar(h('div', { class: 'tab-rolagem', tabindex: '0', role: 'region', 'aria-label': tx(ex.nome) }, h('table', { class: 'tab-papel tab-r' }, h('caption', {}, h('code', {}, tx(ex.nome)), h('span', { class: 'tab-mais', 'aria-hidden': 'true' }, L('Há mais colunas: role para o lado ›', 'More columns: scroll sideways ›'))),
+    h('thead', {}, h('tr', {}, cols.map((c, j) => h('th', { scope: 'col' }, ex.modo === 'coluna' ? botao(c, j, c) : c)))),
+    h('tbody', {}, ex.linhas.map((l, i) => h('tr', {}, l.map((v, j) => { const x = tx(v); return h('td', {}, ex.modo === 'celula' && j > 0 ? botao(x, `${i}-${j}`, `${tx(l[0])}, ${cols[j]}: ${x}`) : ex.modo === 'linha' && j === 0 ? botao(x, i, l.map(z => tx(z)).join(', ')) : x); }))))))));
   return { el, focar: () => el.querySelector('.mk'),
     conferir() {
       if (!sel.size) return { vazio: L('Marque alguma coisa na tabela antes de verificar.', 'Mark something in the table before checking.') };
@@ -73,87 +75,105 @@ export function marcar(ex) {
     }, travar() { travado = true; el.querySelectorAll('.mk').forEach(b => { b.disabled = true; }); } };
 }
 
-// ---------- prever a corrente ----------
-export function passos(ex) {
-  const P = lg(ex.passos), campos = [];
-  const el = h('ol', { class: 'passos' }, P.map((p, i) => {
-    const onde = h('div', { class: 'ps-tab' }), pede = ex.pede[i], id = `ps${++serie}`;
-    const inp = pede ? h('input', { id, type: 'text', inputmode: 'numeric', autocomplete: 'off', class: 'ps-num' }) : null, marca = h('span', { class: 'ps-marca', 'aria-hidden': 'true' });
-    if (pede) campos.push({ i, inp, onde, marca, pede, certo: pede === 'colunas' ? lista(p.tab.nomes).length : p.tab.linhas, p }); else onde.append(quadroTabela(p.tab, { compara: i ? P[i - 1].tab : null, rotulo: L(`passo ${i + 1}`, `step ${i + 1}`) }));
-    return h('li', { class: 'ps' }, h('div', { class: 'ps-cod' }, h('pre', {}, h('code', {}, i ? '|> ' : '', colorir(p.rot))), pede ? h('p', { class: 'ps-q' }, h('label', { for: id }, pede === 'colunas' ? L('Quantas colunas saem daqui?', 'How many columns come out?') : L('Quantas linhas saem daqui?', 'How many rows come out?')), inp, marca) : null), onde);
-  }));
-  const abre = c => { if (!c.onde.firstChild) c.onde.append(quadroTabela(c.p.tab, { compara: P[c.i - 1]?.tab, rotulo: L(`passo ${c.i + 1}`, `step ${c.i + 1}`) })); };
-  return { el: h('div', {}, h('p', { class: 'instrucao' }, L('Preveja o tamanho em cada passo. A tabela aparece quando o número bate.', 'Predict the size at each step. The table shows up when the number matches.')), el), focar: () => campos[0].inp,
+// ---------- montar o documento ----------
+export function montar(ex) {
+  // as peças ficam espalhadas numa ordem fixa, misturando as que servem e as que sobram
+  const n = ex.pecas.length, ordem = ex.pecas.map((_, i) => i).sort((a, b) => ((a * 7 + 3) % n) - ((b * 7 + 3) % n) || a - b), dentro = []; let travado = false;
+  const doc = h('pre', { class: 'saida', tabindex: '0', role: 'region', 'aria-label': L('O documento que você está montando', 'The document you\'re building') }), vez = h('p', { class: 'small', role: 'status' });
+  const linha = p => `  ${tx(p.c)}: ${tx(p.v)}`;
+  const pinta = () => { limpar(doc).append(h('code', {}, colorir(dentro.length ? `{\n${dentro.map(i => linha(ex.pecas[i])).join(',\n')}\n}` : '{\n}', 'js'))); vez.textContent = L(`${dentro.length} ${dentro.length === 1 ? 'peça' : 'peças'} na bandeja.`, `${dentro.length} ${dentro.length === 1 ? 'piece' : 'pieces'} on the tray.`); };
+  const botoes = ordem.map(i => { const p = ex.pecas[i], b = h('button', { type: 'button', class: `peca pc${i % 5}`, 'aria-pressed': 'false', onclick: () => { if (travado) return; const k = dentro.indexOf(i); if (k >= 0) dentro.splice(k, 1); else dentro.push(i); b.setAttribute('aria-pressed', String(k < 0)); botoes.forEach(x => x.classList.remove('errada', 'certa')); pinta(); } }, h('span', { class: 'mk-c', 'aria-hidden': 'true' }), h('code', {}, tx(p.c)), h('small', {}, tx(p.v))); b.dataset.i = i; return b; });
+  pinta();
+  return { el: h('div', { class: 'montar' }, h('p', { class: 'instrucao' }, L('Toque numa peça para pôr na bandeja, e de novo para tirar.', 'Tap a piece to put it on the tray, and again to take it off.')), h('div', { class: 'mt-dois' }, h('div', { class: 'pecas', role: 'group', 'aria-label': L('Peças soltas', 'Loose pieces') }, botoes), h('div', { class: 'quadro q-bandeja' }, h('p', { class: 'q-tit' }, tx(ex.titulo)), doc, vez))),
+    focar: () => botoes[0],
     conferir() {
-      const v = campos.map(c => parseInt(c.inp.value.trim(), 10)); if (v.some(x => !Number.isFinite(x))) return { vazio: L('Escreva um número em cada passo.', 'Type a number for each step.') };
+      if (!dentro.length) return { vazio: L('A bandeja está vazia. Ponha pelo menos uma peça.', 'The tray is empty. Put in at least one piece.') };
+      const sobra = dentro.filter(i => !ex.pecas[i].certa), falta = ex.pecas.filter((p, i) => p.certa && !dentro.includes(i)).length;
+      botoes.forEach(b => { const i = +b.dataset.i; if (dentro.includes(i)) b.classList.add(ex.pecas[i].certa ? 'certa' : 'errada'); });
+      if (!sobra.length && !falta) return { ok: true, detalhe: 'peças' };
+      return { ok: false, quase: sobra.length + falta === 1, porque: sobra.length ? ex.pecas[sobra[0]].porque : null, detalhe: `sobra ${sobra.length} falta ${falta}`, msg: [sobra.length ? L(`${sobra.length === 1 ? 'Uma peça sobra' : `${sobra.length} peças sobram`} (com ✕).`, `${sobra.length === 1 ? 'One piece doesn\'t belong' : `${sobra.length} pieces don't belong`} (with ✕).`) : '', falta ? L(`Falta${falta > 1 ? 'm' : ''} ${falta} ${falta === 1 ? 'peça' : 'peças'}.`, `${falta} ${falta === 1 ? 'piece is' : 'pieces are'} missing.`) : ''].join(' ').trim() };
+    }, travar() { travado = true; botoes.forEach(b => { b.disabled = true; }); } };
+}
+
+// ---------- a esteira ----------
+export function esteira(ex) {
+  const campos = [], ets = ex.etapas.map(la), col = la(ex.col), corre = k => executar({ motor: 'doc', antes: la(ex.antes) || '', codigo: `db.${col}.aggregate([${ets.slice(0, k).join(', ')}])` });
+  const el = h('ol', { class: 'passos' }, ex.n.map((certo, i) => {
+    const onde = h('div', { class: 'ps-tab' }), id = `ps${++serie}`, pede = ex.pede[i], inp = pede ? h('input', { id, type: 'text', inputmode: 'numeric', autocomplete: 'off', class: 'ps-num' }) : null, marca = h('span', { class: 'ps-marca', 'aria-hidden': 'true' });
+    if (pede) campos.push({ i, inp, onde, marca, certo });
+    return h('li', { class: 'ps' }, h('div', { class: 'ps-cod' }, h('pre', {}, h('code', {}, colorir(i ? ets[i - 1] : `db.${col}.aggregate([ … ])`, 'js'))), pede ? h('p', { class: 'ps-q' }, h('label', { for: id }, L('Quantos documentos saem daqui?', 'How many documents come out?')), inp, marca) : h('p', { class: 'ps-q' }, h('b', {}, L(`${certo} documentos entram na esteira`, `${certo} documents go onto the belt`)))), onde);
+  }));
+  const abre = c => { if (!c.onde.firstChild) c.onde.append(...mostraSaida(corre(c.i))); };
+  return { el: h('div', {}, h('p', { class: 'instrucao' }, L('Preveja quantos saem de cada etapa. Os documentos aparecem quando o número bate.', 'Predict how many come out of each stage. The documents show up when the number matches.')), el), focar: () => campos[0].inp,
+    conferir() {
+      const v = campos.map(c => parseInt(c.inp.value.trim(), 10)); if (v.some(x => !Number.isFinite(x))) return { vazio: L('Escreva um número em cada etapa.', 'Type a number for each stage.') };
       const er = campos.filter((c, k) => { const ok = v[k] === c.certo; c.marca.textContent = ok ? '✓' : '✕'; c.inp.setAttribute('aria-invalid', String(!ok)); if (ok) abre(c); return !ok; });
-      if (!er.length) return { ok: true, detalhe: 'passos' };
-      return { ok: false, quase: er.length === 1, porque: ex.porques?.[er[0].i], msg: L(`${er.length === 1 ? 'Um passo não bate' : `${er.length} passos não batem`} (com ✕). O primeiro é o ${er[0].i + 1}.`, `${er.length === 1 ? 'One step is off' : `${er.length} steps are off`} (with ✕). The first is step ${er[0].i + 1}.`), detalhe: `passos ${er.length}` };
+      if (!er.length) return { ok: true, detalhe: 'etapas' };
+      return { ok: false, quase: er.length === 1, porque: ex.porques?.[er[0].i], msg: L(`${er.length === 1 ? 'Uma etapa não bate' : `${er.length} etapas não batem`} (com ✕). A primeira é a ${er[0].i}ª.`, `${er.length === 1 ? 'One stage is off' : `${er.length} stages are off`} (with ✕). The first is stage ${er[0].i}.`), detalhe: `etapas ${er.length}` };
     }, travar() { campos.forEach(c => { c.inp.disabled = true; abre(c); }); } };
 }
 
-// ---------- R ao vivo ----------
-const AJUDA = [
-  [/object '(.+?)' not found/, m => L(`O R não conhece \`${m[1]}\`. Pode ser erro de digitação, um texto sem aspas ou uma linha que ainda não rodou.`, `R doesn't know \`${m[1]}\`. It may be a typo, text without quotes, or a line that hasn't run yet.`)],
-  [/could not find function "(.+?)"/, m => L(`A função \`${m[1]}\` não foi carregada. Confira o nome e o \`library()\` do pacote dela. Se estiver tudo certo, ela não vem no jogo: teste no RStudio.`, `The function \`${m[1]}\` isn't loaded. Check its name and its package's \`library()\`. If both are right, it isn't in the game: try it in RStudio.`)],
-  [/unexpected end of input|INCOMPLETE/, () => L('O código terminou no meio. Falta fechar um parêntese, uma aspa, ou há um `|>` ou `+` sobrando no fim.', 'The code ends midway. A bracket or quote is missing, or there\'s a leftover `|>` or `+` at the end.')],
-  [/unexpected/, () => L('O R não conseguiu ler esta linha. Procure vírgula, parêntese ou aspas fora do lugar.', 'R couldn\'t read this line. Look for a comma, bracket or quote out of place.')],
-  [/doesn't exist|is not found/, () => L('Esta coluna não existe na tabela que chegou aqui. Confira o nome na tabela de entrada.', 'This column isn\'t in the table that got here. Check the name in the input table.')],
-  [/named input/, () => L('Para comparar, use `==`. Um `=` só dá nome a um argumento.', 'To compare, use `==`. A single `=` names an argument.')],
-  [/non-numeric argument|must be numeric|invalid 'type' \(character\)/, () => L('Uma conta recebeu texto no lugar de número. Veja o tipo da coluna.', 'A calculation got text where a number was needed. Check the column\'s type.')],
-  [/must be size|must be of size/, () => L('O resultado tem um tamanho que não cabe na tabela.', 'The result has a size that doesn\'t fit the table.')],
-  [/incompatible types|Can't combine/, () => L('Os dois lados têm tipos diferentes, como texto e número. Deixe os dois iguais antes.', 'The two sides have different types, such as text and number. Make them match first.')],
-  [/there is no package/, () => L('Este pacote não vem no jogo. Os que vêm são os do tidyverse, broom e testthat.', 'This package isn\'t in the game. The ones included are tidyverse, broom and testthat.')],
-  [/unused argument/, () => L('A função não conhece um dos argumentos. Confira o nome dele.', 'The function doesn\'t know one of the arguments. Check its name.')],
-  [/quit\(\) is not/, () => L('Aqui o R fica aberto o tempo todo: não há como sair dele, nem precisa.', 'R stays open here: there is no way to quit it, and no need.')],
-  [/help pages/, () => L('As páginas de ajuda não vêm no jogo, para o R abrir mais rápido. No RStudio, `?mean` abre a ajuda ao lado.', 'The help pages aren\'t in the game, so R opens faster. In RStudio, `?mean` opens the help on the side.')],
-  [/base graphics/, () => L('Os gráficos daqui são os do ggplot2: `library(ggplot2)` e `ggplot()`. O `plot()` funciona no R do seu computador.', 'Charts here are the ggplot2 ones: `library(ggplot2)` and `ggplot()`. `plot()` works in R on your computer.')],
-  [/on a new line/, () => L('O `+` precisa ficar no fim da linha, nunca no começo da próxima.', 'The `+` must sit at the end of the line, never at the start of the next.')],
-];
-const explicaErro = (e, cod = '') => { if (/unexpected|invalid multibyte|\\u20/.test(e.msg) && /[“”‘’]/.test(cod)) return L('Há aspas curvas (“ ”) no código. O R só entende as retas: `"`. O teclado do celular às vezes troca sozinho.', 'There are curly quotes (“ ”) in the code. R only understands straight ones: `"`. Phone keyboards sometimes swap them.'); for (const [re, f] of AJUDA) { const m = e.msg.match(re); if (m) return f(m); } return null; };
-function quadroErro(e, cod) { const aj = explicaErro(e, cod); return h('div', { class: 'quadro q-erro' }, h('p', { class: 'q-tit' }, h('span', { 'aria-hidden': 'true' }, '✕ '), e.linha ? L(`O R parou na linha ${e.linha}`, `R stopped at line ${e.linha}`) : L('O R parou', 'R stopped')), aj ? rico(aj) : null, h('pre', { class: 'saida', tabindex: '0', role: 'region', 'aria-label': L('Mensagem do R', 'R message') }, e.msg)); }
-// o que o código mostrou, na ordem: tabelas, textos, gráficos, avisos e o erro
-export function mostraSaida(r, cod) {
-  return r.sai.map(x => (x.t === 'tabela' ? quadroTabela(x) : x.t === 'grafico' ? h('div', { class: 'quadro q-graf' }, grafico(x.spec)) : x.t === 'texto' ? quadroSaida(x.txt) : x.t === 'erro' ? quadroErro(x, cod) : h('div', { class: `quadro q-aviso q-${x.t}` }, h('p', { class: 'q-tit' }, x.t === 'aviso' ? L('Aviso do R', 'R warning') : L('Mensagem do R', 'R message')), h('pre', { class: 'saida' }, /packages are already installed here/.test(x.msg) ? L('Os pacotes já vêm instalados aqui. Basta o `library()`.', 'The packages are already installed here. Just use `library()`.').replace(/`/g, '') : x.msg))));
+// ---------- traçar no grafo ----------
+export function tracar(ex) {
+  const alvos = ex.alvos.map(la), sel = []; let travado = false; const rota = ex.modo === 'rota', F = fotoDe(la(ex.antes)), fita = h('p', { class: 'tr-fita', role: 'status' });
+  const G = quadroGrafo(F, { tocar: n => { if (travado) return; const nome = G.nomeNo(n), k = sel.indexOf(nome); if (k >= 0) { if (rota) sel.length = k; else sel.splice(k, 1); } else sel.push(nome); pinta(); } });
+  const pinta = ver => { for (const n of F.nos) { const g = G.botoes.get(n.id), nome = G.nomeNo(n), k = sel.indexOf(nome); g.classList.toggle('sel', k >= 0); g.classList.toggle('errada', !!ver && k >= 0 && (rota ? alvos[k] !== nome : !alvos.includes(nome))); g.setAttribute('aria-pressed', String(k >= 0)); }
+    fita.replaceChildren(sel.length ? L(rota ? 'Seu caminho: ' : 'Marcados: ', rota ? 'Your path: ' : 'Marked: ') : L('Nada marcado ainda.', 'Nothing marked yet.'), sel.length ? h('b', {}, sel.join(rota ? ' → ' : ', ')) : ''); };
+  pinta();
+  return { el: h('div', { class: 'tracar' }, h('p', { class: 'instrucao' }, rota ? L('Toque nos lugares, um depois do outro. Tocar num já marcado volta até ele.', 'Tap the places one after the other. Tapping a marked one goes back to it.') : L('Toque nos nós. De novo, para desmarcar.', 'Tap the nodes. Tap again to unmark.')), G.el, fita), focar: () => G.el.querySelector('[role=button]'),
+    recomecar: h('button', { type: 'button', class: 'btn vazado', onclick: () => { if (travado) return; sel.length = 0; pinta(); } }, L('Limpar', 'Clear')),
+    conferir() {
+      if (!sel.length) return { vazio: L('Toque em pelo menos um nó.', 'Tap at least one node.') };
+      const ok = rota ? sel.length === alvos.length && sel.every((x, i) => x === alvos[i]) : sel.length === alvos.length && sel.every(x => alvos.includes(x)); if (ok) return { ok: true, detalhe: 'grafo' };
+      pinta(true); const ruim = sel.find((x, i) => (rota ? x !== alvos[i] : !alvos.includes(x))), pq = ruim && ex.porques?.find(p => la(p.n) === ruim);
+      return { ok: false, quase: !ruim && sel.length === alvos.length - 1, porque: pq?.t, msg: ruim ? L(`${ruim} não entra aqui${rota ? ' nesta posição' : ''} (com ✕).`, `${ruim} doesn't belong ${rota ? 'in this position' : 'here'} (with ✕).`) : L('Até aqui está certo, mas ainda falta.', 'Right so far, but something is missing.'), detalhe: `marcados ${sel.length}` };
+    }, travar() { travado = true; G.botoes.forEach(g => { g.setAttribute('tabindex', '-1'); g.setAttribute('aria-disabled', 'true'); }); } };
 }
-export const mostraPassos = r => (r.passos?.length ? h('details', { class: 'filme' }, h('summary', {}, L(`Ver a tabela passo a passo (${r.passos.length} passos)`, `See the table step by step (${r.passos.length} steps)`)), h('ol', { class: 'passos' }, r.passos.map((p, i) => h('li', { class: 'ps' }, h('div', { class: 'ps-cod' }, h('pre', {}, h('code', {}, i ? '|> ' : '', colorir(p.rot)))), quadroTabela(p.tab, { compara: i ? r.passos[i - 1].tab : null, rotulo: L(`filme, passo ${i + 1}`, `replay, step ${i + 1}`) }))))) : null);
-// o corredor comum: editor + Rodar + resultado. O exercício acrescenta a conferência; a oficina, os arquivos para baixar
-const rascunhos = new Map(); // o que foi escrito e ainda não valeu continua lá se a pessoa sair e voltar, ou trocar o idioma
-export function corredor({ codigo, arquivo, antes, casos = [], comLacuna, aoRodar, guardar }) {
-  let ult = null, rodando = false; const painel = h('div', { class: 'cd-painel' }), estado = h('p', { class: 'cd-estado', role: 'status' });
-  const ed = criarEditor({ codigo: rascunhos.get(guardar) ?? codigo, comLacuna, rotulo: L(`Editor de R: ${arquivo}`, `R editor: ${arquivo}`), aoMudar: v => { if (guardar) { if (v === codigo) rascunhos.delete(guardar); else rascunhos.set(guardar, v); } if (ult) { painel.classList.add('velha'); ult = null; } }, aoRodar: () => { if (!rodando) executa(); } });
-  const bRodar = h('button', { type: 'button', class: 'btn azul cd-rodar', onclick: () => (rodando ? parar() : executa()) }, L('Rodar', 'Run')), espera = (a, b) => { limpar(estado).append(a, b || ''); };
-  async function executa() {
-    if (rodando) return null;
-    const falta = !ed.valor.replace(/#.*/g, '').trim() ? L('Ainda não há código para rodar. Escreva uma linha no editor.', 'There is no code to run yet. Write a line in the editor.') : /(^|[^\w.])___/.test(ed.valor.replace(/#.*/g, '')) ? L('Ainda há uma lacuna. Troque cada `___` pelo que falta.', 'There is still a blank. Replace each `___` with what is missing.') : '';
+
+// ---------- o banco ao vivo ----------
+// o corredor comum: editor + Rodar + resposta + medidor. O exercício acrescenta a conferência; a oficina, os dados à escolha
+const rascunhos = new Map(); // o que foi escrito e ainda não valeu continua lá se a pessoa sair e voltar
+export function corredor({ motor, codigo, arquivo, antes = '', comLacuna, aoRodar, guardar }) {
+  let ult = null; const painel = h('div', { class: 'cd-painel' }), estado = h('p', { class: 'cd-estado', role: 'status' }), atual = { motor, antes };
+  const ed = criarEditor({ codigo: rascunhos.get(guardar) ?? codigo, lingua: lingua(motor), comLacuna, rotulo: L(`Editor: ${arquivo}`, `Editor: ${arquivo}`), aoMudar: v => { if (guardar) { if (v === codigo) rascunhos.delete(guardar); else rascunhos.set(guardar, v); } if (ult) { painel.classList.add('velha'); ult = null; } }, aoRodar: () => executa() });
+  const bRodar = h('button', { type: 'button', class: 'btn azul cd-rodar', onclick: () => executa() }, L('Rodar', 'Run')), espera = a => { limpar(estado).append(a); };
+  function executa() {
+    const sem = ed.valor.replace(/^\s*(\/\/|--|#).*$/gm, '').trim(), falta = !sem ? L('Ainda não há nada para rodar. Escreva uma consulta no editor.', 'There\'s nothing to run yet. Write a query in the editor.') : /___/.test(sem) ? L('Ainda há uma lacuna. Troque cada `___` pelo que falta.', 'There is still a blank. Replace each `___` with what is missing.') : '';
     if (falta) { ult = { falta: falta.replace(/`/g, '') }; limpar(painel); espera(rico(falta, 'span')); anunciar(ult.falta); return ult; }
-    rodando = true; bRodar.textContent = L('Parar', 'Stop');
-    const lento = setTimeout(() => espera(L('Abrindo o R (uns 10 MB, só na primeira vez)…', 'Opening R (about 10 MB, first time only)…')), 700), texto = ed.valor;
-    const r = await rodar({ codigo: texto, antes, casos }, () => { clearTimeout(lento); espera(L('Rodando…', 'Running…')); }); clearTimeout(lento); rodando = false; bRodar.textContent = L('Rodar', 'Run'); painel.classList.remove('velha');
-    if (r.semR) { ult = { semR: true }; limpar(painel); limpar(estado).append(h('b', {}, L('O R não abriu. ', 'R didn\'t open. ')), L('Ele vem da internet, e a conexão pode ter caído. O seu código continua aqui.', 'It comes from the internet, and the connection may have dropped. Your code is still here.'), ' ', h('button', { type: 'button', class: 'btn vazado mini', onclick: executa }, t('tentarDeNovo'))); anunciar(estado.textContent); return ult; }
-    if (r.parou) { ult = { parou: r.parou }; limpar(painel); espera(r.parou === 'Parado' ? L('Parado.', 'Stopped.') : L('Passou de 12 segundos sem terminar. Procure um laço que não acaba.', 'It ran for over 12 seconds without finishing. Look for a loop that never ends.')); anunciar(estado.textContent); return ult; }
-    espera(''); ult = r; const vazio = !r.sai.length ? h('p', { class: 'small' }, L('Rodou sem mostrar nada. Escreva o nome de um objeto sozinho numa linha para ver o que há nele.', 'It ran without showing anything. Write an object\'s name alone on a line to see what\'s in it.')) : null;
-    limpar(painel).append(aoRodar?.(r), vazio, mostraSaida(r, texto), mostraPassos(r)); if (ed.valor !== texto) { ult = null; painel.classList.add('velha'); } return r;
+    espera(''); painel.classList.remove('velha'); let r; const texto = ed.valor;
+    try { r = executar({ motor: atual.motor, antes: atual.antes, codigo: texto }); } catch (e) { r = { sai: [{ t: 'erro', msg: String(e.message || e) }], erro: true, leit: null }; }
+    ult = r; const g = atual.motor === 'grafo' && r.banco?.foto ? quadroGrafo(r.banco.foto(), { acesos: r.leit?.acesos }).el : null, varTx = aoRodar?.(r, texto);
+    limpar(painel).append(varTx, mostraSaida(r, texto), medidor(r.leit, g) || g); return r;
   }
-  preparar(); return { esquecer: () => rascunhos.delete(guardar), ed, painel, estado, bRodar, executa, ult: () => ult, limpar: () => { limpar(painel); espera(''); } };
+  return { esquecer: () => rascunhos.delete(guardar), ed, painel, estado, bRodar, executa, ult: () => ult, atual, limpar: () => { ult = null; limpar(painel); espera(''); } };
+}
+const OLHA = { lidas: [' documentos ou linhas lidos', ' documents or rows read'], parts: [' partições lidas', ' partitions read'], placas: [' servidores lidos', ' servers read'], escritas: [' gravações', ' writes'], indices: [' índices', ' indexes'] };
+const kvTxt = r => (r ? mostraKv(r).replace(/\n\s*/g, ' ') : L('nada', 'nothing'));
+function explicaFalta(f, outros) {
+  if (!f) return ''; const com = outros ? L('Com outros dados: ', 'With other data: ') : '', c = x => `${com}${x}`.replace(/^./, y => y.toUpperCase());
+  if (f.passou) return c(L('era para o banco recusar, e ele aceitou.', 'the database should have refused, and it accepted.'));
+  if (f.erro) return c(L(`o banco parou: ${msgErro(f.erro.msg).split('\n')[0]}`, `the database stopped: ${msgErro(f.erro.msg).split('\n')[0]}`));
+  if (f.kv) return c(L(`\`${f.kv.cmd}\` devia responder \`${kvTxt(f.kv.quer)}\` e respondeu \`${kvTxt(f.kv.veio)}\`.`, `\`${f.kv.cmd}\` should answer \`${kvTxt(f.kv.quer)}\` and answered \`${kvTxt(f.kv.veio)}\`.`));
+  if (f.olha && f.v !== undefined) return f.olha === 'usa' ? c(L(`usou ${f.v === 'COLLSCAN' ? 'a coleção inteira, sem índice' : `o índice \`${f.v}\``}.`, `it used ${f.v === 'COLLSCAN' ? 'the whole collection, with no index' : `index \`${f.v}\``}.`)) : f.v == null ? c(L('a última linha precisa ser a consulta pedida.', 'the last line has to be the query asked for.')) : c(L(`foram ${f.v}${OLHA[f.olha]?.[0] || ''}; ${f.op === '>=' ? 'o mínimo é' : f.op === '==' ? 'o certo é' : 'o máximo é'} ${f.x}.`, `${f.v}${OLHA[f.olha]?.[1] || ''}; ${f.op === '>=' ? 'the minimum is' : f.op === '==' ? 'it should be' : 'the maximum is'} ${f.x}.`));
+  if (f.ordem) return c(L('os resultados são os certos, mas em outra ordem.', 'the results are right, but in another order.'));
+  if (f.a == null) return c(L('falta mostrar o resultado pedido.', 'the requested result isn\'t shown.'));
+  if (f.b != null && f.a !== f.b) return c(L(`vieram ${f.a}, e eram ${f.b}.`, `you got ${f.a}, and it should be ${f.b}.`));
+  return c(L('a quantidade bate, mas o conteúdo não.', 'the count matches, but the content doesn\'t.'));
 }
 export function codigo(ex) {
-  const falha = (c, i) => (c.ok ? '' : /object '(\w+)' not found/.test(c.erro?.msg || c.falta || '') ? L(`Ainda não existe um objeto chamado ${RegExp.$1}.`, `There is no object called ${RegExp.$1} yet.`) : c.erro ? L(`Com ${i ? 'outros dados' : 'estes dados'}, o R parou: ${c.erro.msg.split('\n')[0]}`, `With ${i ? 'other data' : 'this data'}, R stopped: ${c.erro.msg.split('\n')[0]}`) : c.falta || '');
-  const K = corredor({ codigo: tx(ex.inicial), arquivo: tx(ex.arquivo), guardar: `${ex.arquivo?.pt ?? ex.arquivo}|${ex.enunciado?.pt ?? ''}`, antes: tx(ex.antes), comLacuna: tx(ex.inicial).includes('___'), casos: ex.casos.map(c => ({ antes: c.antes ? tx(c.antes) : null, teste: tx(c.teste) })),
-    aoRodar: r => { if (r.erro && r.sai.at(-1)?.t === 'erro') return null; anunciar(L(`${r.casos.filter(c => c.ok).length} de ${r.casos.length} certos`, `${r.casos.filter(c => c.ok).length} of ${r.casos.length} right`)); return varal(r.casos.map((c, i) => [ex.casos[i].nome, c.ok, falha(c, ex.casos[i].antes)])); } });
+  const casos = ex.casos.map(c => ({ ...c, nome: undefined, porque: undefined, antes: c.antes ? la(c.antes) : undefined, sonda: c.sonda ? la(c.sonda) : undefined, x: la(c.x) })).map(c => JSON.parse(JSON.stringify(c))); let res = null;
+  const P = { motor: ex.motor, antes: la(ex.antes) || '', solucao: la(ex.solucao), casos };
+  const K = corredor({ motor: ex.motor, codigo: la(ex.inicial), arquivo: tx(ex.arquivo), guardar: `${getLang()}|${ex.enunciado?.pt ?? ''}`, antes: P.antes, comLacuna: la(ex.inicial).includes('___'),
+    aoRodar: (r, texto) => { res = confereMotor(P, texto); anunciar(L(`${res.filter(c => c.ok).length} de ${res.length} certos`, `${res.filter(c => c.ok).length} of ${res.length} right`)); if (r.erro && ex.motor !== 'kv' && !ex.casos.some(c => c.olha === 'erro')) return null; return varal(res.map((c, i) => [ex.casos[i].nome, c.ok, c.ok ? '' : explicaFalta(c.falta, !!ex.casos[i].antes)])); } });
   return {
-    el: h('div', { class: 'cd' }, (ex.dados || []).map(d => quadroTabela(d.tab, { nome: d.nome })), ex.fixo ? quadroCodigo(ex.fixo) : null, h('div', { class: 'quadro q-editor' }, h('p', { class: 'q-tit' }, h('code', {}, tx(ex.arquivo)), h('small', {}, L('você escreve aqui', 'you write here'))), K.ed.el, h('div', { class: 'cd-pe' }, K.bRodar, K.estado)), K.painel),
+    el: h('div', { class: 'cd' }, h('div', { class: 'quadro q-editor' }, h('p', { class: 'q-tit' }, h('code', {}, tx(ex.arquivo)), h('small', {}, L('você escreve aqui', 'you write here'))), K.ed.el, h('div', { class: 'cd-pe' }, K.bRodar, K.estado)), K.painel),
     focar: () => K.ed.area, valores: () => K.ed.valor,
-    recomecar: h('button', { type: 'button', class: 'btn vazado', onclick: () => { if (!K.ed.area.readOnly) { K.ed.valor = tx(ex.inicial); K.limpar(); } } }, L('Recomeçar', 'Start over')),
-    async conferir() {
-      let r = K.ult()?.casos ? K.ult() : await K.executa(); while (r?.casos && !K.ult()) r = await K.executa(); // mexeram no código durante a execução: vale o que está escrito agora
-      if (!r) return { vazio: L('Espere o R terminar.', 'Wait for R to finish.') };
-      if (r.falta) return { vazio: r.falta };
-      if (r.semR) return { vazio: L('O R não abriu, então não dá para conferir agora. Tente de novo ou siga sem rodar.', 'R didn\'t open, so it can\'t be checked now. Try again or go on without running it.'), semMotor: true };
-      if (r.parou) return { ok: false, msg: L('O código não terminou de rodar.', 'The code didn\'t finish running.'), detalhe: 'tempo' };
-      if (r.ok) return { ok: true, detalhe: 'r' };
-      const i = r.casos.findIndex(c => !c.ok), er = r.casos.filter(c => !c.ok).length;
-      return { ok: false, quase: er === 1 && r.casos.length > 2, porque: r.casos[i].erro ? null : ex.casos[i].porque, msg: r.erro ? L('O código parou com erro. A explicação está logo acima.', 'The code stopped with an error. The explanation is just above.') : L(`${er} de ${r.casos.length} conferências com ✕. Veja a lista logo acima.`, `${er} of ${r.casos.length} checks with ✕. See the list just above.`), detalhe: `casos ${er}` };
+    recomecar: h('button', { type: 'button', class: 'btn vazado', onclick: () => { if (!K.ed.area.readOnly) { K.ed.valor = la(ex.inicial); K.limpar(); } } }, L('Recomeçar', 'Start over')),
+    conferir() {
+      const r = K.ult() && !K.ult().falta ? K.ult() : K.executa(); if (r.falta) return { vazio: r.falta };
+      const i = res.findIndex(c => !c.ok), er = res.filter(c => !c.ok).length; if (i < 0) return { ok: true, detalhe: ex.motor };
+      const parou = r.erro && ex.motor !== 'kv' && !ex.casos.some(c => c.olha === 'erro');
+      return { ok: false, quase: er === 1 && res.length > 2, porque: parou ? null : ex.casos[i].porque, msg: parou ? L('O banco parou com erro. A explicação está logo acima.', 'The database stopped with an error. The explanation is just above.') : L(`${er} de ${res.length} conferências com ✕. Veja a lista logo acima.`, `${er} of ${res.length} checks with ✕. See the list just above.`), detalhe: `casos ${er}` };
     },
     travar() { K.esquecer(); K.ed.travar(); K.bRodar.disabled = true; },
   };

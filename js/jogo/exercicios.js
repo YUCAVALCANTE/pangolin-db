@@ -1,14 +1,14 @@
-// Peacock.r: os tipos de exercício. Cada um monta a sua área e sabe conferir a própria resposta.
+// Pangolin.db: os tipos de exercício. Cada um monta a sua área e sabe conferir a própria resposta.
 //   escolha     uma opção certa entre três ou quatro (rádio nativo, com o porquê de cada opção)
 //   multipla    marcar todas as opções que valem (caixas de marcar)
 //   classificar pôr cada item num grupo (um grupo de rádios por item)
 //   ordenar     pôr em ordem com Subir e Descer (etapas de um processo)
 //   numero      calcular um valor
-//   codigo, passos, marcar e cacar estão em js/jogo/quadros.js; bancada tem arquivo próprio
-// Contextos (antes das opções): código, saída, tabela, dados do R, gráfico e nota.
+//   codigo, montar, esteira, tracar, marcar e cacar estão em js/jogo/quadros.js; bancada tem arquivo próprio
+// Contextos (antes das opções): código, consulta rodada na hora, tabela, grafo e nota.
 import { t, tx, L } from './i18n.js';
 import { h, rico, numeroBR } from './ui.js';
-import { cacar, codigo, marcar, passos, quadroSaida, quadroCodigo, quadroTabela, quadroGrafico } from './quadros.js';
+import { cacar, codigo, marcar, montar, esteira, tracar, quadroSaida, quadroCodigo, quadroRodado, quadroDesenho } from './quadros.js';
 import { bancada } from './bancada.js';
 
 // nome do grupo em caixa baixa e sem parêntese: “Projeto (temporário, resultado único)” vira “Projeto: temporário, resultado único”
@@ -23,8 +23,8 @@ export function contexto(c) {
   if (c.tipo === 'codigo') return quadroCodigo(c);
   if (c.tipo === 'saida') return quadroSaida(c.texto, c.titulo);
   if (c.tipo === 'tabela') return tabela(c.colunas, c.linhas, c.legenda);
-  if (c.tipo === 'dados') return quadroTabela(c.tab, { nome: c.nome, legenda: c.legenda });
-  if (c.tipo === 'grafico') return quadroGrafico(c);
+  if (c.tipo === 'rodado') return quadroRodado(c);
+  if (c.tipo === 'grafo') return quadroDesenho(c);
   if (c.tipo === 'nota') return h('div', { class: 'nota-papel' }, c.titulo ? h('p', { class: 'nota-tit' }, tx(c.titulo)) : null, rico(c.texto));
   return null;
 }
@@ -37,7 +37,7 @@ function tabela(colunas, linhas, legenda) {
       h('tbody', {}, linhas.map(l => {
         const tr = h('tr', {}, l.map(v => v === '' || v == null
           ? h('td', { class: 'vazio' }, h('span', { 'aria-hidden': 'true' }, '—'), h('span', { class: 'visualmente-oculto' }, L('vazio', 'empty')))
-          : h('td', { class: typeof v === 'number' ? 'num' : null }, typeof v === 'number' ? numeroBR(v) : tx(v))));
+          : h('td', { class: typeof v === 'number' ? 'num' : null }, typeof v === 'number' ? numeroBR(v) : typeof v === 'object' || /[`*]/.test(tx(v)) ? rico(v, 'span') : tx(v))));
         return tr;
       }))));
 }
@@ -164,7 +164,7 @@ const TIPOS = {
       travar() { travado = true; pintar(); },
     };
   },
-  cacar, codigo, marcar, passos, bancada,
+  cacar, codigo, marcar, montar, esteira, tracar, bancada,
   numero(ex) {
     const id = novoId('num');
     const inp = h('input', { id, type: 'text', inputmode: 'decimal', autocomplete: 'off', class: 'num-campo', placeholder: L('digite um número', 'type a number') });
